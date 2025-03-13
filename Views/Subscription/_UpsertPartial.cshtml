@@ -1,0 +1,218 @@
+﻿@model GymManagement.Models.Subscription
+
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Create Subscription" : "Edit Subscription";
+}
+<style>
+    /* General Styles */
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #f4f4f4;
+        color: #333;
+    }
+
+    h2 {
+        text-align: center;
+        color: #007bff;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    label {
+        font-weight: bold;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-sizing: border-box; /* Ensures padding doesn't affect the width */
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        height: 100px;
+        max-height: 100px; /* Limit height */
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        color: white;
+    }
+
+    .btn-primary {
+        background-color: #335866;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+    }
+
+    /* Adjust checkbox styling */
+    .form-group input[type="checkbox"] {
+        margin-right: 10px;
+        width: 24px;
+        height: 24px;
+        cursor: pointer;
+    }
+
+    /* Checkbox labels */
+    .checkbox-label {
+        font-size: 1.1rem;
+        font-weight: bold;
+    }
+
+    /* Responsive Layout */
+    .form-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .form-group {
+        flex: 1 1 45%; /* Two columns on desktop */
+        min-width: 200px;
+    }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+        }
+
+    /* Select box styling */
+    select.form-control {
+        font-size: 1rem;
+        padding: 8px;
+    }
+
+    /* Horizontal Checkbox Layout */
+    .access-types-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-top: 10px;
+    }
+
+    .access-type-item {
+        display: flex;
+        align-items: center;
+        background-color: #f8f9fa;
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #ddd;
+        transition: background-color 0.3s ease;
+    }
+
+        .access-type-item:hover {
+            background-color: #e9ecef;
+        }
+
+        .access-type-item label {
+            margin: 0;
+            font-weight: normal;
+            cursor: pointer;
+        }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <form asp-action="Upsert" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-row">
+                <!-- Package Name -->
+                <div class="form-group">
+                    <label asp-for="PackageName" class="control-label">Package Name</label>
+                    <input asp-for="PackageName" class="form-control" placeholder="Enter package name" />
+                    <span asp-validation-for="PackageName" class="text-danger"></span>
+                </div>
+
+                <!-- Duration in Months -->
+                <div class="form-group">
+                    <label asp-for="DurationInMonths" class="control-label">Duration (Months)</label>
+                    <input asp-for="DurationInMonths" type="number" class="form-control" placeholder="Enter duration in months" />
+                    <span asp-validation-for="DurationInMonths" class="text-danger"></span>
+                </div>
+
+                <!-- Price -->
+                <div class="form-group">
+                    <label asp-for="Price" class="control-label">Price</label>
+                    <input asp-for="Price" type="number" step="0.01" class="form-control" placeholder="Enter price" />
+                    <span asp-validation-for="Price" class="text-danger"></span>
+                </div>
+
+                <!-- Personal Training Sessions -->
+                <div class="form-group">
+                    <label asp-for="PersonalTrainingSessions" class="control-label">Personal Training Sessions</label>
+                    <input asp-for="PersonalTrainingSessions" type="number" class="form-control" placeholder="Enter number of sessions" />
+                    <span asp-validation-for="PersonalTrainingSessions" class="text-danger"></span>
+                </div>
+
+                <!-- Access Types -->
+                <div class="form-group">
+                    <label class="control-label">Access Types</label><br />
+                    <div class="access-types-container">
+                        @if (ViewBag.AccessTypes != null)
+                        {
+                            foreach (var accessType in ViewBag.AccessTypes as IEnumerable<GymManagement.Models.AccessType>)
+                            {
+                                <div class="access-type-item">
+                                    <input type="checkbox"
+                                           class="form-check-input"
+                                           value="@accessType.Id"
+                                           id="accessType_@accessType.Id"
+                                           name="SelectedAccessTypeIds"
+                                    @(Model.SelectedAccessTypeIds != null && Model.SelectedAccessTypeIds.Contains(accessType.Id) ? "checked" : "") />
+                                    <label class="form-check-label" for="accessType_@accessType.Id">@accessType.Name</label>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p>No access types available.</p>
+                        }
+                    </div>
+                    <span asp-validation-for="SelectedAccessTypeIds" class="text-danger"></span>
+                </div>
+
+                <!-- Discount Available -->
+                <div class="form-group">
+                    <div class="form-check">
+                        <input asp-for="DiscountAvailable" type="checkbox" class="form-check-input" />
+                        <label class="form-check-label" for="DiscountAvailable">Discount Available</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+                <label asp-for="Description" class="control-label">Description</label>
+                <textarea asp-for="Description" class="form-control" placeholder="Enter description" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-group" style="display: flex; gap: 10px;">
+                <input type="submit" value="Save" class="btn btn-primary" style="flex: 1;" />
+                <a asp-action="Index" class="btn btn-secondary" style="flex: 1;">Back to List</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

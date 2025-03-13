@@ -1,0 +1,44 @@
+﻿@* @model GymManagement.Models.AccessType
+
+@{
+    ViewData["Title"] = "Access Type Details";
+}
+
+<style>
+    /* Styles pour la vue Details */
+    .details-card-title {
+        font-size: 1.5rem;
+        color: #333;
+    }
+
+    .details-description {
+        font-style: italic;
+        color: #555;
+    }
+
+    .card-header {
+        background-color: #28a745 !important; /* Vert */
+    }
+
+    .back-button {
+        font-size: 1rem;
+        padding: 0.5rem 1rem;
+    }
+</style>
+
+<div class="card shadow-lg">
+    <div class="card-header bg-primary text-white">
+        <h3>@ViewData["Title"]</h3>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-12">
+                <h5 class="card-title details-card-title">@Model.Name</h5>
+                <p class="card-text details-description"><strong>Description:</strong> @Model.Description</p>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer text-center">
+        <a href="@Url.Action("Index", "AccessType")" class="btn btn-secondary back-button">Back to List</a>
+    </div>
+</div>   *@

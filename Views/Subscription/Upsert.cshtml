@@ -1,0 +1,75 @@
+﻿@* @model GymManagement.Models.Subscription
+
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Create Subscription" : "Edit Subscription";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="Upsert" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="form-group">
+        <label asp-for="PackageName" class="control-label"></label>
+        <input asp-for="PackageName" class="form-control" />
+        <span asp-validation-for="PackageName" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Description" class="control-label"></label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="DurationInMonths" class="control-label"></label>
+        <input asp-for="DurationInMonths" type="number" class="form-control" />
+        <span asp-validation-for="DurationInMonths" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Price" class="control-label"></label>
+        <input asp-for="Price" type="number" step="0.01" class="form-control" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label>Access Type</label><br />
+        @foreach (var accessType in ViewBag.AccessTypes as IEnumerable<GymManagement.Models.AccessType>)
+        {
+            <div class="form-check">
+                <input type="checkbox"
+                       class="form-check-input"
+                       value="@accessType.Id"
+                       id="accessType_@accessType.Id"
+                       name="SelectedAccessTypeIds"
+                @(Model.SelectedAccessTypeIds.Contains(accessType.Id) ? "checked" : "") />
+                <label class="form-check-label" for="accessType_@accessType.Id">@accessType.Name</label>
+            </div>
+        }
+        <span asp-validation-for="SelectedAccessTypeIds" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="PersonalTrainingSessions" class="control-label"></label>
+        <input asp-for="PersonalTrainingSessions" type="number" class="form-control" />
+        <span asp-validation-for="PersonalTrainingSessions" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <div class="form-check">
+            <input asp-for="DiscountAvailable" type="checkbox" class="form-check-input" />
+            <label class="form-check-label" for="DiscountAvailable">Discount Available</label>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <input type="submit" value="Save Subscription" class="btn btn-primary" />
+    </div>
+</form>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+ *@

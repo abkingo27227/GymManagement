@@ -1,0 +1,47 @@
+﻿ @* @model GymManagement.Models.AccessType
+
+@{
+    ViewData["Title"] = "Delete Access Type";
+}
+
+<style>
+    /* Styles pour la vue Delete */
+    .delete-message {
+        font-weight: bold;
+        color: #dc3545; /* Rouge */
+    }
+
+    .delete-list-item {
+        font-size: 1.1rem;
+    }
+
+    .card-header {
+        background-color: #dc3545 !important; /* Rouge */
+    }
+
+    .delete-button {
+        font-size: 1.1rem;
+        padding: 0.75rem 1.5rem;
+    }
+</style>
+
+<div class="card shadow-lg">
+    <div class="card-header bg-danger text-white">
+        <h3>@ViewData["Title"]</h3>
+    </div>
+    <div class="card-body">
+        <p class="lead delete-message">Are you sure you want to delete the following Access Type?</p>
+        <ul class="list-group">
+            <li class="list-group-item delete-list-item"><strong>Id:</strong> @Model.Id</li>
+            <li class="list-group-item delete-list-item"><strong>Name:</strong> @Model.Name</li>
+            <li class="list-group-item delete-list-item"><strong>Description:</strong> @Model.Description</li>
+        </ul>
+    </div>
+    <div class="card-footer text-center">
+        <form method="post" action="@Url.Action("Delete", "AccessType", new { id = Model.Id })">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger btn-lg delete-button">Delete</button>
+            <a href="@Url.Action("Index", "AccessType")" class="btn btn-secondary btn-lg delete-button">Cancel</a>
+        </form>
+    </div>
+</div>   *@ 

@@ -1,0 +1,20 @@
+﻿@* @model GymManagement.Models.Subscription
+
+@{
+    ViewData["Title"] = "Subscription Details";
+}
+
+<h1>@Model.PackageName</h1>
+
+<div>
+    <p><strong>Description:</strong> @Model.Description</p>
+    <p><strong>Duration:</strong> @Model.DurationInMonths months</p>
+    <p><strong>Price:</strong> @Model.Price</p>
+    <p><strong>Personal Training Sessions:</strong> @Model.PersonalTrainingSessions</p>
+    <p><strong>Discount Available:</strong> @(Model.DiscountAvailable ? "Yes" : "No")</p>
+</div>
+
+<div>
+    <a href="@Url.Action("Index", "Subscription")" class="btn btn-primary">Back to List</a>
+</div>
+ *@

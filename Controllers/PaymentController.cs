@@ -1,0 +1,149 @@
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using GymManagement.Data;
+using GymManagement.Models;
+
+namespace GymManagement.Controllers
+{
+    public class PaymentController : Controller
+    {
+        private readonly ApplicationDbContext _context;
+
+        public PaymentController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        // GET: Payment/Create or Edit  
+        public async Task<IActionResult> Upsert(int? id)
+        {
+            var members = await _context.Members.ToListAsync(); // Asynchronous call  
+            var subscriptions = await _context.Subscriptions.ToListAsync(); // Asynchronous call  
+
+            ViewBag.Members = members;
+            ViewBag.Subscriptions = subscriptions;
+
+            if (id == null)
+            {
+                return View(new PaymentViewModel());
+            }
+
+            var payment = await _context.Payments
+                .Include(p => p.Subscription)
+                .Include(p => p.Member)
+                .FirstOrDefaultAsync(p => p.Id == id);
+
+            if (payment == null)
+            {
+                return NotFound();
+            }
+
+            var paymentViewModel = new PaymentViewModel
+            {
+                Id = payment.Id,
+                MemberName = payment.Member.FullName,
+                SubscriptionName = payment.Subscription?.PackageName ?? "N/A",
+                SubscriptionPrice = payment.Subscription?.Price ?? 0,
+                PaymentDate = payment.PaymentDate,
+                PaymentMethod = payment.PaymentMethod,
+                IsRecurring = payment.IsRecurring,
+                NextPaymentDate = payment.NextPaymentDate,
+                EndDate = payment.EndDate,
+                Description = payment.Description,
+                IsTrialPayment = payment.IsTrialPayment,
+                Price = payment.Subscription?.Price ?? 0
+            };
+
+            return View(paymentViewModel);
+        }
+
+        // POST: Payment/Upsert  
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Upsert(PaymentViewModel paymentViewModel)
+        {
+            if (ModelState.IsValid)
+            {
+                // Automatically set the PaymentDate to current date if it's not provided
+                if (paymentViewModel.PaymentDate == default)
+                {
+                    paymentViewModel.PaymentDate = DateTime.UtcNow;
+                }
+
+                // Calculate the next payment date based on the selected subscription  
+                var nextPaymentDate = await CalculateNextPaymentDate(paymentViewModel.SubscriptionName);
+
+                var payment = new Payment
+                {
+                    Id = paymentViewModel.Id,
+                    MemberId = _context.Members.FirstOrDefault(m => m.FullName == paymentViewModel.MemberName)?.Id ?? 0,
+                    SubscriptionId = _context.Subscriptions.FirstOrDefault(s => s.PackageName == paymentViewModel.SubscriptionName)?.Id,
+                    PaymentDate = paymentViewModel.PaymentDate,  // Use the automatically set PaymentDate
+                    PaymentMethod = paymentViewModel.PaymentMethod,
+                    IsRecurring = paymentViewModel.IsRecurring,
+                    NextPaymentDate = nextPaymentDate,
+                    EndDate = paymentViewModel.EndDate,
+                    Description = paymentViewModel.Description,
+                    IsTrialPayment = paymentViewModel.IsTrialPayment
+                };
+
+                if (payment.Id == 0)
+                {
+                    _context.Payments.Add(payment);
+                }
+                else
+                {
+                    _context.Payments.Update(payment);
+                }
+
+                await _context.SaveChangesAsync();
+                return RedirectToAction("Index");
+            }
+
+            ViewBag.Members = await _context.Members.ToListAsync();
+            ViewBag.Subscriptions = await _context.Subscriptions.ToListAsync();
+            return View(paymentViewModel);
+        }
+
+        // GET: Payment/Index  
+        public async Task<IActionResult> Index()
+        {
+            var payments = await _context.Payments
+                .Include(p => p.Member)
+                .Include(p => p.Subscription)
+                .Select(p => new PaymentViewModel
+                {
+                    Id = p.Id,
+                    MemberName = p.Member.FullName,
+                    SubscriptionName = p.Subscription != null ? p.Subscription.PackageName : "N/A",
+                    SubscriptionPrice = p.Subscription != null ? p.Subscription.Price : 0,
+                    PaymentDate = p.PaymentDate,
+                    PaymentMethod = p.PaymentMethod,
+                    IsRecurring = p.IsRecurring,
+                    NextPaymentDate = p.NextPaymentDate,
+                    EndDate = p.EndDate,
+                    Description = p.Description,
+                    IsTrialPayment = p.IsTrialPayment,
+                    Price = (p.Subscription != null) ? p.Subscription.Price : 0 // Change here  
+                }).ToListAsync(); // Asynchronous fetching  
+
+            return View(payments);
+        }
+
+        // Method to calculate the next payment date based on the subscription's duration  
+        private async Task<DateTime?> CalculateNextPaymentDate(string subscriptionName)
+        {
+            if (string.IsNullOrEmpty(subscriptionName)) return null;
+
+            var subscription = await _context.Subscriptions
+                .FirstOrDefaultAsync(s => s.PackageName == subscriptionName);
+
+            return subscription != null
+                ? DateTime.UtcNow.AddMonths(subscription.DurationInMonths)
+                : (DateTime?)null;
+        }
+    }
+}

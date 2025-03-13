@@ -1,0 +1,251 @@
+﻿@model IEnumerable<GymManagement.Models.Subscription>
+
+@{
+    ViewData["Title"] = "Subscriptions";
+}
+
+<!-- Include Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+<style>
+    /* General Styles */
+    body {
+        font-family: 'Poppins', sans-serif;
+     
+        color: #333;
+    }
+
+    h2 {
+        text-align: center;
+        color: #007bff;
+        margin-bottom: 20px;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+
+        .table th,
+        .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .table th {
+            background-color: #335866;
+            color: black;
+        }
+
+        .table tr:hover {
+            background-color: #f5f5f5;
+        }
+
+    .btn {
+        padding: 8px 12px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .btn-primary {
+        background-color: #335866;
+    }
+
+    .btn-warning {
+        background-color: #ffc107;
+    }
+
+    .btn-danger {
+        background-color: #dc3545;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+    }
+
+    .btn i {
+        font-size: 16px;
+    }
+
+    /* Responsive Table */
+    @@media (max-width: 768px) {
+        .table thead {
+            display: none;
+        }
+
+        .table,
+        .table tbody,
+        .table tr,
+        .table td {
+            display: block;
+            width: 100%;
+        }
+
+            .table tr {
+                margin-bottom: 15px;
+                border: 1px solid #ddd;
+                border-radius: 5px;
+            }
+
+            .table td {
+                text-align: right;
+                padding-left: 50%;
+                position: relative;
+            }
+
+                .table td::before {
+                    content: attr(data-label);
+                    position: absolute;
+                    left: 10px;
+                    width: 50%;
+                    padding-right: 10px;
+                    text-align: left;
+                    font-weight: bold;
+                    color: #335866;
+                }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<h2>@ViewData["Title"]</h2>
+<!-- Search Bar -->
+<form asp-action="Index" method="get" style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
+    <div class="input-group" style="max-width: 500px; width: 100%;">
+        <input type="text" name="searchString" class="form-control" placeholder="Search by name, email, or phone..." value="@ViewData["CurrentFilter"]" style="font-size: 0.875rem; padding: 0.375rem 0.75rem;" />
+        <div class="input-group-append">
+            <button type="submit" class="btn btn-primary" style="font-size: 0.875rem; padding: 0.375rem 0.75rem;">
+                <i class="fas fa-search"></i> Search
+            </button>
+            <a asp-action="Index" class="btn btn-secondary" style="font-size: 0.875rem; padding: 0.375rem 0.75rem;">
+                <i class="fas fa-sync"></i> Reset
+            </a>
+        </div>
+    </div>
+</form>
+
+<!-- Button to trigger the Upsert modal -->
+<button type="button" class="btn btn-primary" onclick="loadUpsertModal(0)">
+    <i class="fas fa-plus"></i> Add Subscription
+</button>
+
+<!-- Table to display subscriptions -->
+<table class="table">
+    <thead>
+        <tr>
+            <th>Package Name</th>
+            <th>Description</th>
+            <th>Duration (Months)</th>
+            <th>Price</th>
+            <th>Access Types</th>
+            <th>Personal Training Sessions</th>
+            <th>Discount Available</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var subscription in Model)
+        {
+            <tr>
+                <td data-label="Package Name">@subscription.PackageName</td>
+                <td data-label="Description">@subscription.Description</td>
+                <td data-label="Duration (Months)">@subscription.DurationInMonths</td>
+                <td data-label="Price">@subscription.Price.ToString("C")</td>
+                <td data-label="Access Types">
+                    @if (subscription.AccessTypes != null && subscription.AccessTypes.Any())
+                    {
+                        @foreach (var accessType in subscription.AccessTypes)
+                        {
+                            <span>@accessType.Name</span>
+                            <br />
+                        }
+                    }
+                    else
+                    {
+                        <span>No Access Type</span>
+                    }
+                </td>
+                <td data-label="Personal Training Sessions">@subscription.PersonalTrainingSessions</td>
+                <td data-label="Discount Available">@(subscription.DiscountAvailable ? "Yes" : "No")</td>
+                <td data-label="Actions">
+                    <!-- Edit button with icon -->
+                    <button type="button" class="btn btn-warning" onclick="loadUpsertModal(@subscription.Id)">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <!-- Delete button with icon -->
+                    <button type="button" class="btn btn-danger" onclick="loadDeleteModal(@subscription.Id)">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Upsert Modal -->
+<div class="modal fade" id="upsertModal" tabindex="-1" aria-labelledby="upsertModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="upsertModalLabel">Add Subscription</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="upsertModalBody">
+                <!-- Upsert form will be loaded here via AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Delete Subscription</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="deleteModalBody">
+                <!-- Delete confirmation will be loaded here via AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Function to load the Upsert modal with the form
+        function loadUpsertModal(id) {
+            const url = id ? `/Subscription/Upsert/${id}` : `/Subscription/Upsert`;
+            fetch(url)
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('upsertModalBody').innerHTML = data;
+                    const upsertModal = new bootstrap.Modal(document.getElementById('upsertModal'));
+                    upsertModal.show();
+                });
+        }
+
+        // Function to load the Delete modal
+        function loadDeleteModal(id) {
+            const url = `/Subscription/Delete/${id}`;
+            fetch(url)
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('deleteModalBody').innerHTML = data;
+                    const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+                    deleteModal.show();
+                });
+        }
+    </script>
+}

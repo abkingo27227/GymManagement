@@ -1,0 +1,32 @@
+﻿@model IEnumerable<GymManagement.Models.Attendance>
+
+<h1>Attendance Records</h1>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Member</th>
+            <th>Date</th>
+            <th>Class</th>
+            <th>Notes</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Member.FullName</td>
+                <td>@item.AttendanceDate.ToString("yyyy-MM-dd")</td>
+                <td>@(item.GymClass?.ClassName ?? "N/A")</td>
+                <td>@item.Notes</td>
+                <td>
+                    <a asp-action="Upsert" asp-route-id="@item.Id" class="btn btn-primary">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-action="Upsert" class="btn btn-success">Mark Attendance</a>

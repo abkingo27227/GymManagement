@@ -1,0 +1,146 @@
+﻿@* @model GymManagement.Models.Member
+
+@{
+    ViewData["Title"] = "Member Details";
+}
+
+<h2></h2>
+
+<!-- Card container for member details -->
+<div class="card" style="max-width: 800px; margin: 20px auto; padding: 20px;">
+    <div class="card-body">
+        <h3 style="background-color: #335866; color: white; padding: 10px; border-radius: 5px;text-align:center;">Member Information</h3>
+
+        <dl class="row">
+            <dt class="col-sm-4 font-weight-bold" style="color: #335866;">Full Name</dt>
+            <dd class="col-sm-8">@Model.FullName</dd>
+
+            <dt class="col-sm-4 font-weight-bold" style="color: #335866;">Gender</dt>
+            <dd class="col-sm-8">@Model.Gender</dd>
+
+            <dt class="col-sm-4 font-weight-bold" style="color: #335866;">Email</dt>
+            <dd class="col-sm-8">@Model.Email</dd>
+
+            <dt class="col-sm-4 font-weight-bold" style="color: #335866;">Phone Number</dt>
+            <dd class="col-sm-8">@Model.PhoneNumber</dd>
+
+            <dt class="col-sm-4 font-weight-bold" style="color: #335866;">Address</dt>
+            <dd class="col-sm-8">@Model.Address</dd>
+
+            <dt class="col-sm-4 font-weight-bold" style="color: #335866;">Emergency Contact</dt>
+            <dd class="col-sm-8">@Model.EmergencyContactName (@Model.EmergencyContactNumber)</dd>
+
+            <dt class="col-sm-4 font-weight-bold" style="color: #335866;">Trainer</dt>
+            <dd class="col-sm-8">@Model.Trainer?.FullName ?? "No Trainer Assigned"</dd>
+
+            <dt class="col-sm-4 font-weight-bold" style="color: #335866;">Subscription</dt>
+            <dd class="col-sm-8">@Model.Subscription?.PackageName ?? "No Subscription"</dd>
+
+            <dt class="col-sm-4 font-weight-bold" style="color: #335866;">Join Date</dt>
+            <dd class="col-sm-8">@Model.JoinDate.ToString("MM/dd/yyyy")</dd>
+
+            <dt class="col-sm-4 font-weight-bold" style="color: #335866;">Fitness Goals</dt>
+            <dd class="col-sm-8">@Model.FitnessGoals ?? "No goals specified"</dd>
+
+            <dt class="col-sm-4 font-weight-bold" style="color: #335866;">Medical History</dt>
+            <dd class="col-sm-8">@Model.MedicalHistory ?? "No medical history provided"</dd>
+
+            <dt class="col-sm-4 font-weight-bold" style="color: #335866;">Status</dt>
+            <dd class="col-sm-8">@Model.IsActive ? "Active" : "Inactive"</dd>
+
+            <dt class="col-sm-4 font-weight-bold" style="color: #335866;">Membership End Date</dt>
+            <dd class="col-sm-8">@Model.EndDate?.ToString("MM/dd/yyyy") ?? "Ongoing"</dd>
+        </dl>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="text-center mt-4">
+        <!-- Back to List button with icon -->
+        <a asp-action="Index" class="btn btn-secondary btn-sm mx-2">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+
+        <!-- Edit button with icon -->
+        <a asp-action="Upsert" asp-route-id="@Model.Id" class="btn btn-primary btn-sm mx-2">
+            <i class="fas fa-edit"></i>
+        </a>
+
+        <!-- Delete button with icon -->
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger btn-sm mx-2">
+            <i class="fas fa-trash-alt"></i>
+        </a>
+    </div>
+</div>
+
+<!-- Styling improvements -->
+<style>
+    .card {
+        background-color: #fff;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-body {
+        font-family: 'Poppins', sans-serif;
+        color: #333;
+    }
+
+    .dl dt {
+        font-weight: bold;
+        color: #335866;
+    }
+
+    .dl dd {
+        margin-bottom: 10px;
+    }
+
+    .btn {
+        padding: 8px 16px; /* Reduced padding for smaller buttons */
+        border-radius: 5px;
+        font-size: 16px;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+        border: none;
+    }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+    .btn-primary {
+        background-color: #007bff;
+        color: white;
+        border: none;
+    }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+    .btn-danger {
+        background-color: #dc3545;
+        color: white;
+        border: none;
+    }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+
+    .btn-sm {
+        padding: 8px 12px; /* Smaller buttons */
+        font-size: 14px; /* Smaller font */
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    .btn i {
+        font-size: 18px; /* Icon size */
+    }
+</style>
+ *@

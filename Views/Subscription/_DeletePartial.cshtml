@@ -1,0 +1,96 @@
+﻿@model GymManagement.Models.Subscription
+
+@{
+    ViewData["Title"] = "Delete Subscription";
+}
+
+<!-- Google Fonts Link for Poppins -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+<div class="modal-header bg-danger text-white">
+    <h5 class="modal-title">Delete Subscription</h5>
+</div>
+
+<div class="modal-body">
+    <h4 class="text-danger">Are you sure you want to delete this subscription?</h4>
+    <div class="alert alert-danger" role="alert">
+        This action cannot be undone!
+    </div>
+
+    <!-- Subscription Details -->
+    <div>
+        <h3>@Model.PackageName</h3>
+        <p><strong>Description:</strong> @Model.Description</p>
+        <p><strong>Duration:</strong> @Model.DurationInMonths months</p>
+        <p><strong>Price:</strong> @Model.Price.ToString("C")</p>
+    </div>
+</div>
+
+<div class="modal-footer d-flex justify-content-between">
+    <!-- Delete Form -->
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">
+            <i class="fas fa-trash-alt"></i> Delete
+        </button>
+    </form>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+        <i class="fas fa-times"></i> Cancel
+    </button>
+</div>
+
+<style>
+    @@media (max-width: 576px) {
+        .modal-footer {
+            flex-direction: column; /* Stack buttons vertically on small screens */
+        }
+
+        .modal-footer button {
+            width: 100%; /* Make buttons full width on small screens */
+            margin-bottom: 10px;
+        }
+    }
+
+    .modal-header {
+        border-bottom: none;
+    }
+
+    .modal-footer {
+        border-top: none;
+    }
+
+    .modal-body {
+        padding: 20px;
+    }
+
+    /* Custom style for buttons */
+    .modal-footer .btn-danger {
+        background-color: #dc3545; /* Red */
+        border-color: #dc3545;
+    }
+
+    .modal-footer .btn-danger:hover {
+        background-color: #c82333; /* Darker red */
+        border-color: #c82333;
+    }
+
+    .modal-footer .btn-secondary {
+        background-color: #6c757d; /* Gray */
+        border-color: #6c757d;
+    }
+
+    .modal-footer .btn-secondary:hover {
+        background-color: #5a6268; /* Darker gray */
+        border-color: #545b62;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        // JavaScript to handle modal dismissal
+        document.querySelector('.btn-secondary').addEventListener('click', function () {
+            window.location.href = '@Url.Action("Index", "Subscription")';
+        });
+    </script>
+}

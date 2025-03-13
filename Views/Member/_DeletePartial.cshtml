@@ -1,0 +1,76 @@
+﻿@model GymManagement.Models.Member
+
+@{
+    ViewData["Title"] = "Delete Member";
+}
+
+<div class="modal-header bg-danger text-white">
+    <h5 class="modal-title">Delete Member</h5>
+</div>
+
+<div class="modal-body">
+    <h4 class="text-danger">Are you sure you want to delete this member?</h4>
+    <hr />
+    <dl class="row">
+        <dd class="col-sm-8" style="text-align: center; text-transform: uppercase; margin: 10px 0;">@Model.FullName</dd>
+    </dl>
+</div>
+
+<div class="modal-footer d-flex justify-content-between">
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">
+            <i class="fas fa-trash-alt"></i> Delete
+        </button>
+    </form>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+        <i class="fas fa-times"></i> Cancel
+    </button>
+</div>
+
+<style>
+    @@media (max-width: 576px) {
+        .modal-footer {
+            flex-direction: column; /* Stack buttons vertically on small screens */
+        }
+
+        .modal-footer button {
+            width: 100%; /* Make buttons full width on small screens */
+            margin-bottom: 10px;
+        }
+    }
+
+    .modal-header {
+        border-bottom: none;
+    }
+
+    .modal-footer {
+        border-top: none;
+    }
+
+    .modal-body {
+        padding: 20px;
+    }
+
+    /* Custom style for buttons */
+    .modal-footer .btn-danger {
+        background-color: #dc3545; /* Red */
+        border-color: #dc3545;
+    }
+
+    .modal-footer .btn-danger:hover {
+        background-color: #c82333; /* Darker red */
+        border-color: #c82333;
+    }
+
+    .modal-footer .btn-secondary {
+        background-color: #6c757d; /* Gray */
+        border-color: #6c757d;
+    }
+
+    .modal-footer .btn-secondary:hover {
+        background-color: #5a6268; /* Darker gray */
+        border-color: #545b62;
+    }
+</style>

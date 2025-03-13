@@ -1,0 +1,70 @@
+html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    margin-bottom: 60px;
+}
+/* Mobile responsive adjustments */
+@media (max-width: 768px) {
+    /* Stack form fields vertically on smaller screens */
+    .form-row {
+        flex-direction: column;
+    }
+
+    .form-group {
+        flex: 1 1 100%; /* Full width for each field */
+    }
+
+    .card-header h3 {
+        font-size: 1.5rem;
+    }
+
+    .btn {
+        width: 100%; /* Make buttons full width on smaller screens */
+        margin-top: 10px;
+    }
+
+    .form-group input[type="checkbox"] {
+        width: 25px; /* Make the checkboxes a bit bigger on small screens */
+        height: 25px;
+    }
+}
+
+/* Extra small mobile devices */
+@media (max-width: 480px) {
+    h2 {
+        font-size: 1.5rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 12px; /* Larger padding on smaller screens */
+    }
+
+    .checkbox-label {
+        font-size: 1.2rem; /* Increase checkbox label size */
+    }
+}
+/* Adjust form groups for mobile */
+@media (max-width: 768px) {
+    .form-group {
+        flex: 1 1 100%; /* Stack form fields on smaller screens */
+    }
+}

@@ -1,0 +1,58 @@
+﻿@model GymManagement.Models.Booking
+
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Add Booking" : "Edit Booking";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="Upsert" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label class="form-label">Member</label>
+        <select asp-for="MemberId" class="form-control" asp-items="@(ViewBag.Members as SelectList)">
+            <option value="">Select a Member</option>
+        </select>
+        <span asp-validation-for="MemberId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Gym Class</label>
+        <select asp-for="GymClassId" class="form-control" asp-items="@(ViewBag.GymClasses as SelectList)">
+            <option value="">Select a Gym Class</option>
+        </select>
+        <span asp-validation-for="GymClassId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Booking Date</label>
+        <input type="datetime-local" asp-for="BookingDate" class="form-control" readonly />
+        <span asp-validation-for="BookingDate" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Status</label>
+        <input type="text" asp-for="Status" class="form-control" readonly />
+        <span asp-validation-for="Status" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Cancellation Reason</label>
+        <textarea asp-for="CancellationReason" class="form-control"></textarea>
+        <span asp-validation-for="CancellationReason" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Cancellation Date</label>
+        <input type="datetime-local" asp-for="CancellationDate" class="form-control" />
+        <span asp-validation-for="CancellationDate" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

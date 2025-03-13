@@ -1,0 +1,241 @@
+﻿@model IEnumerable<GymManagement.Models.Trainer>
+
+@{
+    ViewData["Title"] = "Trainers List";
+}
+
+<!-- Include Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+<style>
+    /* General Styles */
+    body {
+        font-family: 'Poppins', sans-serif;
+       
+        color: #333;
+    }
+
+    h2 {
+        text-align: center;
+        color: #007bff;
+        margin-bottom: 20px;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+
+        .table th,
+        .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .table th {
+            background-color: #335866;
+            color: black;
+        }
+
+        .table tr:hover {
+            background-color: #f5f5f5;
+        }
+
+    .btn {
+        padding: 8px 12px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .btn-success {
+        background-color: #335866;
+    }
+
+    .btn-info {
+        background-color: #17a2b8;
+    }
+
+    .btn-danger {
+        background-color: #dc3545;
+    }
+
+    .btn i {
+        font-size: 16px;
+    }
+
+    /* Responsive Table */
+    @@media (max-width: 768px) {
+        .table thead {
+            display: none;
+        }
+
+        .table,
+        .table tbody,
+        .table tr,
+        .table td {
+            display: block;
+            width: 100%;
+        }
+
+            .table tr {
+                margin-bottom: 15px;
+                border: 1px solid #ddd;
+                border-radius: 5px;
+            }
+
+            .table td {
+                text-align: right;
+                padding-left: 50%;
+                position: relative;
+            }
+
+                .table td::before {
+                    content: attr(data-label);
+                    position: absolute;
+                    left: 10px;
+                    width: 50%;
+                    padding-right: 10px;
+                    text-align: left;
+                    font-weight: bold;
+                    color: #335866;
+                }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<h2>Trainers List</h2>
+<!-- Search Bar -->
+<form asp-action="Index" method="get" style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
+    <div class="input-group" style="max-width: 400px; width: 100%;">
+        <input type="text" name="searchString" class="form-control" placeholder="Search by name, email, or phone..." value="@ViewData["CurrentFilter"]" style="font-size: 0.875rem; padding: 0.375rem 0.75rem;" />
+        <div class="input-group-append">
+            <button type="submit" class="btn btn-primary" style="font-size: 0.875rem; padding: 0.375rem 0.75rem;">
+                <i class="fas fa-search"></i> Search
+            </button>
+            <a asp-action="Index" class="btn btn-secondary" style="font-size: 0.875rem; padding: 0.375rem 0.75rem;">
+                <i class="fas fa-sync"></i> Reset
+            </a>
+        </div>
+    </div>
+</form>
+
+<!-- Button to trigger the Upsert modal -->
+<button type="button" class="btn btn-success" onclick="loadUpsertModal(0)">
+    <i class="fas fa-plus"></i> Add Trainer
+</button>
+
+<!-- Table to display trainers -->
+<table class="table">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Full Name</th>
+            <th>Expertise</th>
+            <th>Specialization</th>
+            <th>Phone</th>
+            <th class="text-center">Image</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var trainer in Model)
+        {
+            <tr>
+                <td data-label="#">@trainer.Id</td>
+                <td data-label="Full Name">@trainer.FullName</td>
+                <td data-label="Expertise">@trainer.Expertise</td>
+                <td data-label="Specialization">@trainer.Specialization</td>
+                <td data-label="Bio">@trainer.PhoneNumber</td>
+                <td data-label="Image" class="text-center">
+                    @if (!string.IsNullOrEmpty(trainer.ProfileImagePath))
+                    {
+                        <img src="@Url.Content(trainer.ProfileImagePath)" width="50" height="50" class="img-fluid rounded" alt="Trainer Image" />
+                    }
+                    else
+                    {
+                        <span class="text-muted">No Image</span>
+                    }
+                </td>
+                <td data-label="Actions">
+                    <!-- Edit button with icon -->
+                    <button type="button" class="btn btn-info" onclick="loadUpsertModal(@trainer.Id)">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <!-- Delete button with icon -->
+                    <button type="button" class="btn btn-danger" onclick="loadDeleteModal(@trainer.Id)">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Upsert Modal -->
+<div class="modal fade" id="upsertModal" tabindex="-1" aria-labelledby="upsertModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="upsertModalLabel">Add/Edit Trainer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="upsertModalBody">
+                <!-- Upsert form will be loaded here via AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Delete Trainer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="deleteModalBody">
+                <!-- Delete confirmation will be loaded here via AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Function to load the Upsert modal with the form
+        function loadUpsertModal(id) {
+            const url = id ? `/Trainer/Upsert/${id}` : `/Trainer/Upsert`;
+            fetch(url)
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('upsertModalBody').innerHTML = data;
+                    const upsertModal = new bootstrap.Modal(document.getElementById('upsertModal'));
+                    upsertModal.show();
+                });
+        }
+
+        // Function to load the Delete modal
+        function loadDeleteModal(id) {
+            const url = `/Trainer/Delete/${id}`;
+            fetch(url)
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('deleteModalBody').innerHTML = data;
+                    const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+                    deleteModal.show();
+                });
+        }
+    </script>
+}

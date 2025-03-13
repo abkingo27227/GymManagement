@@ -1,0 +1,75 @@
+﻿@model GymManagement.Models.Payment
+
+<div class="modal-header bg-danger text-white">
+    <h5 class="modal-title">Delete Payment</h5>
+</div>
+
+<div class="modal-body">
+    <p class="text-muted">Are you sure you want to delete this payment record?</p>
+    <ul class="list-group">
+        <li class="list-group-item"><strong>Member:</strong> @Model.Member.FullName</li>
+        <li class="list-group-item"><strong>Subscription:</strong> @Model.Subscription.PackageName</li>
+        <li class="list-group-item"><strong>Payment Date:</strong> @Model.PaymentDate.ToShortDateString()</li>
+    </ul>
+</div>
+
+<div class="modal-footer d-flex justify-content-between">
+    <form asp-action="DeleteConfirmed" asp-route-id="@Model.Id" method="post">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-danger">
+            <i class="fas fa-trash-alt"></i> Delete
+        </button>
+    </form>
+    <button type="button" class="btn btn-warning " data-bs-dismiss="modal">  <i class="fas fa-times"></i>Cancel</button>
+   
+</div>
+
+<style>
+    @@media (max-width: 576px) {
+        .modal-footer {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+            .modal-footer button,
+            .modal-footer form {
+                width: 100%;
+            }
+
+            .modal-footer form {
+                margin-bottom: 10px;
+            }
+    }
+
+    .modal-header {
+        border-bottom: none;
+    }
+
+    .modal-footer {
+        border-top: none;
+    }
+
+    .list-group-item {
+        border: none;
+        padding: 8px 0;
+    }
+
+    /* Custom style for Cancel button */
+    .modal-footer .btn-warning {
+        background-color: #ffc107; /* Bright yellow */
+        border-color: #ffc107;
+    }
+
+        .modal-footer .btn-warning:hover {
+            background-color: #e0a800; /* Darker yellow */
+            border-color: #e0a800;
+        }
+</style>
+
+<script>
+    // Ensure modal dismisses correctly when Cancel button is clicked
+    document.getElementById("cancelButton").addEventListener("click", function() {
+        // Close the modal by using Bootstrap modal method
+        $('#myModal').modal('hide');  // Ensure you replace 'myModal' with your modal's id
+    });
+</script>

@@ -1,0 +1,148 @@
+﻿@model IEnumerable<GymManagement.Models.Member>
+
+@{
+    ViewData["Title"] = "Members";
+}
+
+<!-- Include Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+<style>
+    /* Custom Styles */
+    /* Add your existing styles here */
+</style>
+
+<h1>Members</h1>
+<!-- Search Bar -->
+<form asp-action="Index" method="get" style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
+    <div class="input-group" style="max-width: 500px; width: 100%;">
+        <input type="text" name="searchString" class="form-control" placeholder="Search by name, email, or phone..." value="@ViewData["CurrentFilter"]" style="font-size: 0.875rem; padding: 0.375rem 0.75rem;" />
+        <div class="input-group-append">
+            <button type="submit" class="btn btn-primary" style="font-size: 0.875rem; padding: 0.375rem 0.75rem;">
+                <i class="fas fa-search"></i> Search
+            </button>
+            <a asp-action="Index" class="btn btn-secondary" style="font-size: 0.875rem; padding: 0.375rem 0.75rem;">
+                <i class="fas fa-sync"></i> Reset
+            </a>
+        </div>
+    </div>
+</form>
+
+
+<!-- Button to trigger the Upsert modal -->
+<button type="button" class="btn btn-primary mb-3" onclick="loadUpsertModal(0)">
+    <i class="fas fa-plus"></i> Add Member
+</button>
+
+<!-- Table to display members -->
+<table class="table">
+    <thead>
+        <tr>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Phone Number</th>
+            <th>Trainer</th>
+            <th>Subscription</th>
+            <th>Join Date</th>
+            <th>Active</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var member in Model)
+        {
+            <tr>
+                <td data-label="Full Name">@member.FullName</td>
+                <td data-label="Email">@member.Email</td>
+                <td data-label="Phone Number">@member.PhoneNumber</td>
+                <td data-label="Trainer">@member.Trainer?.FullName</td>
+                <td data-label="Subscription">@member.Subscription?.PackageName</td>
+                <td data-label="Join Date">@member.JoinDate.ToShortDateString()</td>
+                <td data-label="Active">
+                    @if (member.IsActive)
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Inactive</span>
+                    }
+                </td>
+                <td data-label="Actions">
+                    <!-- Edit button with icon -->
+                    <button type="button" class="btn btn-warning" onclick="loadUpsertModal(@member.Id)">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <!-- Delete button with icon -->
+                    <button type="button" class="btn btn-danger" onclick="loadDeleteModal(@member.Id)">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Upsert Modal -->
+<div class="modal fade" id="upsertModal" tabindex="-1" aria-labelledby="upsertModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="upsertModalLabel">Add Member</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="upsertModalBody">
+                <!-- Upsert form will be loaded here via AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Delete Member</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="deleteModalBody">
+                <!-- Delete confirmation will be loaded here via AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Function to load the Upsert modal with the form
+        function loadUpsertModal(id) {
+            const url = id ? `/Member/Upsert/${id}` : `/Member/Upsert`;
+            fetch(url)
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('upsertModalBody').innerHTML = data;
+                    const upsertModal = new bootstrap.Modal(document.getElementById('upsertModal'));
+                    upsertModal.show();
+                })
+                .catch(error => {
+                    console.error('Error loading upsert modal:', error);
+                });
+        }
+
+        // Function to load the Delete modal
+        function loadDeleteModal(id) {
+            const url = `/Member/Delete/${id}`;
+            fetch(url)
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('deleteModalBody').innerHTML = data;
+                    const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+                    deleteModal.show();
+                })
+                .catch(error => {
+                    console.error('Error loading delete modal:', error);
+                });
+        }
+    </script>
+}

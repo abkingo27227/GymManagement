@@ -1,0 +1,96 @@
+﻿@model GymManagement.Models.GymClass
+
+@{
+    ViewData["Title"] = "Delete Gym Class";
+}
+
+<h2 class="text-center">Delete Gym Class</h2>
+
+<div class="modal-header bg-danger text-white">
+    <h5 class="modal-title">Delete Gym Class</h5>
+</div>
+
+<div class="modal-body">
+    <p class="lead">You are about to delete the following gym class:</p>
+
+    <div class="form-group">
+        <strong>Class Name:</strong>
+        <p>@Model.ClassName</p>
+    </div>
+    <div class="form-group">
+        <strong>Trainer:</strong>
+        <p>@Model.Trainer</p> <!-- Assuming Trainer has a Name property -->
+    </div>
+    <div class="form-group">
+        <strong>Start Time:</strong>
+        <p>@Model.StartTime.ToString("yyyy-MM-dd HH:mm")</p>
+    </div>
+    <div class="form-group">
+        <strong>End Time:</strong>
+        <p>@Model.EndTime.ToString("yyyy-MM-dd HH:mm")</p>
+    </div>
+
+    <p class="text-warning">This action cannot be undone!</p>
+</div>
+
+<div class="modal-footer d-flex justify-content-between">
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">
+            <i class="fas fa-trash-alt"></i> Yes, Delete
+        </button>
+    </form>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+        <i class="fas fa-times"></i> Cancel
+    </button>
+</div>
+
+<style>
+    @@media (max-width: 576px) {
+        .modal-footer {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .modal-footer button,
+        .modal-footer form {
+            width: 100%;
+        }
+
+        .modal-footer form {
+            margin-bottom: 10px;
+        }
+    }
+
+    .modal-header {
+        border-bottom: none;
+    }
+
+    .modal-footer {
+        border-top: none;
+    }
+
+    .list-group-item {
+        border: none;
+        padding: 8px 0;
+    }
+
+    .modal-footer .btn-warning {
+        background-color: #ffc107; /* Bright yellow */
+        border-color: #ffc107;
+    }
+
+    .modal-footer .btn-warning:hover {
+        background-color: #e0a800; /* Darker yellow */
+        border-color: #e0a800;
+    }
+</style>
+
+<script>
+    // Ensure modal dismisses correctly when Cancel button is clicked
+    document.getElementById("cancelButton").addEventListener("click", function() {
+        // Close the modal by using Bootstrap modal method
+        $('#myModal').modal('hide');  // Ensure you replace 'myModal' with your modal's id
+    });
+</script>

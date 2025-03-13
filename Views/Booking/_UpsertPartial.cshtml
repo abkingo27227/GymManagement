@@ -1,0 +1,50 @@
+﻿@model GymManagement.Models.Booking
+@using GymManagement.Models
+
+<div class="card">
+    <div class="card-header">
+        <h5>@ViewData["Title"]</h5>
+    </div>
+    <div class="card-body">
+        <form method="post" asp-action="Upsert">
+            @if (Model.Id != 0)
+            {
+                <input type="hidden" asp-for="Id" />
+            }
+
+            <div class="form-group">
+                <label asp-for="MemberId" class="control-label">Member</label>
+                <select asp-for="MemberId" class="form-control" asp-items="ViewBag.Members ?? new SelectList(Enumerable.Empty<SelectListItem>())">
+                    <option value="">Select Member</option>
+                </select>
+                <span asp-validation-for="MemberId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="GymClassId" class="control-label">Gym Class</label>
+                <select asp-for="GymClassId" class="form-control" asp-items="ViewBag.GymClasses ?? new SelectList(Enumerable.Empty<SelectListItem>())">
+                    <option value="">Select Gym Class</option>
+                </select>
+                <span asp-validation-for="GymClassId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="BookingDate" class="control-label">Booking Date</label>
+                <input asp-for="BookingDate" class="form-control" type="datetime-local" />
+                <span asp-validation-for="BookingDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Status" class="control-label">Status</label>
+                <select asp-for="Status" class="form-control" asp-items="Html.GetEnumSelectList<BookingStatus>()">
+                    <option value="">-- Select Status --</option>
+                </select>
+                <span asp-validation-for="Status" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn">Save</button>
+            </div>
+        </form>
+    </div>
+</div>

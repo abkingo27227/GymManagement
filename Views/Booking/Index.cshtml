@@ -1,0 +1,153 @@
+﻿@model IEnumerable<GymManagement.Models.Booking>
+
+@{
+    ViewData["Title"] = "Bookings";
+}
+
+<!-- Include Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+<style>
+    /* Custom Styles */
+    /* Add your existing styles here */
+</style>
+
+<h1>Bookings</h1>
+
+<!-- Search Bar -->
+<form asp-action="Index" method="get" style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
+    <div class="input-group" style="max-width: 500px; width: 100%;">
+        <input type="text" name="searchString" class="form-control" placeholder="Search by member name, status, or date..." value="@ViewData["CurrentFilter"]" style="font-size: 0.875rem; padding: 0.375rem 0.75rem;" />
+        <div class="input-group-append">
+            <button type="submit" class="btn btn-primary" style="font-size: 0.875rem; padding: 0.375rem 0.75rem;">
+                <i class="fas fa-search"></i> Search
+            </button>
+            <a asp-action="Index" class="btn btn-secondary" style="font-size: 0.875rem; padding: 0.375rem 0.75rem;">
+                <i class="fas fa-sync"></i> Reset
+            </a>
+        </div>
+    </div>
+</form><a asp-action="Upsert" class="btn btn-success">Mark Attendance</a>
+
+<!-- Button to trigger the Upsert modal -->
+<button type="button" class="btn btn-primary mb-3" onclick="loadUpsertModal(0)">
+    <i class="fas fa-plus"></i> Add Booking
+</button>
+
+<!-- Table to display bookings -->
+<table class="table">
+    <thead>
+        <tr>
+            <th>Member</th>
+            <th>Gym Class</th>
+            <th>Status</th>
+            <th>Booking Date</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var booking in Model)
+        {
+            <tr>
+                <td>@booking.Member.FullName</td>
+                <td>@booking.GymClass</td>
+                <td>
+                    @if (booking.Status == "Pending")
+                    {
+                        <span class="badge bg-warning">@booking.Status</span>
+                    }
+                    else if (booking.Status == "Confirmed")
+                    {
+                        <span class="badge bg-success">@booking.Status</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">@booking.Status</span>
+                    }
+                </td>
+                <td>@booking.BookingDate.ToShortDateString()</td>
+                <td>
+                    <a asp-action="Upsert" asp-route-id="@booking.Id" class="btn btn-warning btn-sm">Edit</a>
+
+                    @if (booking.Status == "Pending")
+                    {
+                        <form asp-action="ConfirmBooking" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@booking.Id" />
+                            <button type="submit" class="btn btn-success btn-sm">Confirm</button>
+                        </form>
+
+                        <form asp-action="CancelBooking" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@booking.Id" />
+                            <input type="text" name="reason" placeholder="Reason" required class="form-control d-inline w-auto" />
+                            <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Upsert Modal -->
+<div class="modal fade" id="upsertModal" tabindex="-1" aria-labelledby="upsertModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="upsertModalLabel">Add Booking</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="upsertModalBody">
+                <!-- Upsert form will be loaded here via AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Delete Booking</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="deleteModalBody">
+                <!-- Delete confirmation will be loaded here via AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Function to load the Upsert modal with the form
+        function loadUpsertModal(id) {
+            const url = id ? `/Booking/Upsert/${id}` : `/Booking/Upsert`;
+            fetch(url)
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('upsertModalBody').innerHTML = data;
+                    const upsertModal = new bootstrap.Modal(document.getElementById('upsertModal'));
+                    upsertModal.show();
+                })
+                .catch(error => {
+                    console.error('Error loading upsert modal:', error);
+                });
+        }
+
+        // Function to load the Delete modal
+        function loadDeleteModal(id) {
+            const url = `/Booking/Delete/${id}`;
+            fetch(url)
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('deleteModalBody').innerHTML = data;
+                    const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+                    deleteModal.show();
+                })
+                .catch(error => {
+                    console.error('Error loading delete modal:', error);
+                });
+        }
+    </script>
+}
