@@ -17,7 +17,8 @@ namespace GymManagement.Controllers
             _context = context;
         }
 
-        // GET: Payment/Create or Edit  
+        // GET: Payment/Upsert/5 (Edit)
+        // GET: Payment/Upsert (Create)
         public async Task<IActionResult> Upsert(int? id)
         {
             var members = await _context.Members.ToListAsync(); // Asynchronous call  
@@ -26,41 +27,41 @@ namespace GymManagement.Controllers
             ViewBag.Members = members;
             ViewBag.Subscriptions = subscriptions;
 
-            if (id == null)
+            PaymentViewModel paymentViewModel = new PaymentViewModel();
+
+            if (id.HasValue)
             {
-                return View(new PaymentViewModel());
+                var payment = await _context.Payments
+                    .Include(p => p.Subscription)
+                    .Include(p => p.Member)
+                    .FirstOrDefaultAsync(p => p.Id == id.Value);
+
+                if (payment == null)
+                {
+                    return NotFound();
+                }
+
+                paymentViewModel = new PaymentViewModel
+                {
+                    Id = payment.Id,
+                    MemberName = payment.Member.FullName,
+                    SubscriptionName = payment.Subscription?.PackageName ?? "N/A",
+                    SubscriptionPrice = payment.Subscription?.Price ?? 0,
+                    PaymentDate = payment.PaymentDate,
+                    PaymentMethod = payment.PaymentMethod,
+                    IsRecurring = payment.IsRecurring,
+                    NextPaymentDate = payment.NextPaymentDate,
+                    EndDate = payment.EndDate,
+                    Description = payment.Description,
+                    IsTrialPayment = payment.IsTrialPayment,
+                    Price = payment.Subscription?.Price ?? 0
+                };
             }
 
-            var payment = await _context.Payments
-                .Include(p => p.Subscription)
-                .Include(p => p.Member)
-                .FirstOrDefaultAsync(p => p.Id == id);
-
-            if (payment == null)
-            {
-                return NotFound();
-            }
-
-            var paymentViewModel = new PaymentViewModel
-            {
-                Id = payment.Id,
-                MemberName = payment.Member.FullName,
-                SubscriptionName = payment.Subscription?.PackageName ?? "N/A",
-                SubscriptionPrice = payment.Subscription?.Price ?? 0,
-                PaymentDate = payment.PaymentDate,
-                PaymentMethod = payment.PaymentMethod,
-                IsRecurring = payment.IsRecurring,
-                NextPaymentDate = payment.NextPaymentDate,
-                EndDate = payment.EndDate,
-                Description = payment.Description,
-                IsTrialPayment = payment.IsTrialPayment,
-                Price = payment.Subscription?.Price ?? 0
-            };
-
-            return View(paymentViewModel);
+            return PartialView("_UpsertPartial", paymentViewModel);
         }
 
-        // POST: Payment/Upsert  
+        // POST: Payment/Upsert
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Upsert(PaymentViewModel paymentViewModel)
@@ -93,21 +94,34 @@ namespace GymManagement.Controllers
                 if (payment.Id == 0)
                 {
                     _context.Payments.Add(payment);
+                    TempData["success"] = "Payment created successfully!";
                 }
                 else
                 {
                     _context.Payments.Update(payment);
+                    TempData["success"] = "Payment updated successfully!";
                 }
 
                 await _context.SaveChangesAsync();
-                return RedirectToAction("Index");
+
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                {
+                    return Json(new { success = true });
+                }
+
+                return RedirectToAction(nameof(Index));
             }
 
             ViewBag.Members = await _context.Members.ToListAsync();
             ViewBag.Subscriptions = await _context.Subscriptions.ToListAsync();
+
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                return PartialView("_UpsertPartial", paymentViewModel);
+            }
+
             return View(paymentViewModel);
         }
-
         // GET: Payment/Index  
         public async Task<IActionResult> Index()
         {
@@ -132,8 +146,79 @@ namespace GymManagement.Controllers
 
             return View(payments);
         }
+        // GET: Payment/Details/5
+        public async Task<IActionResult> Details(int id)
+        {
+            var payment = await _context.Payments
+                .Include(p => p.Member)
+                .Include(p => p.Subscription)
+                .FirstOrDefaultAsync(p => p.Id == id);
 
-        // Method to calculate the next payment date based on the subscription's duration  
+            if (payment == null)
+            {
+                return NotFound();
+            }
+
+            var paymentViewModel = new PaymentViewModel
+            {
+                Id = payment.Id,
+                MemberName = payment.Member.FullName,
+                SubscriptionName = payment.Subscription?.PackageName ?? "N/A",
+                SubscriptionPrice = payment.Subscription?.Price ?? 0,
+                PaymentDate = payment.PaymentDate,
+                PaymentMethod = payment.PaymentMethod,
+                IsRecurring = payment.IsRecurring,
+                NextPaymentDate = payment.NextPaymentDate,
+                EndDate = payment.EndDate,
+                Description = payment.Description,
+                IsTrialPayment = payment.IsTrialPayment,
+                Price = payment.Subscription?.Price ?? 0
+            };
+
+            return PartialView("_DetailsPartial", paymentViewModel);
+        }
+        // GET: Payment/Delete/5
+        // GET: Payment/Delete/{id}
+        public async Task<IActionResult> Delete(int id)
+        {
+            var payment = await _context.Payments
+                .Include(p => p.Member)
+                .Include(p => p.Subscription)
+                .FirstOrDefaultAsync(p => p.Id == id);
+
+            if (payment == null)
+            {
+                return NotFound();
+            }
+
+            return PartialView("_DeletePartial", payment);
+        }
+
+        // POST: Payment/DeleteConfirmed/{id}
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var payment = await _context.Payments
+                .FirstOrDefaultAsync(p => p.Id == id);
+
+            if (payment == null)
+            {
+                return NotFound();
+            }
+
+            _context.Payments.Remove(payment);
+            await _context.SaveChangesAsync();
+
+            TempData["success"] = "Payment deleted successfully!";
+
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                return Json(new { success = true });
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
         private async Task<DateTime?> CalculateNextPaymentDate(string subscriptionName)
         {
             if (string.IsNullOrEmpty(subscriptionName)) return null;
