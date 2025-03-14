@@ -46,7 +46,6 @@ namespace GymManagement.Controllers
             return View(subscriptions);
         }
 
-
         // GET: Subscription/Upsert
         public async Task<IActionResult> Upsert(int? id)
         {
@@ -57,7 +56,7 @@ namespace GymManagement.Controllers
             if (id == null || id == 0)
             {
                 // Create mode: If id is not provided, we are in the "create" mode
-                return PartialView("_UpsertPartial", subscription); // Return a partial view for the modal
+                return PartialView("_Upsert", subscription); // Return the _Upsert view (modal) for creation
             }
             else
             {
@@ -69,7 +68,7 @@ namespace GymManagement.Controllers
                 }
 
                 ViewBag.SelectedAccessTypes = subscription.SelectedAccessTypeIds;
-                return PartialView("_UpsertPartial", subscription); // Return a partial view for the modal
+                return PartialView("_Upsert", subscription); // Return the _Upsert view (modal) for editing
             }
         }
 
@@ -127,7 +126,7 @@ namespace GymManagement.Controllers
             if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
             {
                 // Return partial view with validation errors for AJAX requests
-                return PartialView("_UpsertPartial", subscription);
+                return PartialView("_Upsert", subscription);
             }
 
             return View(subscription);

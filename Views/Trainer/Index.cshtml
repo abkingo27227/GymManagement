@@ -11,7 +11,6 @@
     /* General Styles */
     body {
         font-family: 'Poppins', sans-serif;
-       
         color: #333;
     }
 
@@ -27,21 +26,21 @@
         margin-bottom: 20px;
     }
 
-        .table th,
-        .table td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }
+    .table th,
+    .table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
 
-        .table th {
-            background-color: #335866;
-            color: black;
-        }
+    .table th {
+        background-color: #335866;
+        color: black;
+    }
 
-        .table tr:hover {
-            background-color: #f5f5f5;
-        }
+    .table tr:hover {
+        background-color: #f5f5f5;
+    }
 
     .btn {
         padding: 8px 12px;
@@ -84,28 +83,28 @@
             width: 100%;
         }
 
-            .table tr {
-                margin-bottom: 15px;
-                border: 1px solid #ddd;
-                border-radius: 5px;
-            }
+        .table tr {
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
 
-            .table td {
-                text-align: right;
-                padding-left: 50%;
-                position: relative;
-            }
+        .table td {
+            text-align: right;
+            padding-left: 50%;
+            position: relative;
+        }
 
-                .table td::before {
-                    content: attr(data-label);
-                    position: absolute;
-                    left: 10px;
-                    width: 50%;
-                    padding-right: 10px;
-                    text-align: left;
-                    font-weight: bold;
-                    color: #335866;
-                }
+        .table td::before {
+            content: attr(data-label);
+            position: absolute;
+            left: 10px;
+            width: 50%;
+            padding-right: 10px;
+            text-align: left;
+            font-weight: bold;
+            color: #335866;
+        }
 
         .btn {
             width: 100%;
@@ -131,7 +130,7 @@
 </form>
 
 <!-- Button to trigger the Upsert modal -->
-<button type="button" class="btn btn-success" onclick="loadUpsertModal(0)">
+<button type="button" class="btn btn-success" id="btnAddTrainer">
     <i class="fas fa-plus"></i> Add Trainer
 </button>
 
@@ -156,7 +155,7 @@
                 <td data-label="Full Name">@trainer.FullName</td>
                 <td data-label="Expertise">@trainer.Expertise</td>
                 <td data-label="Specialization">@trainer.Specialization</td>
-                <td data-label="Bio">@trainer.PhoneNumber</td>
+                <td data-label="Phone">@trainer.PhoneNumber</td>
                 <td data-label="Image" class="text-center">
                     @if (!string.IsNullOrEmpty(trainer.ProfileImagePath))
                     {
@@ -168,12 +167,11 @@
                     }
                 </td>
                 <td data-label="Actions">
-                    <!-- Edit button with icon -->
-                    <button type="button" class="btn btn-info" onclick="loadUpsertModal(@trainer.Id)">
+                    <button type="button" class="btn btn-warning btn-sm editTrainer" data-id="@trainer.Id">
                         <i class="fas fa-edit"></i>
                     </button>
-                    <!-- Delete button with icon -->
-                    <button type="button" class="btn btn-danger" onclick="loadDeleteModal(@trainer.Id)">
+                    <!-- Delete button with icon and data-id attribute -->
+                    <button type="button" class="btn btn-danger btn-sm deleteTrainer" data-id="@trainer.Id">
                         <i class="fas fa-trash"></i>
                     </button>
                 </td>
@@ -183,7 +181,7 @@
 </table>
 
 <!-- Upsert Modal -->
-<div class="modal fade" id="upsertModal" tabindex="-1" aria-labelledby="upsertModalLabel" aria-hidden="true">
+<div class="modal fade" id="trainerModal" tabindex="-1" aria-labelledby="trainerModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -214,28 +212,68 @@
 
 @section Scripts {
     <script>
-        // Function to load the Upsert modal with the form
-        function loadUpsertModal(id) {
-            const url = id ? `/Trainer/Upsert/${id}` : `/Trainer/Upsert`;
-            fetch(url)
-                .then(response => response.text())
-                .then(data => {
-                    document.getElementById('upsertModalBody').innerHTML = data;
-                    const upsertModal = new bootstrap.Modal(document.getElementById('upsertModal'));
-                    upsertModal.show();
+        $(document).ready(function () {
+            // Open modal for Create (Add Trainer)
+            $("#btnAddTrainer").click(function () {
+                $.get("/Trainer/Upsert", function (data) {
+                    $("#trainerModal .modal-body").html(data);
+                    $("#trainerModal").modal("show");
                 });
-        }
+            });
 
-        // Function to load the Delete modal
-        function loadDeleteModal(id) {
-            const url = `/Trainer/Delete/${id}`;
-            fetch(url)
-                .then(response => response.text())
-                .then(data => {
-                    document.getElementById('deleteModalBody').innerHTML = data;
-                    const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
-                    deleteModal.show();
+            // Open modal for Edit (Edit Trainer)
+            $(".editTrainer").click(function () {
+                var id = $(this).data("id");
+                $.get("/Trainer/Upsert/" + id, function (data) {
+                    $("#trainerModal .modal-body").html(data);
+                    $("#trainerModal").modal("show");
                 });
-        }
+            });
+
+            // Open modal for Delete (Delete Trainer)
+            $(".deleteTrainer").click(function () {
+                var id = $(this).data("id");
+                $.get("/Trainer/Delete/" + id, function (data) {
+                    $("#deleteModal .modal-body").html(data);
+                    $("#deleteModal").modal("show");
+                });
+            });
+
+            // Submit form inside modal (for upsert)
+            $(document).on("submit", "#trainerForm", function (e) {
+                e.preventDefault();
+                var form = $(this);
+                $.ajax({
+                    url: form.attr("action"),
+                    type: "POST",
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            location.reload(); // Refresh page on success
+                        } else {
+                            $("#trainerModal .modal-body").html(response); // Reload modal with errors
+                        }
+                    }
+                });
+            });
+
+            // Submit form inside modal (for delete)
+            $(document).on("submit", "#deleteTrainerForm", function (e) {
+                e.preventDefault();
+                var form = $(this);
+                $.ajax({
+                    url: form.attr("action"),
+                    type: "POST",
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            location.reload(); // Refresh page on success
+                        } else {
+                            $("#deleteModal .modal-body").html(response); // Reload modal with errors
+                        }
+                    }
+                });
+            });
+        });
     </script>
 }

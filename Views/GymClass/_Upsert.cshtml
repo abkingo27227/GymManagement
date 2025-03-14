@@ -1,0 +1,182 @@
+﻿@model GymManagement.Models.GymClass
+
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Create Gym Class" : "Edit Gym Class";
+}
+
+<!-- Google Fonts Link for Poppins -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+    /* General Styles */
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #f4f4f4;
+        color: #333;
+    }
+
+    h2 {
+        text-align: center;
+        color: #007bff;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    label {
+        font-weight: bold;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-sizing: border-box;
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        height: 100px;
+        max-height: 100px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        color: white;
+    }
+
+    .btn-primary {
+        background-color: #335866;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+    }
+
+    /* Responsive Layout */
+    .form-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .form-group {
+        flex: 1 1 45%; /* Two columns layout */
+        min-width: 200px;
+    }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+        }
+
+    /* Select box styling */
+    select.form-control {
+        font-size: 1rem;
+        padding: 8px;
+    }
+</style>
+
+<div>
+    <form id="gymClassForm" asp-action="Upsert" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-row">
+            <!-- Class Name -->
+            <div class="form-group">
+                <label asp-for="ClassName" class="control-label">Class Name</label>
+                <input asp-for="ClassName" class="form-control" placeholder="Enter class name" />
+                <span asp-validation-for="ClassName" class="text-danger"></span>
+            </div>
+
+            <!-- Max Participants -->
+            <div class="form-group">
+                <label asp-for="MaxParticipants" class="control-label">Max Participants</label>
+                <input asp-for="MaxParticipants" class="form-control" placeholder="Enter max participants" />
+                <span asp-validation-for="MaxParticipants" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <!-- Trainer -->
+            <div class="form-group">
+                <label asp-for="TrainerId" class="control-label">Trainer</label>
+                <select asp-for="TrainerId" class="form-control" asp-items="ViewBag.Trainers">
+                    <option value="">-- Select Trainer --</option>
+                </select>
+                <span asp-validation-for="TrainerId" class="text-danger"></span>
+            </div>
+
+            <!-- Location -->
+            <div class="form-group">
+                <label asp-for="Location" class="control-label">Location</label>
+                <input asp-for="Location" class="form-control" placeholder="Enter location" />
+                <span asp-validation-for="Location" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <!-- Start Time -->
+            <div class="form-group">
+                <label asp-for="StartTime" class="control-label">Start Time</label>
+                <input asp-for="StartTime" class="form-control" type="datetime-local" />
+                <span asp-validation-for="StartTime" class="text-danger"></span>
+            </div>
+
+            <!-- End Time -->
+            <div class="form-group">
+                <label asp-for="EndTime" class="control-label">End Time</label>
+                <input asp-for="EndTime" class="form-control" type="datetime-local" />
+                <span asp-validation-for="EndTime" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <!-- Recurrence -->
+            <div class="form-group">
+                <label asp-for="Recurrence" class="control-label">Recurrence</label>
+                <select asp-for="Recurrence" class="form-control" asp-items="Html.GetEnumSelectList<RecurrencePattern>()">
+                    <option value="">-- Select Recurrence --</option>
+                </select>
+                <span asp-validation-for="Recurrence" class="text-danger"></span>
+            </div>
+
+            <!-- Status -->
+            <div class="form-group">
+                <label asp-for="Status" class="control-label">Status</label>
+                <select asp-for="Status" class="form-control" asp-items="Html.GetEnumSelectList<ClassStatus>()">
+                    <option value="">-- Select Status --</option>
+                </select>
+                <span asp-validation-for="Status" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <!-- Description -->
+            <div class="form-group">
+                <label asp-for="Description" class="control-label">Description</label>
+                <textarea asp-for="Description" class="form-control" placeholder="Enter description"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Save and Cancel Buttons -->
+        <div class="form-group" style="display: flex; gap: 10px;">
+            <input type="submit" value="Save" class="btn btn-primary" style="flex: 1;" />
+            <a asp-action="Index" class="btn btn-secondary" style="flex: 1;">Cancel</a>
+        </div>
+    </form>
+</div>

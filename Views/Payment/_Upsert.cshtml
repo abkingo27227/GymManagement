@@ -126,7 +126,7 @@
 
 <div class="row">
     <div class="col-md-12">
-        <form asp-action="Upsert" method="post">
+        <form id="paymentForm" asp-action="Upsert" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             @if (Model.Id != 0)
             {
@@ -178,10 +178,7 @@
                     <label for="isRecurring" class="checkbox-label">Is Recurring</label>
                 </div>
 
-                <!-- End Date -->
-                
-
-
+               
 
                 <!-- Is Trial Payment -->
                 <div class="form-group">
@@ -202,7 +199,32 @@
         </form>
     </div>
 </div>
+@section Scripts {
+    <script>
+        var subscriptionPrices = {};
+        @foreach (var sub in ViewBag.Subscriptions)
+        {
+            <text>
+                    subscriptionPrices['@sub.PackageName'] = @sub.Price;
+            </text>
+        }
 
+                // Get the subscription select element
+                var subscriptionSelect = document.getElementById('SubscriptionSelect');
+
+        // Add event listener for change events
+        subscriptionSelect.addEventListener('change', function () {
+            var selectedPackageName = this.value;
+            var subscriptionPrice = subscriptionPrices[selectedPackageName] || 0;
+            document.getElementById('SubscriptionPrice').value = subscriptionPrice;
+        });
+
+        // Trigger the change event immediately to update the price on page load
+        var event = new Event('change');
+        subscriptionSelect.dispatchEvent(event);
+    </script>
+}
+@* 
 @section Scripts {
     <script>
         var subscriptionPrices = {};
@@ -220,4 +242,4 @@
                 document.getElementById('SubscriptionPrice').value = subscriptionPrice;
             });
     </script>
-}
+} *@

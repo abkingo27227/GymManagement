@@ -7,11 +7,14 @@
 <!-- Include Font Awesome for icons -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
 
+<!-- Bootstrap CSS -->
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
+
 <style>
     /* General Styles */
     body {
         font-family: 'Poppins', sans-serif;
-    
+        background-color: #f4f4f4;
         color: #333;
     }
 
@@ -119,6 +122,7 @@
 </style>
 
 <h1>Payments</h1>
+
 <!-- Search Bar -->
 <form asp-action="Index" method="get" style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
     <div class="input-group" style="max-width: 500px; width: 100%;">
@@ -133,9 +137,9 @@
         </div>
     </div>
 </form>
-<a asp-action="Upsert" class="btn btn-success">payment</a>
+
 <!-- Button to trigger the Upsert modal -->
-<button type="button" class="btn btn-primary" onclick="loadUpsertModal(0)">
+<button type="button" class="btn btn-primary" id="btnAddPayment">
     <i class="fas fa-plus"></i> Add Payment
 </button>
 
@@ -165,12 +169,10 @@
                 <td data-label="Next Payment Date">@(item.NextPaymentDate.HasValue ? item.NextPaymentDate.Value.ToString("yyyy-MM-dd") : "N/A")</td>
                 <td data-label="Recurring">@(item.IsRecurring ? "Yes" : "No")</td>
                 <td data-label="Actions">
-                    <!-- Edit button with icon -->
-                    <button type="button" class="btn btn-warning" onclick="loadUpsertModal(@item.Id)">
+                    <button type="button" class="btn btn-warning btn-sm editPayment" data-id="@item.Id">
                         <i class="fas fa-edit"></i>
                     </button>
-                    <!-- Delete button with icon -->
-                    <button type="button" class="btn btn-danger" onclick="loadDeleteModal(@item.Id)">
+                    <button type="button" class="btn btn-danger btn-sm deletePayment" data-id="@item.Id">
                         <i class="fas fa-trash"></i>
                     </button>
                 </td>
@@ -180,14 +182,14 @@
 </table>
 
 <!-- Upsert Modal -->
-<div class="modal fade" id="upsertModal" tabindex="-1" aria-labelledby="upsertModalLabel" aria-hidden="true">
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="upsertModalLabel">Add Payment</h5>
+                <h5 class="modal-title" id="paymentModalLabel">Add Payment</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body" id="upsertModalBody">
+            <div class="modal-body" id="paymentModalBody">
                 <!-- Upsert form will be loaded here via AJAX -->
             </div>
         </div>
@@ -210,29 +212,74 @@
 </div>
 
 @section Scripts {
-    <script>
-        // Function to load the Upsert modal with the form
-        function loadUpsertModal(id) {
-            const url = id ? `/Payment/Upsert/${id}` : `/Payment/Upsert`;
-            fetch(url)
-                .then(response => response.text())
-                .then(data => {
-                    document.getElementById('upsertModalBody').innerHTML = data;
-                    const upsertModal = new bootstrap.Modal(document.getElementById('upsertModal'));
-                    upsertModal.show();
-                });
-        }
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
 
-        // Function to load the Delete modal
-        function loadDeleteModal(id) {
-            const url = `/Payment/Delete/${id}`;
-            fetch(url)
-                .then(response => response.text())
-                .then(data => {
-                    document.getElementById('deleteModalBody').innerHTML = data;
-                    const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
-                    deleteModal.show();
+    <script>
+        $(document).ready(function () {
+            // Open modal for Create (Add payment)
+            $("#btnAddPayment").click(function () {
+                $.get("/Payment/Upsert", function (data) {
+                    $("#paymentModal .modal-body").html(data);
+                    $("#paymentModal").modal("show");
                 });
-        }
+            });
+
+            // Open modal for Edit (Edit payment)
+            $(".editPayment").click(function () {
+                var id = $(this).data("id");
+                $.get("/Payment/Upsert/" + id, function (data) {
+                    $("#paymentModal .modal-body").html(data);
+                    $("#paymentModal").modal("show");
+                });
+            });
+
+            // Open modal for Delete (Delete payment)
+            $(".deletePayment").click(function () {
+                var id = $(this).data("id");
+                $.get("/Payment/Delete/" + id, function (data) {
+                    $("#deleteModal .modal-body").html(data);
+                    $("#deleteModal").modal("show");
+                });
+            });
+
+            // Submit form inside modal (for upsert)
+            $(document).on("submit", "#paymentForm", function (e) {
+                e.preventDefault();
+                var form = $(this);
+                $.ajax({
+                    url: form.attr("action"),
+                    type: "POST",
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            location.reload(); // Refresh page on success
+                        } else {
+                            $("#paymentModal .modal-body").html(response); // Reload modal with errors
+                        }
+                    }
+                });
+            });
+
+            // Submit form inside modal (for delete)
+            $(document).on("submit", "#deletePaymentForm", function (e) {
+                e.preventDefault();
+                var form = $(this);
+                $.ajax({
+                    url: form.attr("action"),
+                    type: "POST",
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            location.reload(); // Refresh page on success
+                        } else {
+                            $("#deleteModal .modal-body").html(response); // Reload modal with errors
+                        }
+                    }
+                });
+            });
+        });
     </script>
 }

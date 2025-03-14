@@ -55,7 +55,7 @@ namespace GymManagement.Controllers
             if (id == null || id == 0)
             {
                 // Create mode: If id is not provided, we are in the "create" mode
-                return PartialView("_UpsertPartial", member); // Return a partial view for the modal
+                return PartialView("_Upsert", member); // Return the _Upsert view (modal) for creation
             }
             else
             {
@@ -66,7 +66,7 @@ namespace GymManagement.Controllers
                     return NotFound();
                 }
 
-                return PartialView("_UpsertPartial", member); // Return a partial view for the modal
+                return PartialView("_Upsert", member); // Return the _Upsert view (modal) for editing
             }
         }
 
@@ -117,7 +117,7 @@ namespace GymManagement.Controllers
             if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
             {
                 // Return partial view with validation errors for AJAX requests
-                return PartialView("_UpsertPartial", member);
+                return PartialView("_Upsert", member);
             }
 
             return View(member);

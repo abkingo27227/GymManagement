@@ -52,7 +52,7 @@ namespace GymManagement.Controllers
                 }
             }
 
-            return PartialView("_UpsertPartial", accessType);
+            return PartialView("_Upsert", accessType);
         }
 
         // POST: AccessType/Upsert
@@ -85,7 +85,7 @@ namespace GymManagement.Controllers
 
             if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
             {
-                return PartialView("_UpsertPartial", accessType);
+                return PartialView("_Upsert", accessType);
             }
 
             return View(accessType);

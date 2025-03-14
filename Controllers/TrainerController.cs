@@ -46,22 +46,19 @@ namespace GymManagement.Controllers
             return View(trainers.ToList());
         }
 
-
-
-
         public IActionResult Upsert(int? id)
         {
             Trainer trainer = new Trainer();
 
             if (id == null || id == 0)
             {
-                return PartialView("_UpsertPartial", trainer);
+                return PartialView("_Upsert", trainer); // Use _Upsert for both Create and Edit
             }
             else
             {
                 trainer = _unitOfWork.Trainer.Get(u => u.Id == id);
                 if (trainer == null) return NotFound();
-                return PartialView("_UpsertPartial", trainer);
+                return PartialView("_Upsert", trainer); // Use _Upsert for both Create and Edit
             }
         }
 
@@ -111,7 +108,7 @@ namespace GymManagement.Controllers
                     catch (Exception ex)
                     {
                         TempData["error"] = $"Error uploading image: {ex.Message}";
-                        return PartialView("_UpsertPartial", trainer);
+                        return PartialView("_Upsert", trainer);
                     }
                 }
 
@@ -138,7 +135,7 @@ namespace GymManagement.Controllers
 
             if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
             {
-                return PartialView("_UpsertPartial", trainer);
+                return PartialView("_Upsert", trainer);
             }
 
             return View(trainer);

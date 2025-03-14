@@ -58,7 +58,12 @@ namespace GymManagement.Controllers
                 };
             }
 
-            return PartialView("_UpsertPartial", paymentViewModel);
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                return PartialView("_Upsert", paymentViewModel);
+            }
+
+            return View(paymentViewModel); // Return the full view for non-AJAX requests
         }
 
         // POST: Payment/Upsert
@@ -117,12 +122,13 @@ namespace GymManagement.Controllers
 
             if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
             {
-                return PartialView("_UpsertPartial", paymentViewModel);
+                return PartialView("_Upsert", paymentViewModel);
             }
 
             return View(paymentViewModel);
         }
-        // GET: Payment/Index  
+
+        // GET: Payment/Index
         public async Task<IActionResult> Index()
         {
             var payments = await _context.Payments
@@ -146,6 +152,7 @@ namespace GymManagement.Controllers
 
             return View(payments);
         }
+
         // GET: Payment/Details/5
         public async Task<IActionResult> Details(int id)
         {
@@ -177,8 +184,8 @@ namespace GymManagement.Controllers
 
             return PartialView("_DetailsPartial", paymentViewModel);
         }
+
         // GET: Payment/Delete/5
-        // GET: Payment/Delete/{id}
         public async Task<IActionResult> Delete(int id)
         {
             var payment = await _context.Payments
@@ -219,6 +226,7 @@ namespace GymManagement.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
         private async Task<DateTime?> CalculateNextPaymentDate(string subscriptionName)
         {
             if (string.IsNullOrEmpty(subscriptionName)) return null;

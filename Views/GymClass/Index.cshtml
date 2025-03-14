@@ -11,12 +11,12 @@
     /* General Styles */
     body {
         font-family: 'Poppins', sans-serif;
-      
+        background-color: #f4f4f4;
         color: #333;
     }
 
     h1 {
-        text-align:center;
+        text-align: center;
         color: #007bff;
         margin-bottom: 20px;
     }
@@ -134,10 +134,11 @@
 </style>
 
 <h1>Gym Classes</h1>
+
 <!-- Search Bar -->
 <form asp-action="Index" method="get" style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
     <div class="input-group" style="max-width: 500px; width: 100%;">
-        <input type="text" name="searchString" class="form-control" placeholder="Search by name, email, or phone..." value="@ViewData["CurrentFilter"]" style="font-size: 0.875rem; padding: 0.375rem 0.75rem;" />
+        <input type="text" name="searchString" class="form-control" placeholder="Search by class name or trainer..." value="@ViewData["CurrentFilter"]" style="font-size: 0.875rem; padding: 0.375rem 0.75rem;" />
         <div class="input-group-append">
             <button type="submit" class="btn btn-primary" style="font-size: 0.875rem; padding: 0.375rem 0.75rem;">
                 <i class="fas fa-search"></i> Search
@@ -150,7 +151,7 @@
 </form>
 
 <!-- Button to trigger the Upsert modal -->
-<button type="button" class="btn btn-primary" onclick="loadUpsertModal(0)">
+<button type="button" class="btn btn-primary mb-3" id="btnAddGymClass">
     <i class="fas fa-plus"></i> Add Gym Class
 </button>
 
@@ -174,14 +175,23 @@
                 <td data-label="Trainer">@item.Trainer?.FullName</td>
                 <td data-label="Start Time">@item.StartTime.ToString("g")</td>
                 <td data-label="End Time">@item.EndTime.ToString("g")</td>
-                <td data-label="Status">@item.Status</td>
+                <td data-label="Status">
+                  @if (item.Status == ClassStatus.Active)
+{
+    <span class="badge bg-success">Active</span>
+}
+else
+{
+    <span class="badge bg-danger">Inactive</span>
+}
+                </td>
                 <td data-label="Actions">
                     <!-- Edit button with icon -->
-                    <button type="button" class="btn btn-warning" onclick="loadUpsertModal(@item.Id)">
+                    <button type="button" class="btn btn-warning btn-sm editGymClass" data-id="@item.Id">
                         <i class="fas fa-edit"></i>
                     </button>
                     <!-- Delete button with icon -->
-                    <button type="button" class="btn btn-danger" onclick="loadDeleteModal(@item.Id)">
+                    <button type="button" class="btn btn-danger btn-sm deleteGymClass" data-id="@item.Id">
                         <i class="fas fa-trash"></i>
                     </button>
                 </td>
@@ -191,14 +201,14 @@
 </table>
 
 <!-- Upsert Modal -->
-<div class="modal fade" id="upsertModal" tabindex="-1" aria-labelledby="upsertModalLabel" aria-hidden="true">
+<div class="modal fade" id="gymClassModal" tabindex="-1" aria-labelledby="gymClassModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="upsertModalLabel">Add Gym Class</h5>
+                <h5 class="modal-title" id="gymClassModalLabel">Add Gym Class</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body" id="upsertModalBody">
+            <div class="modal-body" id="gymClassModalBody">
                 <!-- Upsert form will be loaded here via AJAX -->
             </div>
         </div>
@@ -222,28 +232,68 @@
 
 @section Scripts {
     <script>
-        // Function to load the Upsert modal with the form
-        function loadUpsertModal(id) {
-            const url = id ? `/GymClass/Upsert/${id}` : `/GymClass/Upsert`;
-            fetch(url)
-                .then(response => response.text())
-                .then(data => {
-                    document.getElementById('upsertModalBody').innerHTML = data;
-                    const upsertModal = new bootstrap.Modal(document.getElementById('upsertModal'));
-                    upsertModal.show();
+        $(document).ready(function () {
+            // Open modal for Create (Add Gym Class)
+            $("#btnAddGymClass").click(function () {
+                $.get("/GymClass/Upsert", function (data) {
+                    $("#gymClassModal .modal-body").html(data);
+                    $("#gymClassModal").modal("show");
                 });
-        }
+            });
 
-        // Function to load the Delete modal
-        function loadDeleteModal(id) {
-            const url = `/GymClass/Delete/${id}`;
-            fetch(url)
-                .then(response => response.text())
-                .then(data => {
-                    document.getElementById('deleteModalBody').innerHTML = data;
-                    const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
-                    deleteModal.show();
+            // Open modal for Edit (Edit Gym Class)
+            $(".editGymClass").click(function () {
+                var id = $(this).data("id");
+                $.get("/GymClass/Upsert/" + id, function (data) {
+                    $("#gymClassModal .modal-body").html(data);
+                    $("#gymClassModal").modal("show");
                 });
-        }
+            });
+
+            // Open modal for Delete (Delete Gym Class)
+            $(".deleteGymClass").click(function () {
+                var id = $(this).data("id");
+                $.get("/GymClass/Delete/" + id, function (data) {
+                    $("#deleteModal .modal-body").html(data);
+                    $("#deleteModal").modal("show");
+                });
+            });
+
+            // Submit form inside modal (for upsert)
+            $(document).on("submit", "#gymClassForm", function (e) {
+                e.preventDefault();
+                var form = $(this);
+                $.ajax({
+                    url: form.attr("action"),
+                    type: "POST",
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            location.reload(); // Refresh page on success
+                        } else {
+                            $("#gymClassModal .modal-body").html(response); // Reload modal with errors
+                        }
+                    }
+                });
+            });
+
+            // Submit form inside modal (for delete)
+            $(document).on("submit", "#deleteGymClassForm", function (e) {
+                e.preventDefault();
+                var form = $(this);
+                $.ajax({
+                    url: form.attr("action"),
+                    type: "POST",
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            location.reload(); // Refresh page on success
+                        } else {
+                            $("#deleteModal .modal-body").html(response); // Reload modal with errors
+                        }
+                    }
+                });
+            });
+        });
     </script>
 }

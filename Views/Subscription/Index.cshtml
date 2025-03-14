@@ -11,7 +11,6 @@
     /* General Styles */
     body {
         font-family: 'Poppins', sans-serif;
-     
         color: #333;
     }
 
@@ -27,21 +26,21 @@
         margin-bottom: 20px;
     }
 
-        .table th,
-        .table td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }
+    .table th,
+    .table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
 
-        .table th {
-            background-color: #335866;
-            color: black;
-        }
+    .table th {
+        background-color: #335866;
+        color: black;
+    }
 
-        .table tr:hover {
-            background-color: #f5f5f5;
-        }
+    .table tr:hover {
+        background-color: #f5f5f5;
+    }
 
     .btn {
         padding: 8px 12px;
@@ -88,28 +87,28 @@
             width: 100%;
         }
 
-            .table tr {
-                margin-bottom: 15px;
-                border: 1px solid #ddd;
-                border-radius: 5px;
-            }
+        .table tr {
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
 
-            .table td {
-                text-align: right;
-                padding-left: 50%;
-                position: relative;
-            }
+        .table td {
+            text-align: right;
+            padding-left: 50%;
+            position: relative;
+        }
 
-                .table td::before {
-                    content: attr(data-label);
-                    position: absolute;
-                    left: 10px;
-                    width: 50%;
-                    padding-right: 10px;
-                    text-align: left;
-                    font-weight: bold;
-                    color: #335866;
-                }
+        .table td::before {
+            content: attr(data-label);
+            position: absolute;
+            left: 10px;
+            width: 50%;
+            padding-right: 10px;
+            text-align: left;
+            font-weight: bold;
+            color: #335866;
+        }
 
         .btn {
             width: 100%;
@@ -119,6 +118,7 @@
 </style>
 
 <h2>@ViewData["Title"]</h2>
+
 <!-- Search Bar -->
 <form asp-action="Index" method="get" style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
     <div class="input-group" style="max-width: 500px; width: 100%;">
@@ -135,7 +135,7 @@
 </form>
 
 <!-- Button to trigger the Upsert modal -->
-<button type="button" class="btn btn-primary" onclick="loadUpsertModal(0)">
+<button type="button" class="btn btn-primary" id="btnAddSubscription">
     <i class="fas fa-plus"></i> Add Subscription
 </button>
 
@@ -179,11 +179,11 @@
                 <td data-label="Discount Available">@(subscription.DiscountAvailable ? "Yes" : "No")</td>
                 <td data-label="Actions">
                     <!-- Edit button with icon -->
-                    <button type="button" class="btn btn-warning" onclick="loadUpsertModal(@subscription.Id)">
+                    <button type="button" class="btn btn-warning btn-sm editSubscription" data-id="@subscription.Id">
                         <i class="fas fa-edit"></i>
                     </button>
-                    <!-- Delete button with icon -->
-                    <button type="button" class="btn btn-danger" onclick="loadDeleteModal(@subscription.Id)">
+                    <!-- Delete button with icon and data-id attribute -->
+                    <button type="button" class="btn btn-danger btn-sm deleteSubscription" data-id="@subscription.Id">
                         <i class="fas fa-trash"></i>
                     </button>
                 </td>
@@ -193,11 +193,11 @@
 </table>
 
 <!-- Upsert Modal -->
-<div class="modal fade" id="upsertModal" tabindex="-1" aria-labelledby="upsertModalLabel" aria-hidden="true">
+<div class="modal fade" id="subscriptionModal" tabindex="-1" aria-labelledby="subscriptionModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="upsertModalLabel">Add Subscription</h5>
+                <h5 class="modal-title" id="subscriptionModalLabel">Add Subscription</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body" id="upsertModalBody">
@@ -224,28 +224,68 @@
 
 @section Scripts {
     <script>
-        // Function to load the Upsert modal with the form
-        function loadUpsertModal(id) {
-            const url = id ? `/Subscription/Upsert/${id}` : `/Subscription/Upsert`;
-            fetch(url)
-                .then(response => response.text())
-                .then(data => {
-                    document.getElementById('upsertModalBody').innerHTML = data;
-                    const upsertModal = new bootstrap.Modal(document.getElementById('upsertModal'));
-                    upsertModal.show();
+        $(document).ready(function () {
+            // Open modal for Create (Add subscription)
+            $("#btnAddSubscription").click(function () {
+                $.get("/subscription/Upsert", function (data) {
+                    $("#subscriptionModal .modal-body").html(data);
+                    $("#subscriptionModal").modal("show");
                 });
-        }
+            });
 
-        // Function to load the Delete modal
-        function loadDeleteModal(id) {
-            const url = `/Subscription/Delete/${id}`;
-            fetch(url)
-                .then(response => response.text())
-                .then(data => {
-                    document.getElementById('deleteModalBody').innerHTML = data;
-                    const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
-                    deleteModal.show();
+            // Open modal for Edit (Edit subscription)
+            $(".editSubscription").click(function () {
+                var id = $(this).data("id");
+                $.get("/subscription/Upsert/" + id, function (data) {
+                    $("#subscriptionModal .modal-body").html(data);
+                    $("#subscriptionModal").modal("show");
                 });
-        }
+            });
+
+            // Open modal for Delete (Delete subscription)
+            $(".deleteSubscription").click(function () {
+                var id = $(this).data("id");
+                $.get("/subscription/Delete/" + id, function (data) {
+                    $("#deleteModal .modal-body").html(data);
+                    $("#deleteModal").modal("show");
+                });
+            });
+
+            // Submit form inside modal (for upsert)
+            $(document).on("submit", "#subscriptionForm", function (e) {
+                e.preventDefault();
+                var form = $(this);
+                $.ajax({
+                    url: form.attr("action"),
+                    type: "POST",
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            location.reload(); // Refresh page on success
+                        } else {
+                            $("#subscriptionModal .modal-body").html(response); // Reload modal with errors
+                        }
+                    }
+                });
+            });
+
+            // Submit form inside modal (for delete)
+            $(document).on("submit", "#deleteSubscriptionForm", function (e) {
+                e.preventDefault();
+                var form = $(this);
+                $.ajax({
+                    url: form.attr("action"),
+                    type: "POST",
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            location.reload(); // Refresh page on success
+                        } else {
+                            $("#deleteModal .modal-body").html(response); // Reload modal with errors
+                        }
+                    }
+                });
+            });
+        });
     </script>
 }

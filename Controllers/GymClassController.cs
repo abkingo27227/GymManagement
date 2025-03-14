@@ -17,6 +17,7 @@ namespace GymManagement.Controllers
             _context = context;
         }
 
+        // GET: GymClass/Index
         public async Task<IActionResult> Index(string searchString)
         {
             // Fetch all gym classes with associated Trainer details
@@ -40,7 +41,6 @@ namespace GymManagement.Controllers
             return View(gymClasses);
         }
 
-
         // GET: GymClass/Upsert/5
         public async Task<IActionResult> Upsert(int? id)
         {
@@ -53,7 +53,7 @@ namespace GymManagement.Controllers
             if (id == null || id == 0)
             {
                 // Create mode
-                return PartialView("_UpsertPartial", gymClass); // Return the partial view for the modal
+                return PartialView("_Upsert", gymClass); // Ensure this matches the actual view name
             }
             else
             {
@@ -64,7 +64,7 @@ namespace GymManagement.Controllers
                     return NotFound();
                 }
 
-                return PartialView("_UpsertPartial", gymClass); // Return the partial view for the modal
+                return PartialView("_Upsert", gymClass); // Ensure this matches the actual view name
             }
         }
 
@@ -93,7 +93,8 @@ namespace GymManagement.Controllers
             }
 
             // If model state is invalid, return to the partial view with the current gym class
-            return PartialView("_UpsertPartial", gymClass);
+            ViewBag.Trainers = new SelectList(await _context.Trainers.ToListAsync(), "Id", "FullName");
+            return PartialView("_Upsert", gymClass);
         }
 
         // GET: GymClass/Delete/5
@@ -113,7 +114,7 @@ namespace GymManagement.Controllers
                 return NotFound();
             }
 
-            return PartialView("_DeletePartial", gymClass); // Return the partial view for the modal
+            return PartialView("_DeletePartial", gymClass); // Ensure this matches the actual view name
         }
 
         // POST: GymClass/Delete/5

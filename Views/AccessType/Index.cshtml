@@ -135,7 +135,7 @@
 </form>
 
 <!-- Button to trigger the Upsert modal -->
-<button type="button" class="btn btn-primary mb-3" onclick="loadUpsertModal(0)">
+<button type="button" class="btn btn-primary mb-3" id="btnAddAccessType">
     <i class="fas fa-plus"></i> Add New Access Type
 </button>
 
@@ -156,11 +156,11 @@
                 <td data-label="Description">@accessType.Description</td>
                 <td data-label="Actions">
                     <!-- Edit button with icon -->
-                    <button type="button" class="btn btn-warning btn-sm" onclick="loadUpsertModal(@accessType.Id)">
+                    <button type="button" class="btn btn-warning btn-sm editAccessType" data-id="@accessType.Id">
                         <i class="fas fa-edit"></i>
                     </button>
-                    <!-- Delete button with icon -->
-                    <button type="button" class="btn btn-danger btn-sm" onclick="loadDeleteModal(@accessType.Id)">
+                    <!-- Delete button with icon and data-id attribute -->
+                    <button type="button" class="btn btn-danger btn-sm deleteAccessType" data-id="@accessType.Id">
                         <i class="fas fa-trash"></i>
                     </button>
                 </td>
@@ -170,7 +170,7 @@
 </table>
 
 <!-- Upsert Modal -->
-<div class="modal fade" id="upsertModal" tabindex="-1" aria-labelledby="upsertModalLabel" aria-hidden="true">
+<div class="modal fade" id="accessTypeModal" tabindex="-1" aria-labelledby="accessTypeModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -183,8 +183,7 @@
         </div>
     </div>
 </div>
-
-<!-- Delete Confirmation Modal -->
+ <!-- Delete Confirmation Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -198,31 +197,81 @@
         </div>
     </div>
 </div>
-
 @section Scripts {
     <script>
-        // Function to load the Upsert modal with the form
-        function loadUpsertModal(id) {
-            const url = id ? `/AccessType/Upsert/${id}` : `/AccessType/Upsert`;
-            fetch(url)
-                .then(response => response.text())
-                .then(data => {
-                    document.getElementById('upsertModalBody').innerHTML = data;
-                    const upsertModal = new bootstrap.Modal(document.getElementById('upsertModal'));
-                    upsertModal.show();
+        $(document).ready(function () {
+            // Open modal for Create
+            $("#btnAddAccessType").click(function () {
+                $.get("/AccessType/Upsert", function (data) {
+                    $("#accessTypeModal .modal-body").html(data);
+                    $("#accessTypeModal").modal("show");
                 });
-        }
+            });
 
-        // Function to load the Delete modal
-        function loadDeleteModal(id) {
-            const url = `/AccessType/Delete/${id}`;
-            fetch(url)
-                .then(response => response.text())
-                .then(data => {
-                    document.getElementById('deleteModalBody').innerHTML = data;
-                    const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
-                    deleteModal.show();
+            // Open modal for Edit
+            $(".editAccessType").click(function () {
+                var id = $(this).data("id");
+                $.get("/AccessType/Upsert/" + id, function (data) {
+                    $("#accessTypeModal .modal-body").html(data);
+                    $("#accessTypeModal").modal("show");
                 });
-        }
+            });
+
+            // Submit form inside modal
+            $(document).on("submit", "#accessTypeForm", function (e) {
+                e.preventDefault();
+                var form = $(this);
+                $.ajax({
+                    url: form.attr("action"),
+                    type: "POST",
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            location.reload(); // Refresh page on success
+                        } else {
+                            $("#accessTypeModal .modal-body").html(response); // Reload modal with errors
+                        }
+                    }
+                });
+            });
+        });
+        $(document).ready(function () {
+            // Open modal for Edit
+            $(".editAccessType").click(function () {
+                var id = $(this).data("id");
+                $.get("/AccessType/Upsert/" + id, function (data) {
+                    $("#accessTypeModal .modal-body").html(data);
+                    $("#accessTypeModal").modal("show");
+                });
+            });
+
+            // Open modal for Delete
+            $(".deleteAccessType").click(function () {
+                var id = $(this).data("id");
+                $.get("/AccessType/Delete/" + id, function (data) {
+                    $("#deleteModal .modal-body").html(data);
+                    $("#deleteModal").modal("show");
+                });
+            });
+
+            // Submit form inside modal (for upsert)
+            $(document).on("submit", "#accessTypeForm", function (e) {
+                e.preventDefault();
+                var form = $(this);
+                $.ajax({
+                    url: form.attr("action"),
+                    type: "POST",
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            location.reload(); // Refresh page on success
+                        } else {
+                            $("#accessTypeModal .modal-body").html(response); // Reload modal with errors
+                        }
+                    }
+                });
+            });
+        });
+
     </script>
 }
