@@ -20,10 +20,8 @@ namespace GymManagement.Controllers
         // GET: GymClass/Index
         public async Task<IActionResult> Index(string searchString)
         {
-            // Fetch all gym classes with associated Trainer details
             var gymClassesQuery = _context.GymClasses.Include(g => g.Trainer).AsQueryable();
 
-            // Apply search filter if a search string is provided
             if (!string.IsNullOrEmpty(searchString))
             {
                 gymClassesQuery = gymClassesQuery.Where(g =>
@@ -32,10 +30,7 @@ namespace GymManagement.Controllers
                 );
             }
 
-            // Execute the query asynchronously
             var gymClasses = await gymClassesQuery.ToListAsync();
-
-            // Pass the current search string to the view
             ViewData["CurrentFilter"] = searchString;
 
             return View(gymClasses);
@@ -45,26 +40,22 @@ namespace GymManagement.Controllers
         public async Task<IActionResult> Upsert(int? id)
         {
             GymClass gymClass = new GymClass();
-
-            // Fetch the list of trainers to populate the dropdown
             var trainersList = await _context.Trainers.ToListAsync();
             ViewBag.Trainers = new SelectList(trainersList, "Id", "FullName");
 
             if (id == null || id == 0)
             {
-                // Create mode
-                return PartialView("_Upsert", gymClass); // Ensure this matches the actual view name
+                return PartialView("_Upsert", gymClass);
             }
             else
             {
-                // Edit mode
                 gymClass = await _context.GymClasses.FindAsync(id);
                 if (gymClass == null)
                 {
                     return NotFound();
                 }
 
-                return PartialView("_Upsert", gymClass); // Ensure this matches the actual view name
+                return PartialView("_Upsert", gymClass);
             }
         }
 
@@ -77,23 +68,31 @@ namespace GymManagement.Controllers
             {
                 if (gymClass.Id == 0)
                 {
-                    // Create new gym class
                     _context.GymClasses.Add(gymClass);
                     TempData["success"] = "Gym class created successfully!";
                 }
                 else
                 {
-                    // Update existing gym class
                     _context.GymClasses.Update(gymClass);
                     TempData["success"] = "Gym class updated successfully!";
                 }
 
                 await _context.SaveChangesAsync();
+
+                // Check if the request is AJAX
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                {
+                    return Json(new { success = true, redirectUrl = Url.Action(nameof(Index)) });
+                }
+
                 return RedirectToAction(nameof(Index));
             }
 
-            // If model state is invalid, return to the partial view with the current gym class
-            ViewBag.Trainers = new SelectList(await _context.Trainers.ToListAsync(), "Id", "FullName");
+            // If model state is invalid, reload the form with validation errors
+            var trainersList = await _context.Trainers.ToListAsync();
+            ViewBag.Trainers = new SelectList(trainersList, "Id", "FullName");
+
+            // Return partial view for AJAX to update modal
             return PartialView("_Upsert", gymClass);
         }
 
@@ -114,7 +113,7 @@ namespace GymManagement.Controllers
                 return NotFound();
             }
 
-            return PartialView("_DeletePartial", gymClass); // Ensure this matches the actual view name
+            return PartialView("_DeletePartial", gymClass);
         }
 
         // POST: GymClass/Delete/5

@@ -49,6 +49,9 @@ namespace GymManagement.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Upsert(Attendance attendance)
         {
+            // Clear existing ModelState errors to avoid duplication
+            ModelState.Clear();
+
             // Custom validation
             if (attendance.MemberId == 0)
             {
@@ -74,7 +77,7 @@ namespace GymManagement.Controllers
                 }
 
                 await _unitOfWork.SaveAsync();
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Index)); // Redirect to Index
             }
 
             // Repopulate dropdowns on validation error

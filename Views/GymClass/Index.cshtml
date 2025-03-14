@@ -176,14 +176,14 @@
                 <td data-label="Start Time">@item.StartTime.ToString("g")</td>
                 <td data-label="End Time">@item.EndTime.ToString("g")</td>
                 <td data-label="Status">
-                  @if (item.Status == ClassStatus.Active)
-{
-    <span class="badge bg-success">Active</span>
-}
-else
-{
-    <span class="badge bg-danger">Inactive</span>
-}
+                    @if (item.Status == ClassStatus.Active)
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Inactive</span>
+                    }
                 </td>
                 <td data-label="Actions">
                     <!-- Edit button with icon -->
@@ -269,10 +269,15 @@ else
                     data: form.serialize(),
                     success: function (response) {
                         if (response.success) {
-                            location.reload(); // Refresh page on success
+                            // Redirect to Index page using the URL from the JSON response
+                            window.location.href = response.redirectUrl;
                         } else {
-                            $("#gymClassModal .modal-body").html(response); // Reload modal with errors
+                            // Reload the modal with validation errors
+                            $("#gymClassModal .modal-body").html(response);
                         }
+                    },
+                    error: function () {
+                        alert("An error occurred while saving.");
                     }
                 });
             });
@@ -287,9 +292,11 @@ else
                     data: form.serialize(),
                     success: function (response) {
                         if (response.success) {
-                            location.reload(); // Refresh page on success
+                            // Redirect to Index page
+                            window.location.href = response.redirectUrl;
                         } else {
-                            $("#deleteModal .modal-body").html(response); // Reload modal with errors
+                            // Reload the modal with errors
+                            $("#deleteModal .modal-body").html(response);
                         }
                     }
                 });

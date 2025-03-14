@@ -1,7 +1,134 @@
 ﻿@model IEnumerable<GymManagement.Models.Attendance>
 
+@{
+    ViewData["Title"] = "Attendance Records";
+}
+
+<!-- Include Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+<style>
+    /* General Styles */
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #f4f4f4;
+        color: #333;
+    }
+
+    h1 {
+        text-align: center;
+        color: #007bff;
+        margin-bottom: 20px;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+
+        .table th,
+        .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .table th {
+            background-color: #335866;
+            color: white;
+        }
+
+        .table tr:hover {
+            background-color: #f5f5f5;
+        }
+
+    .btn {
+        padding: 8px 12px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .btn-primary {
+        background-color: #335866;
+    }
+
+    .btn-warning {
+        background-color: #ffc107;
+    }
+
+    .btn-danger {
+        background-color: #dc3545;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+    }
+
+    .btn-success {
+        background-color: #28a745;
+    }
+
+    .btn i {
+        font-size: 16px;
+    }
+
+    /* Responsive Table */
+    @@media (max-width: 768px) {
+        .table thead {
+            display: none;
+        }
+
+        .table,
+        .table tbody,
+        .table tr,
+        .table td {
+            display: block;
+            width: 100%;
+        }
+
+            .table tr {
+                margin-bottom: 15px;
+                border: 1px solid #ddd;
+                border-radius: 5px;
+            }
+
+            .table td {
+                text-align: right;
+                padding-left: 50%;
+                position: relative;
+            }
+
+                .table td::before {
+                    content: attr(data-label);
+                    position: absolute;
+                    left: 10px;
+                    width: 50%;
+                    padding-right: 10px;
+                    text-align: left;
+                    font-weight: bold;
+                    color: #335866;
+                }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
 <h1>Attendance Records</h1>
 
+<!-- Button to trigger the Upsert modal -->
+<button type="button" class="btn btn-success mb-3" id="btnAddAttendance">
+    <i class="fas fa-plus"></i> Mark Attendance
+</button>
+
+<!-- Table to display attendance records -->
 <table class="table">
     <thead>
         <tr>
@@ -16,17 +143,119 @@
         @foreach (var item in Model)
         {
             <tr>
-                <td>@item.Member.FullName</td>
-                <td>@item.AttendanceDate.ToString("yyyy-MM-dd")</td>
-                <td>@(item.GymClass?.ClassName ?? "N/A")</td>
-                <td>@item.Notes</td>
-                <td>
-                    <a asp-action="Upsert" asp-route-id="@item.Id" class="btn btn-primary">Edit</a>
-                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger">Delete</a>
+                <td data-label="Member">@item.Member.FullName</td>
+                <td data-label="Date">@item.AttendanceDate.ToString("yyyy-MM-dd")</td>
+                <td data-label="Class">@(item.GymClass?.ClassName ?? "N/A")</td>
+                <td data-label="Notes">@item.Notes</td>
+                <td data-label="Actions">
+                    <!-- Edit button with icon -->
+                    <button type="button" class="btn btn-warning btn-sm editAttendance" data-id="@item.Id">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <!-- Delete button with icon and data-id attribute -->
+                    <button type="button" class="btn btn-danger btn-sm deleteAttendance" data-id="@item.Id">
+                        <i class="fas fa-trash"></i>
+                    </button>
                 </td>
             </tr>
         }
     </tbody>
 </table>
 
-<a asp-action="Upsert" class="btn btn-success">Mark Attendance</a>
+<!-- Upsert Modal -->
+<div class="modal fade" id="attendanceModal" tabindex="-1" aria-labelledby="attendanceModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="upsertModalLabel">Mark Attendance</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="upsertModalBody">
+                <!-- Upsert form will be loaded here via AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Delete Attendance</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="deleteModalBody">
+                <!-- Delete confirmation will be loaded here via AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Open modal for Create (Mark Attendance)
+            $("#btnAddAttendance").click(function () {
+                $.get("/Attendance/Upsert", function (data) {
+                    $("#attendanceModal .modal-body").html(data);
+                    $("#attendanceModal").modal("show");
+                });
+            });
+
+            // Open modal for Edit (Edit Attendance)
+            $(".editAttendance").click(function () {
+                var id = $(this).data("id");
+                $.get("/Attendance/Upsert/" + id, function (data) {
+                    $("#attendanceModal .modal-body").html(data);
+                    $("#attendanceModal").modal("show");
+                });
+            });
+
+            // Open modal for Delete (Delete Attendance)
+            $(".deleteAttendance").click(function () {
+                var id = $(this).data("id");
+                $.get("/Attendance/Delete/" + id, function (data) {
+                    $("#deleteModal .modal-body").html(data);
+                    $("#deleteModal").modal("show");
+                });
+            });
+
+            // Submit form inside modal (for upsert)
+            $(document).on("submit", "#attendanceForm", function (e) {
+                e.preventDefault();
+                var form = $(this);
+                $.ajax({
+                    url: form.attr("action"),
+                    type: "POST",
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            location.reload(); // Refresh page on success
+                        } else {
+                            $("#attendanceModal .modal-body").html(response); // Reload modal with errors
+                        }
+                    }
+                });
+            });
+
+            // Submit form inside modal (for delete)
+            $(document).on("submit", "#deleteAttendanceForm", function (e) {
+                e.preventDefault();
+                var form = $(this);
+                $.ajax({
+                    url: form.attr("action"),
+                    type: "POST",
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            location.reload(); // Refresh page on success
+                        } else {
+                            $("#deleteModal .modal-body").html(response); // Reload modal with errors
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+}

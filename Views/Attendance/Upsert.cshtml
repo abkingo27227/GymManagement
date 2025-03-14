@@ -22,7 +22,8 @@
     <!-- Attendance Date Section -->
     <div class="form-group">
         <label asp-for="AttendanceDate" class="control-label"></label>
-        <input asp-for="AttendanceDate" class="form-control" type="datetime-local" value="@Model.AttendanceDate.ToString("yyyy-MM-ddTHH:mm")" />
+        <input asp-for="AttendanceDate" class="form-control" type="datetime-local"
+               value="@Model.AttendanceDate.ToString("yyyy-MM-ddTHH:mm")" />
         <span asp-validation-for="AttendanceDate" class="text-danger"></span>
     </div>
 
@@ -33,20 +34,20 @@
         <span asp-validation-for="Notes" class="text-danger"></span>
     </div>
 
-    <!-- Gym Class Section -->
+    <!-- Is Class Attendance Checkbox -->
     <div class="form-group">
+        <input asp-for="IsClassAttendance" class="form-check-input" id="IsClassAttendance" />
+        <label asp-for="IsClassAttendance" class="form-check-label">Is Class Attendance</label>
+        <span asp-validation-for="IsClassAttendance" class="text-danger"></span>
+    </div>
+
+    <!-- Gym Class Section (Conditional) -->
+    <div class="form-group" id="GymClassSection" style="display: none;">
         <label asp-for="GymClassId" class="control-label"></label>
         <select asp-for="GymClassId" class="form-control" asp-items="ViewBag.GymClasses">
             <option value="">-- Select Gym Class --</option>
         </select>
         <span asp-validation-for="GymClassId" class="text-danger"></span>
-    </div>
-
-    <!-- Is Class Attendance -->
-    <div class="form-group">
-        <input asp-for="IsClassAttendance" class="form-check-input" />
-        <label asp-for="IsClassAttendance" class="form-check-label">Is Class Attendance</label>
-        <span asp-validation-for="IsClassAttendance" class="text-danger"></span>
     </div>
 
     <!-- Submit and Back Buttons -->
@@ -60,4 +61,21 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Toggle GymClassId dropdown based on checkbox
+        document.getElementById("IsClassAttendance").addEventListener("change", function() {
+            const gymClassSection = document.getElementById("GymClassSection");
+            gymClassSection.style.display = this.checked ? "block" : "none";
+            if (!this.checked) {
+                document.getElementById("GymClassId").value = "";
+            }
+        });
+
+        // Initialize visibility on page load
+        document.addEventListener("DOMContentLoaded", function() {
+            const checkbox = document.getElementById("IsClassAttendance");
+            const gymClassSection = document.getElementById("GymClassSection");
+            gymClassSection.style.display = checkbox.checked ? "block" : "none";
+        });
+    </script>
 }
