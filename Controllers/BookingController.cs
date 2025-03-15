@@ -4,6 +4,7 @@ using GymManagement.Models.Repository.IRepositry;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
@@ -29,16 +30,14 @@ namespace GymManagement.Controllers
 
             return View(bookings); // Pass bookings to the view
         }
-
-        // GET: Booking/Upsert (Create or Edit)
         public async Task<IActionResult> Upsert(int? id)
         {
-            // Fetch related data for select lists
-            var members = await _unitOfWork.Member.GetAllAsync();
-            var gymClasses = await _unitOfWork.GymClass.GetAllAsync();
+            // Initialize ViewBag.Members and ViewBag.GymClasses with empty lists if null
+            var members = await _unitOfWork.Member.GetAllAsync() ?? new List<Member>();
+            var gymClasses = await _unitOfWork.GymClass.GetAllAsync() ?? new List<GymClass>();
 
-            ViewBag.Members = new SelectList(members ?? new List<Member>(), "Id", "FullName");
-            ViewBag.GymClasses = new SelectList(gymClasses ?? new List<GymClass>(), "Id", "Name");
+            ViewBag.Members = new SelectList(members, "Id", "FullName");
+            ViewBag.GymClasses = new SelectList(gymClasses, "Id", "Name");
 
             if (id == null || id == 0)  // Create new booking
             {
@@ -52,18 +51,18 @@ namespace GymManagement.Controllers
             return View(booking); // Pass the existing booking to the view
         }
 
-        // POST: Booking/Upsert (Create or Edit)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Upsert(Booking booking)
         {
             if (!ModelState.IsValid) // If model state is invalid
             {
-                var members = await _unitOfWork.Member.GetAllAsync();
-                var gymClasses = await _unitOfWork.GymClass.GetAllAsync();
+                // Reinitialize ViewBag.Members and ViewBag.GymClasses
+                var members = await _unitOfWork.Member.GetAllAsync() ?? new List<Member>();
+                var gymClasses = await _unitOfWork.GymClass.GetAllAsync() ?? new List<GymClass>();
 
-                ViewBag.Members = new SelectList(members ?? new List<Member>(), "Id", "FullName");
-                ViewBag.GymClasses = new SelectList(gymClasses ?? new List<GymClass>(), "Id", "Name");
+                ViewBag.Members = new SelectList(members, "Id", "FullName");
+                ViewBag.GymClasses = new SelectList(gymClasses, "Id", "Name");
                 return View(booking); // Return view with the model
             }
 
@@ -82,7 +81,6 @@ namespace GymManagement.Controllers
             await _unitOfWork.SaveAsync(); // Save changes to the database
             return RedirectToAction(nameof(Index)); // Redirect to the booking list page
         }
-
         // POST: Booking/Cancel (Cancel a booking)
         [HttpPost]
         public async Task<IActionResult> CancelBooking(int id, string reason)

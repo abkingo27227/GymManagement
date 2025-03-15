@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿// AttendanceController.cs
+using Microsoft.AspNetCore.Mvc;
 using GymManagement.Models;
 using System;
 using System.Threading.Tasks;
@@ -17,11 +18,27 @@ namespace GymManagement.Controllers
         }
 
         // GET: Attendance/Index
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string searchString)
         {
+            // Fetch all attendances along with associated Member and GymClass details
             var attendances = await _unitOfWork.Attendance.GetAllAsync(includeProperties: "Member,GymClass");
+
+            // Apply search filter if a search string is provided
+            if (!string.IsNullOrEmpty(searchString))
+            {
+                attendances = attendances.Where(a =>
+                    a.Member.FullName.Contains(searchString, StringComparison.OrdinalIgnoreCase) ||
+                    a.Member.Email.Contains(searchString, StringComparison.OrdinalIgnoreCase) ||
+                    a.Member.PhoneNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase)
+                );
+            }
+
+            // Pass the current search string to the view
+            ViewData["CurrentFilter"] = searchString;
+
             return View(attendances);
         }
+
 
         // GET: Attendance/Upsert/{id?}
         public async Task<IActionResult> Upsert(int? id)
@@ -46,7 +63,6 @@ namespace GymManagement.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Upsert(Attendance attendance)
         {
-            // Clear model state for dropdown-bound properties
             ModelState.Remove(nameof(Attendance.Member));
             ModelState.Remove(nameof(Attendance.GymClass));
 
@@ -80,50 +96,52 @@ namespace GymManagement.Controllers
             }
         }
 
-
-
-        // GET: Attendance/Delete/{id}
+        // GET: Member/Delete/5
         public async Task<IActionResult> Delete(int id)
         {
             var attendance = await _unitOfWork.Attendance.GetFirstOrDefaultAsync(
-                a => a.Id == id,
-                includeProperties: "Member,GymClass"
-            );
+                m => m.Id == id,
+                includeProperties: "Member,GymClass"); // Include related entities
 
             if (attendance == null)
             {
                 return NotFound();
             }
 
-            return PartialView("_DeletePartial", attendance);
+            return PartialView("_DeletePartial", attendance); // Return a partial view for the modal
         }
 
-        // POST: Attendance/Delete/{id}
+        // POST: Member/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var attendance = await _unitOfWork.Attendance.GetFirstOrDefaultAsync(a => a.Id == id);
+            // Fetch the member by ID to ensure it exists before deletion
+            var attendance = await _unitOfWork.Attendance.GetFirstOrDefaultAsync(a => a.Id == id, includeProperties: "Member,GymClass");
 
             if (attendance == null)
             {
-                return Json(new { success = false, message = "Attendance record not found." });
+                return NotFound();  // If member not found, return NotFound status
             }
 
-            try
+            // Delete the member from the database
+            _unitOfWork.Attendance.Remove(attendance);
+            await _unitOfWork.SaveAsync();  // Commit the deletion
+
+            // Set TempData for success message
+            TempData["success"] = "attendance deleted successfully!";
+
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
             {
-                _unitOfWork.Attendance.Remove(attendance);
-                await _unitOfWork.SaveAsync();
-                TempData["success"] = "Attendance deleted successfully!";
-                return Json(new { success = true, redirectUrl = Url.Action(nameof(Index)) });
+                // Return JSON response for AJAX requests
+                return Json(new { success = true });
             }
-            catch (Exception ex)
-            {
-                TempData["error"] = $"Error deleting attendance: {ex.Message}";
-                return Json(new { success = false, message = ex.Message });
-            }
+
+            // Redirect back to the index page with the updated list
+            return RedirectToAction(nameof(Index));
         }
-        #region Helpers
+
+
         private async Task PopulateDropdowns(int selectedMemberId = 0, int? selectedGymClassId = null)
         {
             ViewBag.Members = new SelectList(
@@ -138,6 +156,5 @@ namespace GymManagement.Controllers
                 "ClassName",
                 selectedGymClassId);
         }
-        #endregion
     }
 }
