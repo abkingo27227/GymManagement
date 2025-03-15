@@ -11,5 +11,6 @@ namespace GymManagement.Models.Repository
         Task AddAsync(GymClass entity);
         void Update(GymClass entity);
         void Remove(GymClass entity);
+      
     }
 }

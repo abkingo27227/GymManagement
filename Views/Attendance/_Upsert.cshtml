@@ -1,210 +1,91 @@
-﻿@model GymManagement.Models.Attendance
+﻿<!-- Views/Attendance/_Upsert.cshtml -->
+@model GymManagement.Models.Attendance
 
 @{
     ViewData["Title"] = Model.Id == 0 ? "Mark Attendance" : "Edit Attendance";
 }
 
-<!-- Google Fonts Link for Poppins -->
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<h1>@ViewData["Title"]</h1>
 
-<style>
-    /* General Styles */
-    body {
-        font-family: 'Poppins', sans-serif;
-        background-color: #f4f4f4;
-        color: #333;
-    }
-
-    h1 {
-        text-align: center;
-        color: #007bff;
-        margin-bottom: 20px;
-    }
-
-    .card {
-        background-color: #fff;
-        border-radius: 8px;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        margin-bottom: 20px;
-    }
-
-    .card-header {
-        background-color: #335866;
-        color: white;
-        border-top-left-radius: 8px;
-        border-top-right-radius: 8px;
-        padding: 15px;
-    }
-
-    .card-body {
-        padding: 20px;
-    }
-
-    .form-group {
-        margin-bottom: 15px;
-    }
-
-    label {
-        font-weight: bold;
-    }
-
-    .form-control {
-        width: 100%;
-        padding: 12px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-        box-sizing: border-box; /* Ensures padding doesn't affect the width */
-    }
-
-    textarea.form-control {
-        resize: vertical;
-        height: 100px;
-        max-height: 100px; /* Limit height */
-    }
-
-    .btn {
-        padding: 10px 20px;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        color: white;
-    }
-
-    .btn-primary {
-        background-color: #335866;
-    }
-
-    .btn-secondary {
-        background-color: #6c757d;
-    }
-
-    /* Adjust checkbox styling */
-    .form-group input[type="checkbox"] {
-        margin-right: 10px;
-        width: 24px;
-        height: 24px;
-        cursor: pointer;
-    }
-
-    /* Checkbox labels */
-    .checkbox-label {
-        font-size: 1.1rem;
-        font-weight: bold;
-    }
-
-    /* Responsive Layout */
-    .form-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 20px;
-    }
-
-    .form-group {
-        flex: 1 1 45%; /* Two columns on desktop */
-        min-width: 200px;
-    }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-        }
-
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            width: 100%;
-        }
-
-    /* Select box styling */
-    select.form-control {
-        font-size: 1rem;
-        padding: 8px;
-    }
-</style>
-
-<div class="row">
-    <div class="col-md-12">
-        <div class="card">
-            <div class="card-header">
-                <h2>@ViewData["Title"]</h2>
-            </div>
-            <div class="card-body">
-                <form asp-action="Upsert" method="post">
-                    <input type="hidden" asp-for="Id" />
-                    <div asp-validation-summary="All" class="text-danger"></div>
-
-                    <div class="form-row">
-                        <!-- Member Section -->
-                        <div class="form-group">
-                            <label asp-for="MemberId" class="control-label">Member</label>
-                            <select asp-for="MemberId" class="form-control" asp-items="ViewBag.Members">
-                                <option value="">-- Select Member --</option>
-                            </select>
-                            <span asp-validation-for="MemberId" class="text-danger"></span>
-                        </div>
-
-                        <!-- Attendance Date Section -->
-                        <div class="form-group">
-                            <label asp-for="AttendanceDate" class="control-label">Attendance Date</label>
-                            <input asp-for="AttendanceDate" class="form-control" type="datetime-local"
-                                   value="@Model.AttendanceDate.ToString("yyyy-MM-ddTHH:mm")" />
-                            <span asp-validation-for="AttendanceDate" class="text-danger"></span>
-                        </div>
-
-                        <!-- Notes Section -->
-                        <div class="form-group">
-                            <label asp-for="Notes" class="control-label">Notes</label>
-                            <textarea asp-for="Notes" class="form-control" placeholder="Enter notes"></textarea>
-                            <span asp-validation-for="Notes" class="text-danger"></span>
-                        </div>
-
-                        <!-- Is Class Attendance Checkbox -->
-                        <div class="form-group">
-                            <input asp-for="IsClassAttendance" class="form-check-input" id="IsClassAttendance" />
-                            <label asp-for="IsClassAttendance" class="checkbox-label">Is Class Attendance</label>
-                            <span asp-validation-for="IsClassAttendance" class="text-danger"></span>
-                        </div>
-
-                        <!-- Gym Class Section (Conditional) -->
-                        <div class="form-group" id="GymClassSection" style="display: none;">
-                            <label asp-for="GymClassId" class="control-label">Gym Class</label>
-                            <select asp-for="GymClassId" class="form-control" id="GymClassId" asp-items="ViewBag.GymClasses">
-                                <option value="">-- Select Gym Class --</option>
-                            </select>
-                            <span asp-validation-for="GymClassId" class="text-danger"></span>
-                        </div>
-                    </div>
-
-                    <!-- Submit and Back Buttons -->
-                    <div class="form-group mt-3" style="display: flex; gap: 10px;">
-                        <button type="submit" class="btn btn-primary" style="flex: 1;">
-                            @(Model.Id == 0 ? "Mark Attendance" : "Update Attendance")
-                        </button>
-                        <a asp-action="Index" class="btn btn-secondary" style="flex: 1;">Back to List</a>
-                    </div>
-                </form>
-            </div>
-        </div>
+<form id="attendanceForm" asp-action="Upsert" method="post" data-ajax="true" data-ajax-method="POST" data-ajax-success="onSuccess">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="form-group">
+        <label asp-for="MemberId" class="control-label"></label>
+        <select asp-for="MemberId" class="form-control" asp-items="ViewBag.Members">
+            <option value="">-- Select Member --</option>
+        </select>
+        <span asp-validation-for="MemberId" class="text-danger"></span>
     </div>
-</div>
+    <!-- Attendance Date Section -->
+    <div class="form-group">
+        <label asp-for="AttendanceDate" class="control-label"></label>
+        <input asp-for="AttendanceDate" class="form-control" type="datetime-local"
+               value="@Model.AttendanceDate.ToString("yyyy-MM-ddTHH:mm")" />
+        <span asp-validation-for="AttendanceDate" class="text-danger"></span>
+    </div>
+
+    <!-- Notes Section -->
+    <div class="form-group">
+        <label asp-for="Notes" class="control-label"></label>
+        <textarea asp-for="Notes" class="form-control" maxlength="500"></textarea>
+        <span asp-validation-for="Notes" class="text-danger"></span>
+    </div>
+
+    <!-- Is Class Attendance Checkbox -->
+    <div class="form-group form-check">
+        <input asp-for="IsClassAttendance" class="form-check-input" id="IsClassAttendance" />
+        <label asp-for="IsClassAttendance" class="form-check-label">Is Class Attendance</label>
+    </div>
+
+    <!-- Gym Class Section (Conditional) -->
+    <div class="form-group" id="GymClassSection" >
+        <label asp-for="GymClassId" class="control-label"></label>
+        <select asp-for="GymClassId" class="form-control" asp-items="ViewBag.GymClasses">
+            <option value="">-- Select Gym Class --</option>
+        </select>
+        <span asp-validation-for="GymClassId" class="text-danger"></span>
+    </div>
+
+    <!-- Submit and Back Buttons -->
+    <div class="form-group mt-3">
+        <button type="submit" class="btn btn-primary">
+            @(Model.Id == 0 ? "Mark Attendance" : "Update Attendance")
+        </button>
+        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+    </div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-        // Toggle GymClassId dropdown based on checkbox
-        document.getElementById("IsClassAttendance").addEventListener("change", function () {
-            const gymClassSection = document.getElementById("GymClassSection");
-            gymClassSection.style.display = this.checked ? "block" : "none";
-            if (!this.checked) {
-                document.getElementById("GymClassId").value = "";
-            }
-        });
+        $(document).ready(function() {
+            const $checkbox = $("#IsClassAttendance");
+            const $gymClassSection = $("#GymClassSection");
+            const $gymClassSelect = $("#GymClassId");
 
-        // Initialize visibility on page load
-        document.addEventListener("DOMContentLoaded", function () {
-            const checkbox = document.getElementById("IsClassAttendance");
-            const gymClassSection = document.getElementById("GymClassSection");
-            gymClassSection.style.display = checkbox.checked ? "block" : "none";
-        });
+            // Initialize visibility
+            toggleGymClassSection($checkbox.prop("checked"));
+
+            $checkbox.on("change", function() {
+                toggleGymClassSection(this.checked);
+            });
+
+                    function toggleGymClassSection(isVisible) {
+                $gymClassSection.toggle(isVisible);
+                if (!isVisible) {
+                    $gymClassSelect.val("").trigger("change");
+                }
+                    }
+                });
+
+        function onSuccess(response) {
+                if (response.success) {
+                        window.location.href = response.redirectUrl;
+                    } else {
+                        alert(response.message || "An error occurred while saving attendance.");
+                    }
+                }
     </script>
 }

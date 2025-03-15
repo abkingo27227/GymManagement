@@ -15,5 +15,6 @@ namespace GymManagement.Models.Repository.IRepositry
         Task<IEnumerable<Attendance>> GetAllAsync(string includeProperties = "");
         Task<Attendance> GetFirstOrDefaultAsync(Expression<Func<Attendance, bool>> filter, string includeProperties = "");
         void Update(Attendance attendance);
+        Task SaveAsync(); // Add this method
     }
 }

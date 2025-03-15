@@ -1,4 +1,5 @@
-﻿using System;
+﻿// Models/Attendance.cs
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -10,25 +11,49 @@ namespace GymManagement.Models
         public int Id { get; set; }
 
         [Required(ErrorMessage = "Please select a member.")]
-        public int MemberId { get; set; } // Foreign key to Member
+        [Display(Name = "Member")]
+        public int MemberId { get; set; }
 
         [ForeignKey("MemberId")]
-        public Member Member { get; set; } // Navigation property to Member
+        public Member Member { get; set; }
 
         [Required]
         [DataType(DataType.DateTime)]
-        public DateTime AttendanceDate { get; set; } = DateTime.UtcNow; // Default to current time
+        [FutureDateValidation(ErrorMessage = "Attendance date cannot be in the future")]
+        public DateTime AttendanceDate { get; set; } = DateTime.UtcNow;
 
         [StringLength(500)]
-        public string? Notes { get; set; } // Optional notes about the attendance
+        public string? Notes { get; set; }
 
-        // Optional: Add a flag to indicate if the attendance was for a specific class or session
         public bool IsClassAttendance { get; set; } = false;
 
-        // Optional: Reference to a specific gym class (if applicable)
+        [ClassAttendanceRequired]
         public int? GymClassId { get; set; }
 
         [ForeignKey("GymClassId")]
-        public GymClass? GymClass { get; set; } // Navigation property to GymClass
+        public GymClass? GymClass { get; set; }
+    }
+
+    public class FutureDateValidationAttribute : ValidationAttribute
+    {
+        protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
+        {
+            if (value is DateTime date && date > DateTime.UtcNow)
+            {
+                return new ValidationResult(ErrorMessage);
+            }
+            return ValidationResult.Success;
+        }
+    }
+
+    public class ClassAttendanceRequiredAttribute : ValidationAttribute
+    {
+        protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
+        {
+            var attendance = (Attendance)validationContext.ObjectInstance;
+            return attendance.IsClassAttendance && !attendance.GymClassId.HasValue
+                ? new ValidationResult("Gym class is required for class attendance")
+                : ValidationResult.Success;
+        }
     }
 }

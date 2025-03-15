@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using GymManagement.Models;
+using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GymManagement.Models.Repository.IRepositry;
@@ -12,36 +13,32 @@ namespace GymManagement.Controllers
 
         public AttendanceController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = unitOfWork;
+            _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         }
 
-        // GET: Attendance/Upsert/5
+        // GET: Attendance/Index
+        public async Task<IActionResult> Index()
+        {
+            var attendances = await _unitOfWork.Attendance.GetAllAsync(includeProperties: "Member,GymClass");
+            return View(attendances);
+        }
+
+        // GET: Attendance/Upsert/{id?}
         public async Task<IActionResult> Upsert(int? id)
         {
-            Attendance attendance = new Attendance();
+            Attendance attendance = new() { AttendanceDate = DateTime.UtcNow };
 
-            // Populate dropdowns
-            var members = await _unitOfWork.Member.GetAllAsync();
-            var gymClasses = await _unitOfWork.GymClass.GetAllAsync();
-
-            ViewBag.Members = new SelectList(members, "Id", "FullName");
-            ViewBag.GymClasses = new SelectList(gymClasses, "Id", "ClassName");
-
-            if (id == null || id == 0)
+            if (id.HasValue && id != 0)
             {
-                // Create mode
-                return View(attendance);
+                attendance = await _unitOfWork.Attendance.GetFirstOrDefaultAsync(
+                    a => a.Id == id,
+                    includeProperties: "Member,GymClass");
+
+                if (attendance == null) return NotFound();
             }
-            else
-            {
-                // Edit mode
-                attendance = await _unitOfWork.Attendance.GetFirstOrDefaultAsync(a => a.Id == id);
-                if (attendance == null)
-                {
-                    return NotFound();
-                }
-                return View(attendance);
-            }
+
+            await PopulateDropdowns(attendance.MemberId, attendance.GymClassId);
+            return PartialView("_Upsert", attendance);
         }
 
         // POST: Attendance/Upsert
@@ -49,21 +46,17 @@ namespace GymManagement.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Upsert(Attendance attendance)
         {
-            // Clear existing ModelState errors to avoid duplication
-            ModelState.Clear();
+            // Clear model state for dropdown-bound properties
+            ModelState.Remove(nameof(Attendance.Member));
+            ModelState.Remove(nameof(Attendance.GymClass));
 
-            // Custom validation
-            if (attendance.MemberId == 0)
+            if (!ModelState.IsValid)
             {
-                ModelState.AddModelError("MemberId", "Please select a member.");
-            }
-            if (attendance.IsClassAttendance && attendance.GymClassId == null)
-            {
-                ModelState.AddModelError("GymClassId", "Gym class is required for class attendance.");
+                await PopulateDropdowns(attendance.MemberId, attendance.GymClassId);
+                return PartialView("_Upsert", attendance);
             }
 
-            // Ensure the model is valid
-            if (ModelState.IsValid)
+            try
             {
                 if (attendance.Id == 0)
                 {
@@ -77,53 +70,74 @@ namespace GymManagement.Controllers
                 }
 
                 await _unitOfWork.SaveAsync();
-                return RedirectToAction(nameof(Index)); // Redirect to Index
+                return Json(new { success = true, redirectUrl = Url.Action(nameof(Index)) });
             }
-
-            // Repopulate dropdowns on validation error
-            ViewBag.Members = new SelectList(await _unitOfWork.Member.GetAllAsync(), "Id", "FullName");
-            ViewBag.GymClasses = new SelectList(await _unitOfWork.GymClass.GetAllAsync(), "Id", "ClassName");
-            return View(attendance);
+            catch (Exception ex)
+            {
+                TempData["error"] = $"Error: {ex.Message}";
+                await PopulateDropdowns(attendance.MemberId, attendance.GymClassId);
+                return PartialView("_Upsert", attendance);
+            }
         }
 
-        // GET: Attendance/Index
-        public async Task<IActionResult> Index()
-        {
-            var attendances = await _unitOfWork.Attendance.GetAllAsync(includeProperties: "Member,GymClass");
-            return View(attendances);
-        }
 
-        // GET: Attendance/Delete/5
+
+        // GET: Attendance/Delete/{id}
         public async Task<IActionResult> Delete(int id)
         {
             var attendance = await _unitOfWork.Attendance.GetFirstOrDefaultAsync(
                 a => a.Id == id,
-                includeProperties: "Member,GymClass");
+                includeProperties: "Member,GymClass"
+            );
 
             if (attendance == null)
             {
                 return NotFound();
             }
 
-            return View(attendance);
+            return PartialView("_DeletePartial", attendance);
         }
 
-        // POST: Attendance/Delete/5
+        // POST: Attendance/Delete/{id}
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var attendance = await _unitOfWork.Attendance.GetFirstOrDefaultAsync(a => a.Id == id);
+
             if (attendance == null)
             {
-                return NotFound();
+                return Json(new { success = false, message = "Attendance record not found." });
             }
 
-            _unitOfWork.Attendance.Remove(attendance);
-            await _unitOfWork.SaveAsync();
-
-            TempData["success"] = "Attendance deleted successfully!";
-            return RedirectToAction(nameof(Index));
+            try
+            {
+                _unitOfWork.Attendance.Remove(attendance);
+                await _unitOfWork.SaveAsync();
+                TempData["success"] = "Attendance deleted successfully!";
+                return Json(new { success = true, redirectUrl = Url.Action(nameof(Index)) });
+            }
+            catch (Exception ex)
+            {
+                TempData["error"] = $"Error deleting attendance: {ex.Message}";
+                return Json(new { success = false, message = ex.Message });
+            }
         }
+        #region Helpers
+        private async Task PopulateDropdowns(int selectedMemberId = 0, int? selectedGymClassId = null)
+        {
+            ViewBag.Members = new SelectList(
+                await _unitOfWork.Member.GetAllAsync(),
+                "Id",
+                "FullName",
+                selectedMemberId);
+
+            ViewBag.GymClasses = new SelectList(
+                await _unitOfWork.GymClass.GetAllAsync(),
+                "Id",
+                "ClassName",
+                selectedGymClassId);
+        }
+        #endregion
     }
 }

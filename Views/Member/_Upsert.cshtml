@@ -1,247 +1,36 @@
-﻿@model GymManagement.Models.Member
-
-@{
-    ViewData["Title"] = Model.Id == 0 ? "Create Member" : "Edit Member";
-}
-
-<h2>@ViewData["Title"]</h2>
-
-<!-- Google Fonts Link for Poppins -->
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-
-<style>
-    /* General Styles */
-    body {
-        font-family: 'Poppins', sans-serif;
-        background-color: #f4f4f4;
-        color: #333;
-    }
-
-    h2 { text-align:center;
-        color: #007bff;
-        margin-bottom: 20px;
-    }
-
-    .card {
-        background-color: #fff;
-        border-radius: 8px;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        margin-bottom: 20px;
-    }
-
-    .card-header {
-        background-color: #335866;
-        color: white;
-        border-top-left-radius: 8px;
-        border-top-right-radius: 8px;
-        padding: 15px;
-    }
-
-    .card-body {
-        padding: 20px;
-    }
-
-    .form-group {
-        margin-bottom: 15px;
-    }
-
-    label {
-        font-weight: bold;
-    }
-
-    .form-control {
-        width: 100%;
-        padding: 12px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-        box-sizing: border-box; /* Ensures padding doesn't affect the width */
-    }
-
-    textarea.form-control {
-        resize: vertical;
-        height: 100px;
-        max-height: 100px; /* Limit height */
-    }
-
-    .btn {
-        padding: 10px 20px;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        color: white;
-    }
-
-    .btn-primary {
-        background-color: #335866;
-    }
-
-    .btn-secondary {
-        background-color: #6c757d;
-    }
-
-    /* Adjust checkbox styling */
-    .form-group input[type="checkbox"] {
-        margin-right: 10px;
-        width: 24px;
-        height: 24px;
-        cursor: pointer;
-    }
-
-    /* Checkbox labels */
-    .checkbox-label {
-        font-size: 1.1rem;
-        font-weight: bold;
-    }
-
-    /* Responsive Layout */
-    .form-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 20px;
-    }
-
-    .form-group {
-        flex: 1 1 45%; /* Two columns on desktop */
-        min-width: 200px;
-    }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-        }
-
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            width: 100%;
-        }
-
-    /* Select box styling */
-    select.form-control {
-        font-size: 1rem;
-        padding: 8px;
-    }
-</style>
+﻿@model GymManagement.Models.Attendance
 
 <div class="row">
     <div class="col-md-12">
-        <form id="memberForm" asp-action="Upsert" method="post">
+        <form id="attendanceForm" asp-action="Upsert" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="Id" />
 
-            <div class="form-row">
-                <!-- Full Name -->
-                <div class="form-group">
-                    <label asp-for="FullName" class="control-label">Full Name</label>
-                    <input asp-for="FullName" class="form-control" placeholder="Enter full name" />
-                    <span asp-validation-for="FullName" class="text-danger"></span>
-                </div>
-
-                <!-- Gender -->
-                <div class="form-group">
-                    <label asp-for="Gender" class="control-label">Gender</label>
-                    <select asp-for="Gender" class="form-control" asp-items="Html.GetEnumSelectList<GymManagement.Models.Gender>()">
-                        <option value="">-- Select Gender --</option>
-                    </select>
-                    <span asp-validation-for="Gender" class="text-danger"></span>
-                </div>
-
-                <!-- Phone Number -->
-                <div class="form-group">
-                    <label asp-for="PhoneNumber" class="control-label">Phone Number</label>
-                    <input asp-for="PhoneNumber" class="form-control" placeholder="Enter phone number" />
-                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
-                </div>
-
-                <!-- Email -->
-                <div class="form-group">
-                    <label asp-for="Email" class="control-label">Email</label>
-                    <input asp-for="Email" class="form-control" placeholder="Enter email address" />
-                    <span asp-validation-for="Email" class="text-danger"></span>
-                </div>
-
-                <!-- Address -->
-                <div class="form-group">
-                    <label asp-for="Address" class="control-label">Address</label>
-                    <input asp-for="Address" class="form-control" placeholder="Enter address" />
-                    <span asp-validation-for="Address" class="text-danger"></span>
-                </div>
-
-                <!-- Emergency Contact Name -->
-                <div class="form-group">
-                    <label asp-for="EmergencyContactName" class="control-label">Emergency Contact Name</label>
-                    <input asp-for="EmergencyContactName" class="form-control" placeholder="Enter emergency contact name" />
-                    <span asp-validation-for="EmergencyContactName" class="text-danger"></span>
-                </div>
-
-                <!-- Emergency Contact Number -->
-                <div class="form-group">
-                    <label asp-for="EmergencyContactNumber" class="control-label">Emergency Contact Number</label>
-                    <input asp-for="EmergencyContactNumber" class="form-control" placeholder="Enter emergency contact number" />
-                    <span asp-validation-for="EmergencyContactNumber" class="text-danger"></span>
-                </div>
-
-                <!-- Join Date -->
-                <div class="form-group">
-                    <label asp-for="JoinDate" class="control-label">Join Date</label>
-                    <input asp-for="JoinDate" type="date" class="form-control" />
-                    <span asp-validation-for="JoinDate" class="text-danger"></span>
-                </div>
-
-                <!-- Subscription -->
-                <div class="form-group">
-                    <label asp-for="SubscriptionId" class="control-label">Subscription</label>
-                    <select asp-for="SubscriptionId" class="form-control" asp-items="ViewBag.Subscriptions">
-                        <option value="">-- Select Subscription --</option>
-                    </select>
-                    <span asp-validation-for="SubscriptionId" class="text-danger"></span>
-                </div>
-
-                <!-- No Trainer Checkbox -->
-                <div class="form-group">
-                    <input type="checkbox" asp-for="NoTrainer" id="noTrainer" />
-                    <label for="noTrainer" class="checkbox-label">No Trainer</label>
-                </div>
-
-                <!-- Trainer Selection -->
-                <div class="form-group" id="trainerSelectionDiv">
-                    <label asp-for="TrainerId" class="control-label">Trainer</label>
-                    <select asp-for="TrainerId" class="form-control" asp-items="ViewBag.Trainers">
-                        <option value="">-- Select Trainer (Optional) --</option>
-                    </select>
-                    <span asp-validation-for="TrainerId" class="text-danger"></span>
-                </div>
-
-                <!-- Is Active Checkbox -->
-                <div class="form-group">
-                    <input type="checkbox" asp-for="IsActive" id="isActive" />
-                    <label for="isActive" class="checkbox-label">Is Active</label>
-                </div>
-
-                <!-- Description -->
-                <div class="form-group">
-                    <label asp-for="Description" class="control-label">Description</label>
-                    <textarea asp-for="Description" class="form-control" placeholder="Enter description" rows="3"></textarea>
-                    <span asp-validation-for="Description" class="text-danger"></span>
-                </div>
-
-                <!-- Fitness Goals -->
-                <div class="form-group">
-                    <label asp-for="FitnessGoals" class="control-label">Fitness Goals</label>
-                    <textarea asp-for="FitnessGoals" class="form-control" placeholder="Enter fitness goals" rows="3"></textarea>
-                    <span asp-validation-for="FitnessGoals" class="text-danger"></span>
-                </div>
-
-                <!-- Medical History -->
-                <div class="form-group">
-                    <label asp-for="MedicalHistory" class="control-label">Medical History</label>
-                    <textarea asp-for="MedicalHistory" class="form-control" placeholder="Enter medical history" rows="3"></textarea>
-                    <span asp-validation-for="MedicalHistory" class="text-danger"></span>
-                </div>
+            <div class="form-group">
+                <label asp-for="MemberId" class="control-label">Member</label>
+                <select asp-for="MemberId" class="form-control" asp-items="ViewBag.Members">
+                    <option value="">-- Select Member --</option>
+                </select>
+                <span asp-validation-for="MemberId" class="text-danger"></span>
             </div>
-            <div class="form-group" style="display: flex; gap: 10px;">
-                <input type="submit" value="Save" class="btn btn-primary" style="flex: 1;" />
-                <a asp-action="Index" class="btn btn-secondary" style="flex: 1;">Back to List</a>
+
+            <div class="form-group">
+                <label asp-for="GymClassId" class="control-label">Gym Class</label>
+                <select asp-for="GymClassId" class="form-control" asp-items="ViewBag.GymClasses">
+                    <option value="">-- Select Gym Class --</option>
+                </select>
+                <span asp-validation-for="GymClassId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group form-check">
+                <label class="form-check-label">
+                    <input class="form-check-input" asp-for="IsClassAttendance" /> Class Attendance
+                </label>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Back to List</a>
             </div>
         </form>
     </div>
@@ -249,18 +38,26 @@
 
 @section Scripts {
     <script>
-        // JavaScript to toggle visibility of the trainer selection based on the checkbox
-        document.getElementById("noTrainer").addEventListener("change", function () {
-            var trainerSelect = document.getElementById("trainerSelectionDiv");
-            if (this.checked) {
-                trainerSelect.style.display = "none"; // Hide the trainer selection
-                document.getElementById("TrainerId").value = ""; // Clear the selected trainer
-            } else {
-                trainerSelect.style.display = "block"; // Show the trainer selection
-            }
-        });
-
-        // Trigger the change event on page load to set the initial state of the dropdown
-        document.getElementById("noTrainer").dispatchEvent(new Event('change'));
+        $(document).ready(function () {
+            $('#attendanceForm').submit(function (e) {
+                e.preventDefault();
+                $.ajax({
+                    url: $(this).attr('action'),
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    success: function (response) {
+                        if (response.redirectUrl) {
+                            window.location.href = response.redirectUrl;
+                                } else {
+                            // Replace the form content with the updated partial view (including validation errors)
+                            $('#attendanceForm').html($(response).find('#attendanceForm').html());
+                            }
+                            },
+                            error: function () {
+                                alert('An error occurred.');
+                            }
+                        });
+                    });
+                });
     </script>
 }
