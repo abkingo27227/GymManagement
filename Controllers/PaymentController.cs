@@ -127,13 +127,23 @@ namespace GymManagement.Controllers
 
             return View(paymentViewModel);
         }
-
-        // GET: Payment/Index
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string searchString)
         {
-            var payments = await _context.Payments
+            // Fetch payments from the context
+            var paymentsQuery = _context.Payments
                 .Include(p => p.Member)
                 .Include(p => p.Subscription)
+                .AsQueryable();
+
+            // Filter by search string if provided
+            if (!string.IsNullOrEmpty(searchString))
+            {
+                paymentsQuery = paymentsQuery.Where(p => p.Member.FullName.Contains(searchString) ||
+                                                         p.Member.Email.Contains(searchString) ||
+                                                         p.Member.PhoneNumber.Contains(searchString));
+            }
+
+            var payments = await paymentsQuery
                 .Select(p => new PaymentViewModel
                 {
                     Id = p.Id,
@@ -147,8 +157,11 @@ namespace GymManagement.Controllers
                     EndDate = p.EndDate,
                     Description = p.Description,
                     IsTrialPayment = p.IsTrialPayment,
-                    Price = (p.Subscription != null) ? p.Subscription.Price : 0 // Change here  
+                    Price = (p.Subscription != null) ? p.Subscription.Price : 0
                 }).ToListAsync(); // Asynchronous fetching  
+
+            // Store the current filter to be displayed in the search bar
+            ViewData["CurrentFilter"] = searchString;
 
             return View(payments);
         }

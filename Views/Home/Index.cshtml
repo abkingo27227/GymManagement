@@ -10,304 +10,352 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@ViewData["Title"]</title>
-    <link rel="stylesheet" href="~/css/site.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        /* General Styling */
         body {
+            font-family: 'Inter', sans-serif;
             background-color: #f8f9fa;
-            font-family: 'Arial', sans-serif;
-            margin: 0;
-            padding: 0;
-        }
-
-        .container {
-            padding: 20px;
         }
 
         h1, h3 {
             color: #343a40;
+            font-weight: 600;
         }
 
-        /* Card Styling */
+        /* Cards Section */
         .card {
+            background: #fff;
             border: none;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s ease;
-            background-color: #fff;
-            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
         }
 
             .card:hover {
                 transform: translateY(-5px);
-                box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+                box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
             }
 
-        .card-title {
-            font-size: 1.2rem;
-            color: #495057;
+        .card-body {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            color: #007bff;
             margin-bottom: 10px;
         }
 
-        .card-text {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: #007bff;
+        .card-title {
+            font-size: 1.1rem;
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+
+        .card-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #343a40;
         }
 
         /* Table Styling */
         .table {
-            background-color: #fff;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
             width: 100%;
-            margin-bottom: 1rem;
-            color: #212529;
         }
-
-            .table th, .table td {
-                padding: 12px;
-                text-align: left;
-                border-top: 1px solid #dee2e6;
-            }
 
             .table th {
                 background-color: #007bff;
                 color: #fff;
-                font-weight: bold;
+                font-weight: 600;
             }
 
-            .table tbody tr:hover {
-                background-color: #f1f1f1;
+            .table td {
+                padding: 12px;
+                color: #495057;
             }
 
         /* Chart Container */
         .chart-container {
-            background-color: #fff;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
             padding: 20px;
-            margin-top: 20px;
+            margin-bottom: 20px;
         }
 
-        /* Graph Container */
-        .graph-container {
-            background-color: #fff;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            padding: 20px;
-            margin-top: 20px;
-            max-width: 400px;
-            margin-left: auto;
-            margin-right: auto;
+        /* Responsive Modals */
+        @@media (max-width: 768px) {
+            .modal-dialog {
+                max-width: 100%;
+                margin: 0;
+            }
+
+            .card-icon {
+                font-size: 1.5rem;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Dashboard</h1>
+        <h1 class="mb-4">Dashboard</h1>
 
         <!-- Cards Section -->
-        <div class="row">
-            <div class="col-md-4">
+        <div class="row g-4 mb-4">
+            <div class="col-sm-6 col-md-3">
                 <div class="card">
                     <div class="card-body">
+                        <i class="fas fa-users card-icon"></i>
                         <h5 class="card-title">Total Members</h5>
-                        <p class="card-text">@Model.TotalMembers</p>
+                        <p class="card-value">@Model.TotalMembers</p>
                     </div>
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-sm-6 col-md-3">
                 <div class="card">
                     <div class="card-body">
+                        <i class="fas fa-dumbbell card-icon"></i>
                         <h5 class="card-title">Total Trainers</h5>
-                        <p class="card-text">@Model.TotalTrainers</p>
+                        <p class="card-value">@Model.TotalTrainers</p>
                     </div>
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-sm-6 col-md-3">
                 <div class="card">
                     <div class="card-body">
+                        <i class="fas fa-calendar-alt card-icon"></i>
                         <h5 class="card-title">Total Classes</h5>
-                        <p class="card-text">@Model.TotalClasses</p>
+                        <p class="card-value">@Model.TotalClasses</p>
                     </div>
                 </div>
             </div>
-        </div>
-
-        <!-- New Card for Total Payments -->
-        <div class="row mt-4">
-            <div class="col-md-4">
+            <div class="col-sm-6 col-md-3">
                 <div class="card">
                     <div class="card-body">
+                        <i class="fas fa-dollar-sign card-icon"></i>
                         <h5 class="card-title">Total Payments</h5>
-                        <p class="card-text">@Model.TotalPayments.ToString("C")</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title">Total Amount Owed</h5>
-                        <p class="card-text">@Model.TotalAmountOwed.ToString("C")</p>
+                        <p class="card-value">@Model.TotalPayments.ToString("C")</p>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Chart Section -->
-        <div class="row mt-4">
-            <div class="col-md-12">
+        <!-- Buttons to Trigger Modals -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#membersWhoPaidModal">
+                    View Members Who Paid
+                </button>
+            </div>
+            <div class="col-md-6">
+                <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#membersWhoHaventPaidModal">
+                    View Members Who Haven't Paid
+                </button>
+            </div>
+        </div>
+
+        <!-- Modals -->
+        <div class="modal fade" id="membersWhoPaidModal" tabindex="-1" aria-labelledby="membersWhoPaidModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="membersWhoPaidModalLabel">Members Who Paid</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Subscription</th>
+                                        <th>Payment Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var (member, paymentDate) in Model.MembersWhoPaid)
+                                    {
+                                        <tr>
+                                            <td>@member.FullName</td>
+                                            <td>@member.Email</td>
+                                            <td>@(member.Subscription?.PackageName ?? "N/A")</td>
+                                            <td>@paymentDate.ToShortDateString()</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="membersWhoHaventPaidModal" tabindex="-1" aria-labelledby="membersWhoHaventPaidModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="membersWhoHaventPaidModalLabel">Members Who Haven't Paid</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Subscription</th>
+                                        <th>Next Payment Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var (member, nextPaymentDate) in Model.MembersWhoHaventPaid)
+                                    {
+                                        <tr>
+                                            <td>@member.FullName</td>
+                                            <td>@member.Email</td>
+                                            <td>@(member.Subscription?.PackageName ?? "N/A")</td>
+                                            <td>@(nextPaymentDate?.ToShortDateString() ?? "N/A")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
                 <div class="chart-container">
-                    <canvas id="myChart"></canvas>
+                    <h3>Gym Statistics</h3>
+                    <canvas id="gymStatsChart"></canvas>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <h3>Membership Growth</h3>
+                    <canvas id="membershipGrowthChart"></canvas>
                 </div>
             </div>
         </div>
 
         <!-- Tables Section -->
-        <div class="row mt-4">
+        <div class="row g-4">
             <div class="col-md-6">
                 <h3>Recent Payments</h3>
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Member</th>
-                            <th>Amount</th>
-                            <th>Date</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var payment in Model.RecentPayments)
-                        {
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
                             <tr>
-                                <td>@(payment.Member?.FullName ?? "N/A")</td>
-                                <td>@(payment.Subscription != null ? payment.Subscription.Price.ToString("C") : "N/A")</td>
-                                <td>@(payment.PaymentDate.ToShortDateString())</td>
+                                <th>Member</th>
+                                <th>Amount</th>
+                                <th>Date</th>
                             </tr>
-                        }
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @foreach (var payment in Model.RecentPayments)
+                            {
+                                <tr>
+                                    <td>@(payment.Member?.FullName ?? "N/A")</td>
+                                    <td>@(payment.Subscription != null ? payment.Subscription.Price.ToString("C") : "N/A")</td>
+                                    <td>@payment.PaymentDate.ToShortDateString()</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
             <div class="col-md-6">
                 <h3>Recent Attendances</h3>
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Member</th>
-                            <th>Date</th>
-                            <th>Class</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var attendance in Model.RecentAttendances)
-                        {
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
                             <tr>
-                                <td>@(attendance.Member?.FullName ?? "N/A")</td>
-                                <td>@(attendance.AttendanceDate.ToShortDateString())</td>
-                                <td>@(attendance.GymClass?.ClassName ?? "N/A")</td>
+                                <th>Member</th>
+                                <th>Date</th>
+                                <th>Class</th>
                             </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Payment Overview Graph -->
-        <div class="row mt-5">
-            <div class="col-md-12">
-                <h3 class="text-center">Payment Overview</h3>
-                <div class="graph-container">
-                    <canvas id="paymentOverviewChart" width="350" height="250"></canvas>
+                        </thead>
+                        <tbody>
+                            @foreach (var attendance in Model.RecentAttendances)
+                            {
+                                <tr>
+                                    <td>@(attendance.Member?.FullName ?? "N/A")</td>
+                                    <td>@attendance.AttendanceDate.ToShortDateString()</td>
+                                    <td>@(attendance.GymClass?.ClassName ?? "N/A")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Include Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            // Main Chart (Bar Chart)
-            const ctx = document.getElementById('myChart').getContext('2d');
-            const myChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: ['Members', 'Trainers', 'Classes', 'Total Payments'],
-                    datasets: [{
-                        label: 'Gym Statistics',
-                        data: [
-                            @Model.TotalMembers,
-                            @Model.TotalTrainers,
-                            @Model.TotalClasses,
-                            @Model.TotalPayments
-                        ],
-                        backgroundColor: [
-                            'rgba(255, 99, 132, 0.2)',
-                            'rgba(54, 162, 235, 0.2)',
-                            'rgba(75, 192, 192, 0.2)',
-                            'rgba(153, 102, 255, 0.2)' // New color for payments
-                        ],
-                        borderColor: [
-                            'rgba(255, 99, 132, 1)',
-                            'rgba(54, 162, 235, 1)',
-                            'rgba(75, 192, 192, 1)',
-                            'rgba(153, 102, 255, 1)' // New color for payments
-                        ],
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    scales: {
-                        y: {
-                            beginAtZero: true
-                        }
-                    },
-                    responsive: true,
-                    maintainAspectRatio: false
-                }
-            });
-
-            // Payment Overview Chart (Bar Chart)
-            const paymentOverviewCtx = document.getElementById('paymentOverviewChart').getContext('2d');
-            const paymentOverviewChart = new Chart(paymentOverviewCtx, {
-                type: 'bar',
-                data: {
-                    labels: ['Total Paid', 'Total Owed'],
-                    datasets: [{
-                        label: 'Amount',
-                        data: [@Model.TotalPayments, @Model.TotalAmountOwed],
-                        backgroundColor: [
-                            'rgba(75, 192, 192, 0.2)', // Green for paid
-                            'rgba(255, 99, 132, 0.2)'  // Red for owed
-                        ],
-                        borderColor: [
-                            'rgba(75, 192, 192, 1)',
-                            'rgba(255, 99, 132, 1)'
-                        ],
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            title: {
-                                display: true,
-                                text: 'Amount ($)'
-                            }
-                        }
-                    },
-                    responsive: true,
-                    plugins: {
-                        legend: {
-                            display: false
-                        },
-                        tooltip: {
-                            enabled: true
+        // Gym Statistics Chart (full numbers)
+        var ctx1 = document.getElementById('gymStatsChart').getContext('2d');
+        var gymStatsChart = new Chart(ctx1, {
+            type: 'bar',
+            data: {
+                labels: ['Members', 'Trainers', 'Classes'],
+                datasets: [{
+                    label: 'Gym Stats',
+                    data: [
+        @Model.TotalMembers, // Full number
+        @Model.TotalTrainers, // Full number
+        @Model.TotalClasses // Full number
+                            ],
+                    backgroundColor: 'rgba(0, 123, 255, 0.6)',
+                    borderColor: 'rgba(0, 123, 255, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Count'
                         }
                     }
                 }
-            });
+            }
+        });
+
+        // Membership Growth Chart (example data)
+        var ctx2 = document.getElementById('membershipGrowthChart').getContext('2d');
+        var membershipGrowthChart = new Chart(ctx2, {
+            type: 'line',
+            data: {
+                labels: ['January', 'February', 'March', 'April'],
+                datasets: [{
+                    label: 'New Members',
+                    data: [12, 15, 18, 20],
+                    fill: false,
+                    borderColor: 'rgb(75, 192, 192)',
+                    tension: 0.1
+                }]
+            }
         });
     </script>
 </body>

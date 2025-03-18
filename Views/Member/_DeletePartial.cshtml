@@ -1,76 +1,68 @@
 ﻿@model GymManagement.Models.Member
 
-@{
-    ViewData["Title"] = "Delete Member";
-}
-
 <div class="modal-header bg-danger text-white">
     <h5 class="modal-title">Delete Member</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 </div>
 
 <div class="modal-body">
     <h4 class="text-danger">Are you sure you want to delete this member?</h4>
     <hr />
     <dl class="row">
-        <dd class="col-sm-8" style="text-align: center; text-transform: uppercase; margin: 10px 0;">@Model.FullName</dd>
+        <dd class="col-sm-12 text-center" style="font-size: 1.2rem; font-weight: bold;">
+            @Model.FullName
+        </dd>
     </dl>
 </div>
 
-<div class="modal-footer d-flex justify-content-between">
-    <form asp-action="Delete" method="post">
+<div class="modal-footer">
+    <form id="deleteForm" asp-action="Delete" method="post">
         @Html.AntiForgeryToken()
         <input type="hidden" asp-for="Id" />
         <button type="submit" class="btn btn-danger">
-            <i class="fas fa-trash-alt"></i> Delete
+            <i class="fas fa-trash-alt"></i> Confirm Delete
+        </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            <i class="fas fa-times"></i> Cancel
         </button>
     </form>
-    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-        <i class="fas fa-times"></i> Cancel
-    </button>
 </div>
 
 <style>
-    @@media (max-width: 576px) {
-        .modal-footer {
-            flex-direction: column; /* Stack buttons vertically on small screens */
-        }
-
-        .modal-footer button {
-            width: 100%; /* Make buttons full width on small screens */
-            margin-bottom: 10px;
-        }
-    }
-
     .modal-header {
         border-bottom: none;
+        padding: 1rem 1rem 0.5rem;
+    }
+
+    .modal-body {
+        padding: 1rem 2rem;
     }
 
     .modal-footer {
         border-top: none;
+        padding: 0.5rem 1rem 1rem;
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
     }
 
-    .modal-body {
-        padding: 20px;
-    }
-
-    /* Custom style for buttons */
     .modal-footer .btn-danger {
-        background-color: #dc3545; /* Red */
-        border-color: #dc3545;
-    }
-
-    .modal-footer .btn-danger:hover {
-        background-color: #c82333; /* Darker red */
-        border-color: #c82333;
+        margin-right: 0; /* Align the delete button to the left */
     }
 
     .modal-footer .btn-secondary {
-        background-color: #6c757d; /* Gray */
-        border-color: #6c757d;
+        margin-left: 0; /* Align the cancel button to the right */
     }
 
-    .modal-footer .btn-secondary:hover {
-        background-color: #5a6268; /* Darker gray */
-        border-color: #545b62;
+    /* Responsive Styles */
+    @@media (max-width: 576px) {
+        .modal-footer {
+            flex-direction: column-reverse;
+        }
+
+        .modal-footer button {
+            width: 100%;
+            margin: 0;
+        }
     }
 </style>

@@ -18,7 +18,6 @@ namespace GymManagement.Controllers
             _logger = logger;
             _context = context;
         }
-
         public IActionResult Index()
         {
             var recentPayments = _context.Payments
@@ -42,9 +41,31 @@ namespace GymManagement.Controllers
 
             var totalAmountOwed = totalSubscriptionFees - totalPaidAmount;
 
+            // Get members who have made payments with their payment dates
+            var membersWithPayments = _context.Payments
+                .Include(p => p.Member)
+                .Select(p => new { p.Member, p.PaymentDate })
+                .Distinct()
+                .ToList();
+
+            // Get all members
+            var allMembers = _context.Members
+                .Include(m => m.Subscription) // Include subscription details
+                .ToList();
+
+            // Identify members who have paid and those who haven't
+            var membersWhoPaid = membersWithPayments
+                .Select(m => (m.Member, m.PaymentDate))
+                .ToList();
+
+            var membersWhoHaventPaid = allMembers
+                .Where(m => !membersWithPayments.Any(p => p.Member.Id == m.Id))
+                .Select(m => (m, CalculateNextPaymentDate(m))) // Calculate next payment date
+                .ToList();
+
             var viewModel = new DashboardViewModel
             {
-                TotalMembers = _context.Members.Count(),
+                TotalMembers = allMembers.Count(),
                 TotalTrainers = _context.Trainers.Count(),
                 TotalClasses = _context.GymClasses.Count(),
                 TotalPayments = totalPayments,
@@ -55,10 +76,22 @@ namespace GymManagement.Controllers
                     .Include(a => a.GymClass)
                     .OrderByDescending(a => a.AttendanceDate)
                     .Take(10)
-                    .ToList()
+                    .ToList(),
+                MembersWhoPaid = membersWhoPaid,
+                MembersWhoHaventPaid = membersWhoHaventPaid
             };
 
             return View(viewModel);
+        }
+
+        // Helper method to calculate the next payment date
+        private DateTime? CalculateNextPaymentDate(Member member)
+        {
+            if (member.Subscription == null || member.JoinDate == null)
+                return null;
+
+            // Calculate the next payment date based on subscription duration
+            return member.JoinDate.AddMonths(member.Subscription.DurationInMonths);
         }
     }
 }
