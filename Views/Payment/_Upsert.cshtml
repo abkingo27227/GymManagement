@@ -4,10 +4,12 @@
     ViewData["Title"] = "Create or Edit Payment";
 }
 
-<h2>@ViewData["Title"]</h2>
-
 <!-- Google Fonts Link for Poppins -->
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<h2>@ViewData["Title"]</h2>
 
 <style>
     /* General Styles */
@@ -55,13 +57,13 @@
         padding: 12px;
         border: 1px solid #ccc;
         border-radius: 5px;
-        box-sizing: border-box; /* Ensures padding doesn't affect the width */
+        box-sizing: border-box;
     }
 
     textarea.form-control {
         resize: vertical;
         height: 100px;
-        max-height: 100px; /* Limit height */
+        max-height: 100px;
     }
 
     .btn {
@@ -80,7 +82,6 @@
         background-color: #6c757d;
     }
 
-    /* Adjust checkbox styling */
     .form-group input[type="checkbox"] {
         margin-right: 10px;
         width: 24px;
@@ -88,13 +89,11 @@
         cursor: pointer;
     }
 
-    /* Checkbox labels */
     .checkbox-label {
         font-size: 1.1rem;
         font-weight: bold;
     }
 
-    /* Responsive Layout */
     .form-row {
         display: flex;
         flex-wrap: wrap;
@@ -102,7 +101,7 @@
     }
 
     .form-group {
-        flex: 1 1 45%; /* Two columns on desktop */
+        flex: 1 1 45%;
         min-width: 200px;
     }
 
@@ -111,16 +110,29 @@
             margin-bottom: 5px;
         }
 
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            width: 100%;
+    /* Select2 Customization */
+    .select2-container--default .select2-selection--single {
+        height: 45px;
+        border: 1px solid #ccc !important;
+        border-radius: 5px;
+    }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 43px;
         }
 
-    /* Select box styling */
-    select.form-control {
-        font-size: 1rem;
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 45px;
+            padding-left: 12px;
+        }
+
+    .select2-container--default .select2-search--dropdown .select2-search__field {
+        border: 1px solid #ccc !important;
         padding: 8px;
+    }
+
+    .select2-results__option {
+        padding: 8px 12px;
     }
 </style>
 
@@ -134,20 +146,26 @@
             }
 
             <div class="form-row">
-                <!-- Member Name -->
+                <!-- Member Name with Search -->
                 <div class="form-group">
                     <label asp-for="MemberName" class="control-label">Member Name</label>
-                    <select asp-for="MemberName" class="form-control" asp-items="@(new SelectList(ViewBag.Members, "FullName", "FullName", Model.MemberName))">
-                        <option value="">Select Member</option>
+                    <select asp-for="MemberName" class="form-control select2-member"
+                            asp-items="@(new SelectList(ViewBag.Members, "FullName", "FullName", Model.MemberName))">
+                        <option value="">Search Member...</option>
                     </select>
                     <span asp-validation-for="MemberName" class="text-danger"></span>
                 </div>
 
-                <!-- Subscription Name -->
+                <!-- Subscription Name with Search -->
                 <div class="form-group">
                     <label asp-for="SubscriptionName" class="control-label">Subscription Name</label>
-                    <select asp-for="SubscriptionName" class="form-control" asp-items="@(new SelectList(ViewBag.Subscriptions, "PackageName", "PackageName", Model.SubscriptionName))" id="SubscriptionSelect">
-                        <option value="">Select Subscription</option>
+                    <select asp-for="SubscriptionName" class="form-control select2-subscription"
+                            id="SubscriptionSelect">
+                        <option value="">Search Subscription...</option>
+                        @foreach (var sub in ViewBag.Subscriptions)
+                        {
+                            <option value="@sub.PackageName" data-price="@sub.Price">@sub.PackageName</option>
+                        }
                     </select>
                     <span asp-validation-for="SubscriptionName" class="text-danger"></span>
                 </div>
@@ -178,20 +196,20 @@
                     <label for="isRecurring" class="checkbox-label">Is Recurring</label>
                 </div>
 
-               
-
                 <!-- Is Trial Payment -->
                 <div class="form-group">
                     <input type="checkbox" asp-for="IsTrialPayment" id="isTrialPayment" />
                     <label for="isTrialPayment" class="checkbox-label">Is Trial Payment</label>
                 </div>
             </div>
+
             <!-- Description -->
             <div class="form-group">
                 <label asp-for="Description" class="control-label">Description</label>
                 <textarea asp-for="Description" class="form-control" placeholder="Enter description" rows="3"></textarea>
                 <span asp-validation-for="Description" class="text-danger"></span>
             </div>
+
             <div class="form-group" style="display: flex; gap: 10px;">
                 <input type="submit" value="Save" class="btn btn-primary" style="flex: 1;" />
                 <a asp-action="Index" class="btn btn-secondary" style="flex: 1;">Back to List</a>
@@ -199,47 +217,42 @@
         </form>
     </div>
 </div>
+
 @section Scripts {
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Select2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
     <script>
-        var subscriptionPrices = {};
-        @foreach (var sub in ViewBag.Subscriptions)
-        {
-            <text>
-                    subscriptionPrices['@sub.PackageName'] = @sub.Price;
-            </text>
-        }
-
-                // Get the subscription select element
-                var subscriptionSelect = document.getElementById('SubscriptionSelect');
-
-        // Add event listener for change events
-        subscriptionSelect.addEventListener('change', function () {
-            var selectedPackageName = this.value;
-            var subscriptionPrice = subscriptionPrices[selectedPackageName] || 0;
-            document.getElementById('SubscriptionPrice').value = subscriptionPrice;
-        });
-
-        // Trigger the change event immediately to update the price on page load
-        var event = new Event('change');
-        subscriptionSelect.dispatchEvent(event);
-    </script>
-}
-@* 
-@section Scripts {
-    <script>
-        var subscriptionPrices = {};
-        @foreach (var sub in ViewBag.Subscriptions)
-        {
-            <text>
-                    subscriptionPrices['@sub.PackageName'] = @sub.Price;
-            </text>
-        }
-
-            document.getElementById('SubscriptionSelect').addEventListener('change', function () {
-                var selectedPackageName = this.value;
-                var subscriptionPrice = subscriptionPrices[selectedPackageName] || 0;
-
-                document.getElementById('SubscriptionPrice').value = subscriptionPrice;
+        $(document).ready(function() {
+                    // Initialize Select2 for Member search
+                    $('.select2-member').select2({
+                        placeholder: "Search member...",
+                        allowClear: true,
+                width: '100%'
             });
+
+            // Initialize Select2 for Subscription search
+            $('.select2-subscription').select2({
+                placeholder: "Search subscription...",
+                        allowClear: true,
+                width: '100%'
+            });
+
+                // Subscription price update
+                    $('#SubscriptionSelect').on('change', function() {
+                        var selectedOption = $(this).find('option:selected');
+                        var price = selectedOption.data('price') || 0;
+                        $('#SubscriptionPrice').val(price);
+                    });
+
+                    // Trigger initial price update
+                    $('#SubscriptionSelect').trigger('change');
+                });
     </script>
-} *@
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

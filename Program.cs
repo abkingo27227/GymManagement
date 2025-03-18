@@ -9,11 +9,11 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ✅ Configure Entity Framework Core with SQL Server.
+// Configure Entity Framework Core with SQL Server.
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// ✅ Identity setup using ApplicationUser and IdentityRole.
+// Identity setup using ApplicationUser and IdentityRole.
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.SignIn.RequireConfirmedAccount = false;
@@ -21,7 +21,17 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
-// ✅ Register repositories
+// Configure Identity cookie settings for auto-logout.
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.HttpOnly = true;
+    options.ExpireTimeSpan = TimeSpan.FromMinutes(15); // 15-minute timeout
+    options.SlidingExpiration = true; // Reset timeout on activity
+    options.LoginPath = "/Identity/Account/Login"; // Redirect to login page
+    options.LogoutPath = "/Identity/Account/Logout"; // Redirect to logout page
+});
+
+// Register repositories.
 builder.Services.AddScoped<IAccessTypeRepository, AccessTypeRepository>();
 builder.Services.AddScoped<IAttendanceRepository, AttendanceRepository>();
 builder.Services.AddScoped<IMemberRepository, MemberRepository>();
@@ -31,28 +41,41 @@ builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
 builder.Services.AddScoped<IGymClassRepository, GymClassRepository>();
 builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
 
-// ✅ Register UnitOfWork
+// Register UnitOfWork.
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-// Register the IEmailSender implementation
+// Register the IEmailSender implementation.
 builder.Services.AddTransient<IEmailSender, EmailSender>();
 
-// ✅ Add services to the container.
+// Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 
-// ✅ Add session management.
+// Add session management with 15-minute timeout.
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromMinutes(15);
+    options.IdleTimeout = TimeSpan.FromMinutes(15); // 15-minute session timeout
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
 
+// Build the application.
 var app = builder.Build();
-// Add logging services
+
+// Middleware to redirect unauthorized users to the login page.
+app.Use(async (context, next) =>
+{
+    await next();
+    if (context.Response.StatusCode == 401) // Unauthorized access
+    {
+        context.Response.Redirect("/Identity/Account/Login");
+    }
+});
+
+// Add logging services.
 builder.Services.AddLogging();
-// ✅ Configure the HTTP request pipeline.
+
+// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
@@ -67,14 +90,14 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 
-// ✅ Use session middleware.
+// Use session middleware.
 app.UseSession();
 
-// ✅ Authentication and Authorization middleware.
+// Authentication and Authorization middleware.
 app.UseAuthentication();
 app.UseAuthorization();
 
-// ✅ Seed roles and admin user.
+// Seed roles and admin user.
 using (var scope = app.Services.CreateScope())
 {
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
@@ -82,7 +105,7 @@ using (var scope = app.Services.CreateScope())
     await SeedRolesAndAdminAsync(roleManager, userManager);
 }
 
-// ✅ Set up default route.
+// Set up default route.
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
@@ -90,18 +113,18 @@ app.MapControllerRoute(
 
 app.MapRazorPages(); // Ensure Razor Pages for Identity
 
-// If users try to access unauthorized areas, they will be redirected to login
+// Redirect unauthorized access to the login page.
 app.UseStatusCodePagesWithReExecute("/Identity/Account/Login");
 
 app.Run();
 
-// ✅ Function to seed roles & create an admin user
+// Function to seed roles & create an admin user.
 async Task SeedRolesAndAdminAsync(RoleManager<IdentityRole> roleManager, UserManager<ApplicationUser> userManager)
 {
-    // ✅ Define roles, including "Trainer"
+    // Define roles, including "Trainer".
     var roles = new[] { "Admin", "Manager", "Cashier", "Member", "Trainer" };
 
-    // ✅ Create roles if they don't exist
+    // Create roles if they don't exist.
     foreach (var role in roles)
     {
         if (!await roleManager.RoleExistsAsync(role))
@@ -111,7 +134,7 @@ async Task SeedRolesAndAdminAsync(RoleManager<IdentityRole> roleManager, UserMan
         }
     }
 
-    // ✅ Create default admin user if not exists
+    // Create default admin user if not exists.
     string adminEmail = "admin@gym.com";
     string adminPassword = "Admin@123"; // Change this password in production!
 
@@ -128,15 +151,14 @@ async Task SeedRolesAndAdminAsync(RoleManager<IdentityRole> roleManager, UserMan
         var result = await userManager.CreateAsync(newAdmin, adminPassword);
         if (result.Succeeded)
         {
-            // ✅ Assign the "Admin" role to the new user
+            // Assign the "Admin" role to the new user.
             await userManager.AddToRoleAsync(newAdmin, "Admin");
         }
         else
         {
-            // Log any errors in creating the admin user
+            // Log any errors in creating the admin user.
             foreach (var error in result.Errors)
             {
-                // You can use a logger here to track issues
                 Console.WriteLine($"Error creating admin user: {error.Description}");
             }
         }

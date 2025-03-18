@@ -1,13 +1,17 @@
 using GymManagement.Data;
 using GymManagement.Models;
 using GymManagement.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace GymManagement.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
@@ -18,8 +22,10 @@ namespace GymManagement.Controllers
             _logger = logger;
             _context = context;
         }
+
         public IActionResult Index()
         {
+            // Recent payments
             var recentPayments = _context.Payments
                 .Include(p => p.Member)
                 .Include(p => p.Subscription)
@@ -28,7 +34,9 @@ namespace GymManagement.Controllers
                 .ToList();
 
             // Total payments received
-            var totalPayments = recentPayments.Sum(p => p.Subscription?.Price ?? 0);
+            var totalPayments = _context.Payments
+                .Include(p => p.Subscription)
+                .Sum(p => p.Subscription != null ? p.Subscription.Price : 0);
 
             // Calculate total amount owed (Total Subscription Fees - Total Paid Amount)
             var totalSubscriptionFees = _context.Members
@@ -63,6 +71,21 @@ namespace GymManagement.Controllers
                 .Select(m => (m, CalculateNextPaymentDate(m))) // Calculate next payment date
                 .ToList();
 
+            // Calculate monthly payments
+            var monthlyPayments = _context.Payments
+                .Include(p => p.Subscription)
+                .AsEnumerable()
+                .GroupBy(p => new { p.PaymentDate.Year, p.PaymentDate.Month })
+                .Select(g => new MonthlyPayment
+                {
+                    Year = g.Key.Year,
+                    Month = g.Key.Month,
+                    TotalAmount = g.Sum(p => p.Subscription.Price)
+                })
+                .OrderBy(mp => mp.Year)
+                .ThenBy(mp => mp.Month)
+                .ToList();
+
             var viewModel = new DashboardViewModel
             {
                 TotalMembers = allMembers.Count(),
@@ -78,7 +101,8 @@ namespace GymManagement.Controllers
                     .Take(10)
                     .ToList(),
                 MembersWhoPaid = membersWhoPaid,
-                MembersWhoHaventPaid = membersWhoHaventPaid
+                MembersWhoHaventPaid = membersWhoHaventPaid,
+                MonthlyPayments = monthlyPayments
             };
 
             return View(viewModel);

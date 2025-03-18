@@ -13,92 +13,21 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8f9fa;
-        }
-
-        h1, h3 {
-            color: #343a40;
-            font-weight: 600;
-        }
-
-        /* Cards Section */
-        .card {
-            background: #fff;
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            overflow: hidden;
-        }
-
-            .card:hover {
-                transform: translateY(-5px);
-                box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-            }
-
-        .card-body {
-            padding: 20px;
-            text-align: center;
-        }
-
-        .card-icon {
-            font-size: 2rem;
-            color: #007bff;
-            margin-bottom: 10px;
-        }
-
-        .card-title {
-            font-size: 1.1rem;
-            color: #6c757d;
-            margin-bottom: 10px;
-        }
-
-        .card-value {
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: #343a40;
-        }
-
-        /* Table Styling */
-        .table {
-            background: #fff;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            width: 100%;
-        }
-
-            .table th {
-                background-color: #007bff;
-                color: #fff;
-                font-weight: 600;
-            }
-
-            .table td {
-                padding: 12px;
-                color: #495057;
-            }
-
-        /* Chart Container */
         .chart-container {
             background: #fff;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
             padding: 20px;
-            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1rem;
         }
-
-        /* Responsive Modals */
-        @@media (max-width: 768px) {
-            .modal-dialog {
-                max-width: 100%;
-                margin: 0;
-            }
-
-            .card-icon {
-                font-size: 1.5rem;
-            }
+        .card {
+            margin-bottom: 1rem;
+        }
+        .table-responsive {
+            overflow-x: auto;
+        }
+        h1, h3 {
+            font-size: 1.5rem; /* Adjust font size for small screens */
         }
     </style>
 </head>
@@ -108,39 +37,35 @@
 
         <!-- Cards Section -->
         <div class="row g-4 mb-4">
-            <div class="col-sm-6 col-md-3">
-                <div class="card">
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card text-white bg-primary">
                     <div class="card-body">
-                        <i class="fas fa-users card-icon"></i>
                         <h5 class="card-title">Total Members</h5>
-                        <p class="card-value">@Model.TotalMembers</p>
+                        <p class="card-text">@Model.TotalMembers</p>
                     </div>
                 </div>
             </div>
-            <div class="col-sm-6 col-md-3">
-                <div class="card">
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card text-white bg-success">
                     <div class="card-body">
-                        <i class="fas fa-dumbbell card-icon"></i>
                         <h5 class="card-title">Total Trainers</h5>
-                        <p class="card-value">@Model.TotalTrainers</p>
+                        <p class="card-text">@Model.TotalTrainers</p>
                     </div>
                 </div>
             </div>
-            <div class="col-sm-6 col-md-3">
-                <div class="card">
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card text-white bg-info">
                     <div class="card-body">
-                        <i class="fas fa-calendar-alt card-icon"></i>
                         <h5 class="card-title">Total Classes</h5>
-                        <p class="card-value">@Model.TotalClasses</p>
+                        <p class="card-text">@Model.TotalClasses</p>
                     </div>
                 </div>
             </div>
-            <div class="col-sm-6 col-md-3">
-                <div class="card">
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card text-white bg-warning">
                     <div class="card-body">
-                        <i class="fas fa-dollar-sign card-icon"></i>
                         <h5 class="card-title">Total Payments</h5>
-                        <p class="card-value">@Model.TotalPayments.ToString("C")</p>
+                        <p class="card-text">$@Model.TotalPayments</p>
                     </div>
                 </div>
             </div>
@@ -148,13 +73,13 @@
 
         <!-- Buttons to Trigger Modals -->
         <div class="row g-4 mb-4">
-            <div class="col-md-6">
-                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#membersWhoPaidModal">
+            <div class="col-12 col-md-6">
+                <button type="button" class="btn btn-primary w-100" data-bs-toggle="modal" data-bs-target="#membersWhoPaidModal">
                     View Members Who Paid
                 </button>
             </div>
-            <div class="col-md-6">
-                <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#membersWhoHaventPaidModal">
+            <div class="col-12 col-md-6">
+                <button type="button" class="btn btn-warning w-100" data-bs-toggle="modal" data-bs-target="#membersWhoHaventPaidModal">
                     View Members Who Haven't Paid
                 </button>
             </div>
@@ -241,23 +166,23 @@
 
         <!-- Charts Section -->
         <div class="row g-4 mb-4">
-            <div class="col-md-6">
+            <div class="col-12 col-md-6">
                 <div class="chart-container">
                     <h3>Gym Statistics</h3>
                     <canvas id="gymStatsChart"></canvas>
                 </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-12 col-md-6">
                 <div class="chart-container">
-                    <h3>Membership Growth</h3>
-                    <canvas id="membershipGrowthChart"></canvas>
+                    <h3>Monthly Payments</h3>
+                    <canvas id="monthlyPaymentsChart"></canvas>
                 </div>
             </div>
         </div>
 
         <!-- Tables Section -->
         <div class="row g-4">
-            <div class="col-md-6">
+            <div class="col-12 col-md-6">
                 <h3>Recent Payments</h3>
                 <div class="table-responsive">
                     <table class="table">
@@ -281,7 +206,7 @@
                     </table>
                 </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-12 col-md-6">
                 <h3>Recent Attendances</h3>
                 <div class="table-responsive">
                     <table class="table">
@@ -311,7 +236,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        // Gym Statistics Chart (full numbers)
+        // Gym Statistics Chart
         var ctx1 = document.getElementById('gymStatsChart').getContext('2d');
         var gymStatsChart = new Chart(ctx1, {
             type: 'bar',
@@ -319,11 +244,7 @@
                 labels: ['Members', 'Trainers', 'Classes'],
                 datasets: [{
                     label: 'Gym Stats',
-                    data: [
-        @Model.TotalMembers, // Full number
-        @Model.TotalTrainers, // Full number
-        @Model.TotalClasses // Full number
-                            ],
+                    data: [@Model.TotalMembers, @Model.TotalTrainers, @Model.TotalClasses],
                     backgroundColor: 'rgba(0, 123, 255, 0.6)',
                     borderColor: 'rgba(0, 123, 255, 1)',
                     borderWidth: 1
@@ -342,19 +263,30 @@
             }
         });
 
-        // Membership Growth Chart (example data)
-        var ctx2 = document.getElementById('membershipGrowthChart').getContext('2d');
-        var membershipGrowthChart = new Chart(ctx2, {
+        // Monthly Payments Chart
+        var ctx2 = document.getElementById('monthlyPaymentsChart').getContext('2d');
+        var monthlyPaymentsChart = new Chart(ctx2, {
             type: 'line',
             data: {
-                labels: ['January', 'February', 'March', 'April'],
+                labels: @Html.Raw(Json.Serialize(Model.MonthlyPayments.Select(mp => $"{mp.Year}-{mp.Month.ToString("00")}"))),
                 datasets: [{
-                    label: 'New Members',
-                    data: [12, 15, 18, 20],
+                    label: 'Monthly Payments',
+                    data: @Html.Raw(Json.Serialize(Model.MonthlyPayments.Select(mp => mp.TotalAmount))),
                     fill: false,
                     borderColor: 'rgb(75, 192, 192)',
                     tension: 0.1
                 }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Amount ($)'
+                        }
+                    }
+                }
             }
         });
     </script>

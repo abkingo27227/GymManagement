@@ -1,21 +1,29 @@
 ﻿@page
-@model LogoutModel
+@model GymManagement.Areas.Identity.Pages.Account.LogoutModel
 @{
-    ViewData["Title"] = "Log out";
+    ViewData["Title"] = "Logging Out...";
 }
+@section Scripts {
+    <script>
+        // Automatic logout after 15 minutes of inactivity.
+        let idleTimeout = 900000; // 15 minutes in milliseconds.
+        let timeoutWarning;
 
-<header>
-    <h1>@ViewData["Title"]</h1>
-    @{
-        if (User.Identity?.IsAuthenticated ?? false)
-        {
-            <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
-                <button type="submit" class="nav-link btn btn-link text-dark">Click here to Logout</button>
-            </form>
+        function resetTimer() {
+            clearTimeout(timeoutWarning);
+            timeoutWarning = setTimeout(logoutUser, idleTimeout);
         }
-        else
-        {
-            <p>You have successfully logged out of the application.</p>
+
+        function logoutUser() {
+            window.location.href = '/Identity/Account/Logout';
         }
-    }
-</header>
+
+        // Event listeners to reset the timer on user activity.
+        window.onload = resetTimer;
+        document.addEventListener('mousemove', resetTimer);
+        document.addEventListener('keypress', resetTimer);
+        document.addEventListener('scroll', resetTimer);
+        document.addEventListener('click', resetTimer);
+        document.addEventListener('touchstart', resetTimer);
+    </script>
+}

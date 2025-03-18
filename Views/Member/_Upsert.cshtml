@@ -61,10 +61,11 @@
                         <span asp-validation-for="EmergencyContactNumber" class="text-danger"></span>
                     </div>
 
+                    <!-- Trainer with Search -->
                     <div class="form-group mb-3">
                         <label asp-for="TrainerId" class="form-label">Trainer</label>
-                        <select asp-for="TrainerId" class="form-select" asp-items="ViewBag.Trainers">
-                            <option value="">-- Select Trainer --</option>
+                        <select asp-for="TrainerId" class="form-select select2-trainer" asp-items="ViewBag.Trainers">
+                            <option value="">-- Search Trainer --</option>
                         </select>
                         <span asp-validation-for="TrainerId" class="text-danger"></span>
                         <div class="form-check mt-2">
@@ -73,10 +74,11 @@
                         </div>
                     </div>
 
+                    <!-- Subscription with Search -->
                     <div class="form-group mb-3">
                         <label asp-for="SubscriptionId" class="form-label">Subscription</label>
-                        <select asp-for="SubscriptionId" class="form-select" asp-items="ViewBag.Subscriptions" required>
-                            <option value="">-- Select Subscription --</option>
+                        <select asp-for="SubscriptionId" class="form-select select2-subscription" asp-items="ViewBag.Subscriptions" required>
+                            <option value="">-- Search Subscription --</option>
                         </select>
                         <span asp-validation-for="SubscriptionId" class="text-danger"></span>
                     </div>
@@ -134,9 +136,29 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Select2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
     <script>
-        // Existing JavaScript logic for the form and validation
         $(document).ready(function () {
+            // Initialize Select2 for Trainer dropdown
+            $('.select2-trainer').select2({
+                placeholder: "Search trainer...",
+                allowClear: true,
+                width: '100%'
+            });
+
+            // Initialize Select2 for Subscription dropdown
+            $('.select2-subscription').select2({
+                placeholder: "Search subscription...",
+                allowClear: true,
+                width: '100%'
+            });
+
             // Handle "No Trainer" checkbox
             $('#noTrainer').change(function () {
                 if ($(this).is(':checked')) {
@@ -166,7 +188,33 @@
 }
 
 <style>
-    /* Card Styling */
+    /* Select2 Customization */
+    .select2-container--default .select2-selection--single {
+        height: 45px;
+        border: 1px solid #ced4da !important;
+        border-radius: 6px;
+        padding: 8px;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 43px;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 45px;
+        padding-left: 12px;
+    }
+
+    .select2-container--default .select2-search--dropdown .select2-search__field {
+        border: 1px solid #ced4da !important;
+        padding: 8px;
+    }
+
+    .select2-results__option {
+        padding: 8px 12px;
+    }
+
+    /* Existing Styles */
     .modal-content {
         border-radius: 10px;
         border: none;
@@ -174,13 +222,11 @@
         background: #ffffff;
     }
 
-    /* Form Label Styling */
     .form-label {
         font-weight: 600;
         color: #333;
     }
 
-    /* Form Input & Select Styling */
     .form-control, .form-select, .form-textarea {
         border-radius: 6px;
         border: 1px solid #ced4da;
@@ -193,7 +239,6 @@
         box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
     }
 
-    /* Button Styling */
     .btn {
         border-radius: 6px;
         padding: 10px 20px;
@@ -221,7 +266,6 @@
         border-color: #545b62;
     }
 
-    /* Modal Footer Flex Styling */
     .modal-footer {
         padding: 1rem 2rem;
     }
@@ -231,7 +275,6 @@
         margin: 0 10px;
     }
 
-    /* Responsive Adjustments */
     @@media (max-width: 768px) {
         .row .col-md-6 {
             margin-bottom: 15px;

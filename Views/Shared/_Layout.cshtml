@@ -173,7 +173,7 @@
 
                     <!-- Dashboards (Visible to all roles) -->
                     <li class="side-nav-item">
-                        <a href="@Url.Action("Index", "Home")" class="side-nav-link">
+                        <a href="@Url.Action("Index", "Home")" class="side-nav-link" style="text-decoration:none !important">
                             <i class="uil-home-alt"></i>
                             <span class="badge bg-success float-end"></span>
                             <span>Dashboards</span>
@@ -184,7 +184,7 @@
                     @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
                     {
                         <li class="side-nav-item">
-                            <a href="@Url.Action("Index", "AccessType")" class="side-nav-link">
+                            <a href="@Url.Action("Index", "AccessType")" class="side-nav-link" style="text-decoration:none !important">
                                 <i class="ri-shield-keyhole-line"></i> <!-- Access control icon -->
                                 <span class="badge bg-success float-end"></span>
                                 <span>Access Type</span>
@@ -196,7 +196,7 @@
                     @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
                     {
                         <li class="side-nav-item">
-                            <a href="@Url.Action("Index", "Subscription")" class="side-nav-link">
+                            <a href="@Url.Action("Index", "Subscription")" class="side-nav-link" style="text-decoration:none !important">
                                 <i class="ri-repeat-line"></i> <!-- Recurring event icon -->
                                 <span class="badge bg-success float-end"></span>
                                 <span>Subscription</span>
@@ -208,7 +208,7 @@
                     @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
                     {
                         <li class="side-nav-item">
-                            <a href="@Url.Action("Index", "Member")" class="side-nav-link">
+                            <a href="@Url.Action("Index", "Member")" class="side-nav-link" style="text-decoration:none !important">
                                 <i class="ri-user-line"></i> <!-- User profile icon -->
                                 <span class="badge bg-success float-end"></span>
                                 <span>Member</span>
@@ -220,7 +220,7 @@
                     @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Cashier"))
                     {
                         <li class="side-nav-item">
-                            <a href="@Url.Action("Index", "Trainer")" class="side-nav-link">
+                            <a href="@Url.Action("Index", "Trainer")" class="side-nav-link" style="text-decoration:none !important">
                                 <i class="ri-run-line"></i> <!-- Fitness activity icon -->
                                 <span class="badge bg-success float-end"></span>
                                 <span>Trainer</span>
@@ -232,7 +232,7 @@
                     @if (User.IsInRole("Cashier") || User.IsInRole("Admin"))
                     {
                         <li class="side-nav-item">
-                            <a href="@Url.Action("Index", "Payment")" class="side-nav-link">
+                            <a href="@Url.Action("Index", "Payment")" class="side-nav-link" style="text-decoration:none !important">
                                 <i class="ri-money-dollar-circle-line"></i> <!-- Currency icon -->
                                 <span class="badge bg-success float-end"></span>
                                 <span>Payment</span>
@@ -244,7 +244,7 @@
                     @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Trainer"))
                     {
                         <li class="side-nav-item">
-                            <a href="@Url.Action("Index", "GymClass")" class="side-nav-link">
+                            <a href="@Url.Action("Index", "GymClass")" class="side-nav-link" style="text-decoration:none !important">
                                 <i class="ri-list-check-2"></i> <!-- Schedule list icon -->
                                 <span class="badge bg-success float-end"></span>
                                 <span>Gym Class</span>
@@ -256,7 +256,7 @@
                     @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Trainer"))
                     {
                         <li class="side-nav-item">
-                            <a href="@Url.Action("Index", "Attendance")" class="side-nav-link">
+                            <a href="@Url.Action("Index", "Attendance")" class="side-nav-link" style="text-decoration:none !important">
                                 <i class="ri-clipboard-line"></i> <!-- Checklist icon -->
                                 <span class="badge bg-success float-end"></span>
                                 <span>Attendance</span>
@@ -268,7 +268,7 @@
                     @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Member"))
                     {
                         <li class="side-nav-item">
-                            <a href="@Url.Action("Index", "Booking")" class="side-nav-link">
+                            <a href="@Url.Action("Index", "Booking")" class="side-nav-link" style="text-decoration:none !important">
                                 <i class="ri-calendar-check-line"></i> <!-- Calendar reservation icon -->
                                 <span class="badge bg-success float-end"></span>
                                 <span>Booking</span>
@@ -1155,54 +1155,34 @@
     <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
     <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
 
-    <script>
-        // Initialize DataTable
-        $(document).ready(function () {
-            $('#myTable').DataTable();  // #myTable is the id of the table you want to apply DataTable to
-        });
-    </script>
-    <script type="text/javascript">
-        var timeout;
-        var idleTime = 0; // Inactivity time counter (in minutes)
-
-        // Increment the idle time counter every minute
-        function startTimer() {
-            timeout = setInterval(function () {
-                idleTime++;
-                if (idleTime >= 15) { // 3 minutes of inactivity
-                    // Automatically logout after 3 minutes of inactivity
-                    window.location.href = '/Identity/Account/Logout'; // Redirect to logout page
-                }
-            }, 60000); // Increment every 1 minute (60000 ms)
-        }
-
-        // Reset the idle time counter on any user interaction
-        window.onload = function () {
-            startTimer();
-            document.onmousemove = resetTimer;
-            document.onkeypress = resetTimer;
-        }
+ <!-- Add this in your layout file -->
+<script>
+    // Global inactivity timer
+    (function () {
+        let idleTimeout = 900000; // 15 minutes
+        let timeoutWarning;
 
         function resetTimer() {
-            idleTime = 0; // Reset counter
+            clearTimeout(timeoutWarning);
+            timeoutWarning = setTimeout(logoutUser, idleTimeout);
         }
-    </script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script>
-        $(document).ready(function () {
-            $('#SubscriptionId').change(function () {
-                var selectedSubscriptionId = $(this).val();
 
-                if (selectedSubscriptionId) {
-                    var subscriptionDataJson = $(this).find(':selected').data('price-data'); // Access data attribute
-                    var subscriptionData = JSON.parse(subscriptionDataJson);
-                    $('#Amount').val(subscriptionData.Price); // Set the Amount field
-                } else {
-                    $('#Amount').val(''); // Clear the Amount field if no subscription is selected
-                }
-            });
-        });
-    </script>
+        function logoutUser() {
+            window.location.href = '/Identity/Account/Logout';
+        }
+
+        // Reset timer on any of these events
+        ['click', 'mousemove', 'keypress', 'scroll', 'touchstart'].forEach(event => 
+            document.addEventListener(event, resetTimer)
+        );
+
+        // Start timer on page load
+        resetTimer();
+    })();
+</script>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+   
     @RenderSection("Styles", required: false)
 
     @await RenderSectionAsync("Scripts", required: false)
