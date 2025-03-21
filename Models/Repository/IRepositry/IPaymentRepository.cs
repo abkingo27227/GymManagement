@@ -1,7 +1,9 @@
-﻿using GymManagement.Models;
+﻿// IPaymentRepository.cs
+using GymManagement.Models;
 using GymManagement.Models.Repositry;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 
@@ -9,11 +11,15 @@ namespace GymManagement.Models.Repository.IRepositry
 {
     public interface IPaymentRepository : IRepository<Payment>
     {
-        Task<IEnumerable<Payment>> GetAllAsync(string includeProperties = "");
-        Task<Payment> GetFirstOrDefaultAsync(Expression<Func<Payment, bool>> predicate, string includeProperties = "");
-        Task AddAsync(Payment entity);
-        void Update(Payment entity);
-        void Remove(Payment entity);
+        Task AddAsync(Payment payment);
+        Task<IEnumerable<Payment>> GetAllAsync(
+            Expression<Func<Payment, bool>>? filter = null,
+            Func<IQueryable<Payment>, IQueryable<Payment>>? include = null);
+
+        Task<Payment> GetFirstOrDefaultAsync(
+            Expression<Func<Payment, bool>> filter,
+            Func<IQueryable<Payment>, IQueryable<Payment>>? include = null);
         Task SaveAsync();
+        void Update(Payment payment);
     }
 }

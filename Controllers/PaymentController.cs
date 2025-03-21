@@ -127,15 +127,15 @@ namespace GymManagement.Controllers
 
             return View(paymentViewModel);
         }
+
+        // GET: Payment/Index
         public async Task<IActionResult> Index(string searchString)
         {
-            // Fetch payments from the context
             var paymentsQuery = _context.Payments
                 .Include(p => p.Member)
                 .Include(p => p.Subscription)
                 .AsQueryable();
 
-            // Filter by search string if provided
             if (!string.IsNullOrEmpty(searchString))
             {
                 paymentsQuery = paymentsQuery.Where(p => p.Member.FullName.Contains(searchString) ||
@@ -158,44 +158,11 @@ namespace GymManagement.Controllers
                     Description = p.Description,
                     IsTrialPayment = p.IsTrialPayment,
                     Price = (p.Subscription != null) ? p.Subscription.Price : 0
-                }).ToListAsync(); // Asynchronous fetching  
+                }).ToListAsync();
 
-            // Store the current filter to be displayed in the search bar
             ViewData["CurrentFilter"] = searchString;
 
             return View(payments);
-        }
-
-        // GET: Payment/Details/5
-        public async Task<IActionResult> Details(int id)
-        {
-            var payment = await _context.Payments
-                .Include(p => p.Member)
-                .Include(p => p.Subscription)
-                .FirstOrDefaultAsync(p => p.Id == id);
-
-            if (payment == null)
-            {
-                return NotFound();
-            }
-
-            var paymentViewModel = new PaymentViewModel
-            {
-                Id = payment.Id,
-                MemberName = payment.Member.FullName,
-                SubscriptionName = payment.Subscription?.PackageName ?? "N/A",
-                SubscriptionPrice = payment.Subscription?.Price ?? 0,
-                PaymentDate = payment.PaymentDate,
-                PaymentMethod = payment.PaymentMethod,
-                IsRecurring = payment.IsRecurring,
-                NextPaymentDate = payment.NextPaymentDate,
-                EndDate = payment.EndDate,
-                Description = payment.Description,
-                IsTrialPayment = payment.IsTrialPayment,
-                Price = payment.Subscription?.Price ?? 0
-            };
-
-            return PartialView("_DetailsPartial", paymentViewModel);
         }
 
         // GET: Payment/Delete/5

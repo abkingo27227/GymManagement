@@ -17,26 +17,22 @@ namespace GymManagement.Data
         public DbSet<Payment> Payments { get; set; }
         public DbSet<Subscription> Subscriptions { get; set; }
         public DbSet<Trainer> Trainers { get; set; }
-        public DbSet<AccessType> AccessTypes { get; set; }  // Add this line
+        public DbSet<AccessType> AccessTypes { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-            // Configure decimal precision and scale for Price in Subscription and Salary in Trainer
+            // Configure decimal precision for financial fields
             modelBuilder.Entity<Subscription>()
                 .Property(s => s.Price)
-                .HasColumnType("decimal(18,2)");  // 18 digits in total, 2 decimal places
+                .HasColumnType("decimal(18,2)");
 
             modelBuilder.Entity<Trainer>()
                 .Property(t => t.Salary)
-                .HasColumnType("decimal(18,2)");  // 18 digits in total, 2 decimal places
+                .HasColumnType("decimal(18,2)");
 
-            // Other model configurations
-            modelBuilder.Entity<Trainer>()
-                .Property(t => t.Specialization)
-                .HasMaxLength(100);
-
-            // Foreign key relationships for other entities
+            // Define relationships
             modelBuilder.Entity<Booking>()
                 .HasOne(b => b.Member)
                 .WithMany()
@@ -66,9 +62,28 @@ namespace GymManagement.Data
                 .WithMany(t => t.Members)
                 .HasForeignKey(m => m.TrainerId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            // Unique constraints for Member
+            modelBuilder.Entity<Member>()
+                .HasIndex(m => m.Email)
+                .IsUnique()
+                .HasFilter("[Email] IS NOT NULL");
+
+            modelBuilder.Entity<Member>()
+                .HasIndex(m => m.PhoneNumber)
+                .IsUnique()
+                .HasFilter("[PhoneNumber] IS NOT NULL");
+
+            // Unique constraints for Trainer
+            modelBuilder.Entity<Trainer>()
+                .HasIndex(t => t.Email)
+                .IsUnique()
+                .HasFilter("[Email] IS NOT NULL");
+
+            modelBuilder.Entity<Trainer>()
+                .HasIndex(t => t.PhoneNumber)
+                .IsUnique()
+                .HasFilter("[PhoneNumber] IS NOT NULL");
         }
-
-
-
     }
 }

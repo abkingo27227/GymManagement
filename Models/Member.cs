@@ -16,9 +16,11 @@ namespace GymManagement.Models
         public Gender? Gender { get; set; }
 
         [Phone]
+        [UniquePhoneNumber] // Custom validation attribute
         public string? PhoneNumber { get; set; }
 
         [EmailAddress]
+        [UniqueEmail] // Custom validation attribute
         public string? Email { get; set; }
 
         public string? Address { get; set; }

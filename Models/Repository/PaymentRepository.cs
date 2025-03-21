@@ -1,7 +1,7 @@
 ﻿using GymManagement.Data;
 using GymManagement.Models;
-using GymManagement.Models.Repository;
 using GymManagement.Models.Repository.IRepositry;
+using GymManagement.Models.Repository;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -20,56 +20,57 @@ namespace GymManagement.Models.Repositry
             _context = context;
         }
 
-        // Get all payments with optional include properties (eager loading)
-        public async Task<IEnumerable<Payment>> GetAllAsync(string includeProperties = "")
+        // Implementing GetAllAsync
+        public async Task<IEnumerable<Payment>> GetAllAsync(
+            Expression<Func<Payment, bool>>? filter = null,
+            Func<IQueryable<Payment>, IQueryable<Payment>>? include = null)
         {
             IQueryable<Payment> query = _context.Payments;
 
-            if (!string.IsNullOrEmpty(includeProperties))
+            if (include != null)
             {
-                foreach (var includeProperty in includeProperties.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
-                {
-                    query = query.Include(includeProperty);
-                }
+                query = include(query);
             }
+
+            if (filter != null)
+            {
+                query = query.Where(filter);
+            }
+
             return await query.ToListAsync();
         }
 
-        // Get a payment by predicate with optional include properties
-        public async Task<Payment> GetFirstOrDefaultAsync(Expression<Func<Payment, bool>> predicate, string includeProperties = "")
+        // Implementing GetFirstOrDefaultAsync
+        public async Task<Payment> GetFirstOrDefaultAsync(
+            Expression<Func<Payment, bool>> filter,
+            Func<IQueryable<Payment>, IQueryable<Payment>>? include = null)
         {
             IQueryable<Payment> query = _context.Payments;
 
-            if (!string.IsNullOrEmpty(includeProperties))
+            if (include != null)
             {
-                foreach (var includeProperty in includeProperties.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
-                {
-                    query = query.Include(includeProperty);
-                }
+                query = include(query);
             }
 
-            return await query.FirstOrDefaultAsync(predicate);
+            return await query.FirstOrDefaultAsync(filter);
         }
 
-        public async Task AddAsync(Payment entity)
+        // Implementing AddAsync
+        public async Task AddAsync(Payment payment)
         {
-            await _context.Payments.AddAsync(entity);
+            await _context.Payments.AddAsync(payment);
         }
 
-        public void Update(Payment entity)
-        {
-            _context.Payments.Update(entity);
-        }
-
-        public void Remove(Payment entity)
-        {
-            _context.Payments.Remove(entity);
-        }
-
-        // Save changes to the database
+        // Implementing SaveAsync
         public async Task SaveAsync()
         {
             await _context.SaveChangesAsync();
+        }
+
+        // Implementing Update
+        public void Update(Payment payment)
+        {
+            _context.Payments.Update(payment);
         }
     }
 }

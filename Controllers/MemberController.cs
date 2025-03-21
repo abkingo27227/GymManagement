@@ -3,6 +3,8 @@ using GymManagement.Models;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GymManagement.Models.Repository.IRepositry;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient; // Updated namespace
 
 namespace GymManagement.Controllers
 {
@@ -77,37 +79,52 @@ namespace GymManagement.Controllers
         {
             if (ModelState.IsValid)
             {
-                // If "No Trainer" checkbox is checked, set TrainerId to null
-                if (noTrainer)
+                try
                 {
-                    member.TrainerId = null;
-                }
+                    // If "No Trainer" checkbox is checked, set TrainerId to null
+                    if (noTrainer)
+                    {
+                        member.TrainerId = null;
+                    }
 
-                // Check if it's a new member or an existing one
-                if (member.Id == 0)
+                    // Check if it's a new member or an existing one
+                    if (member.Id == 0)
+                    {
+                        // Create new member
+                        await _unitOfWork.Member.AddAsync(member);
+                        TempData["success"] = "Member created successfully!";
+                    }
+                    else
+                    {
+                        // Update existing member
+                        _unitOfWork.Member.Update(member);
+                        TempData["success"] = "Member updated successfully!";
+                    }
+
+                    // Save changes asynchronously
+                    await _unitOfWork.SaveAsync();
+
+                    if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                    {
+                        // Return JSON response for AJAX requests
+                        return Json(new { success = true });
+                    }
+
+                    // Redirect to the Index view after saving
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException ex)
                 {
-                    // Create new member
-                    await _unitOfWork.Member.AddAsync(member);
-                    TempData["success"] = "Member created successfully!";
+                    if (ex.InnerException is SqlException sqlEx && (sqlEx.Number == 2601 || sqlEx.Number == 2627))
+                    {
+                        // Handle unique constraint violation
+                        ModelState.AddModelError("", "Email or phone number already exists.");
+                    }
+                    else
+                    {
+                        ModelState.AddModelError("", "An error occurred while saving the member.");
+                    }
                 }
-                else
-                {
-                    // Update existing member
-                    _unitOfWork.Member.Update(member);
-                    TempData["success"] = "Member updated successfully!";
-                }
-
-                // Save changes asynchronously
-                await _unitOfWork.SaveAsync();
-
-                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
-                {
-                    // Return JSON response for AJAX requests
-                    return Json(new { success = true });
-                }
-
-                // Redirect to the Index view after saving
-                return RedirectToAction(nameof(Index));
             }
 
             // If validation fails, return the view with current member data to show validation errors

@@ -3,6 +3,8 @@ using GymManagement.Models;
 using GymManagement.Models.Repository.IRepositry;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient; // For SqlException
 using System;
 using System.IO;
 using System.Linq;
@@ -68,69 +70,84 @@ namespace GymManagement.Controllers
         {
             if (ModelState.IsValid)
             {
-                string wwwRootPath = _webHostEnvironment.WebRootPath;
-
-                if (file != null)
+                try
                 {
-                    string fileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
-                    string trainerPath = Path.Combine(wwwRootPath, @"images\Trainer");
+                    string wwwRootPath = _webHostEnvironment.WebRootPath;
 
-                    if (!string.IsNullOrEmpty(trainer.ProfileImagePath))
+                    if (file != null)
                     {
-                        var oldImagePath = Path.Combine(wwwRootPath, trainer.ProfileImagePath.TrimStart('\\'));
-                        if (System.IO.File.Exists(oldImagePath))
+                        string fileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
+                        string trainerPath = Path.Combine(wwwRootPath, @"images\Trainer");
+
+                        if (!string.IsNullOrEmpty(trainer.ProfileImagePath))
                         {
-                            try
+                            var oldImagePath = Path.Combine(wwwRootPath, trainer.ProfileImagePath.TrimStart('\\'));
+                            if (System.IO.File.Exists(oldImagePath))
                             {
-                                System.IO.File.Delete(oldImagePath);
+                                try
+                                {
+                                    System.IO.File.Delete(oldImagePath);
+                                }
+                                catch (Exception ex)
+                                {
+                                    TempData["error"] = $"Error deleting old image: {ex.Message}";
+                                }
                             }
-                            catch (Exception ex)
+                        }
+
+                        if (!Directory.Exists(trainerPath))
+                        {
+                            Directory.CreateDirectory(trainerPath);
+                        }
+
+                        try
+                        {
+                            using (var fileStream = new FileStream(Path.Combine(trainerPath, fileName), FileMode.Create))
                             {
-                                TempData["error"] = $"Error deleting old image: {ex.Message}";
+                                file.CopyTo(fileStream);
                             }
+
+                            trainer.ProfileImagePath = @"images\Trainer\" + fileName;
+                        }
+                        catch (Exception ex)
+                        {
+                            TempData["error"] = $"Error uploading image: {ex.Message}";
+                            return PartialView("_Upsert", trainer);
                         }
                     }
 
-                    if (!Directory.Exists(trainerPath))
+                    if (trainer.Id == 0)
                     {
-                        Directory.CreateDirectory(trainerPath);
+                        _unitOfWork.Trainer.Add(trainer);
+                        TempData["success"] = "Trainer created successfully!";
+                    }
+                    else
+                    {
+                        _unitOfWork.Trainer.Update(trainer);
+                        TempData["success"] = "Trainer updated successfully!";
                     }
 
-                    try
+                    _unitOfWork.Save();
+
+                    if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
                     {
-                        using (var fileStream = new FileStream(Path.Combine(trainerPath, fileName), FileMode.Create))
-                        {
-                            file.CopyTo(fileStream);
-                        }
-
-                        trainer.ProfileImagePath = @"images\Trainer\" + fileName;
+                        return Json(new { success = true });
                     }
-                    catch (Exception ex)
+
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException ex)
+                {
+                    if (ex.InnerException is SqlException sqlEx && (sqlEx.Number == 2601 || sqlEx.Number == 2627))
                     {
-                        TempData["error"] = $"Error uploading image: {ex.Message}";
-                        return PartialView("_Upsert", trainer);
+                        // Handle unique constraint violation
+                        ModelState.AddModelError("", "Email or phone number already exists.");
+                    }
+                    else
+                    {
+                        ModelState.AddModelError("", "An error occurred while saving the trainer.");
                     }
                 }
-
-                if (trainer.Id == 0)
-                {
-                    _unitOfWork.Trainer.Add(trainer);
-                    TempData["success"] = "Trainer created successfully!";
-                }
-                else
-                {
-                    _unitOfWork.Trainer.Update(trainer);
-                    TempData["success"] = "Trainer updated successfully!";
-                }
-
-                _unitOfWork.Save();
-
-                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
-                {
-                    return Json(new { success = true });
-                }
-
-                return RedirectToAction(nameof(Index));
             }
 
             if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
