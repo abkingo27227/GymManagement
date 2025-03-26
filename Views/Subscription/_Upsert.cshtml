@@ -3,6 +3,16 @@
 @{
     ViewData["Title"] = Model.Id == 0 ? "Create Subscription" : "Edit Subscription";
 }
+
+<!-- Google Fonts Link for Poppins -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- Include Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+<!-- Bootstrap 5 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
 <style>
     /* General Styles */
     body {
@@ -15,6 +25,15 @@
         text-align: center;
         color: #007bff;
         margin-bottom: 20px;
+    }
+
+    .form-container {
+        max-height: 70vh; /* Set a maximum height for the form container */
+        overflow-y: auto; /* Enable vertical scrolling */
+        padding: 20px;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     }
 
     .form-group {
@@ -58,8 +77,8 @@
     /* Adjust checkbox styling */
     .form-group input[type="checkbox"] {
         margin-right: 10px;
-        width: 24px;
-        height: 24px;
+        width: 18px;
+        height: 18px;
         cursor: pointer;
     }
 
@@ -77,8 +96,8 @@
     }
 
     .form-group {
-        flex: 1 1 45%; /* Two columns on desktop */
-        min-width: 200px;
+        flex: 1 1 22%; /* Four columns on desktop */
+        min-width: 150px;
     }
 
         .form-group label {
@@ -98,7 +117,7 @@
         padding: 8px;
     }
 
-    /* Horizontal Checkbox Layout */
+    /* Access Types Section */
     .access-types-container {
         display: flex;
         flex-wrap: wrap;
@@ -110,107 +129,141 @@
         display: flex;
         align-items: center;
         background-color: #f8f9fa;
-        padding: 10px;
-        border-radius: 5px;
+        padding: 10px 15px;
+        border-radius: 8px;
         border: 1px solid #ddd;
-        transition: background-color 0.3s ease;
+        transition: all 0.3s ease;
+        cursor: pointer;
     }
 
         .access-type-item:hover {
             background-color: #e9ecef;
+            border-color: #007bff;
+        }
+
+        .access-type-item input[type="checkbox"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
         }
 
         .access-type-item label {
             margin: 0;
-            font-weight: normal;
+            font-weight: 500;
+            color: #495057;
             cursor: pointer;
         }
+
+    /* Button container */
+    .button-container {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .form-group {
+            flex: 1 1 100%; /* Single column on mobile */
+        }
+
+        .button-container {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+
+        .access-types-container {
+            flex-direction: column;
+        }
+
+        .access-type-item {
+            width: 100%;
+        }
+    }
 </style>
 
-<div class="row">
-    <div class="col-md-12">
-        <form id="subscriptionForm" asp-action="Upsert" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
+<h2>@ViewData["Title"]</h2>
 
-            <div class="form-row">
-                <!-- Package Name -->
-                <div class="form-group">
-                    <label asp-for="PackageName" class="control-label">Package Name</label>
-                    <input asp-for="PackageName" class="form-control" placeholder="Enter package name" />
-                    <span asp-validation-for="PackageName" class="text-danger"></span>
-                </div>
+<div class="form-container">
+    <form id="subscriptionForm" asp-action="Upsert" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
 
-                <!-- Duration in Months -->
-                <div class="form-group">
-                    <label asp-for="DurationInMonths" class="control-label">Duration (Months)</label>
-                    <input asp-for="DurationInMonths" type="number" class="form-control" placeholder="Enter duration in months" />
-                    <span asp-validation-for="DurationInMonths" class="text-danger"></span>
-                </div>
-
-                <!-- Price -->
-                <div class="form-group">
-                    <label asp-for="Price" class="control-label">Price</label>
-                    <input asp-for="Price" type="number" step="0.01" class="form-control" placeholder="Enter price" />
-                    <span asp-validation-for="Price" class="text-danger"></span>
-                </div>
-
-                <!-- Personal Training Sessions -->
-                <div class="form-group">
-                    <label asp-for="PersonalTrainingSessions" class="control-label">Personal Training Sessions</label>
-                    <input asp-for="PersonalTrainingSessions" type="number" class="form-control" placeholder="Enter number of sessions" />
-                    <span asp-validation-for="PersonalTrainingSessions" class="text-danger"></span>
-                </div>
-
-                <!-- Access Types -->
-                <div class="form-group">
-                    <label class="control-label">Access Types</label><br />
-                    <div class="access-types-container">
-                        @if (ViewBag.AccessTypes != null)
-                        {
-                            foreach (var accessType in ViewBag.AccessTypes as IEnumerable<GymManagement.Models.AccessType>)
-                            {
-                                <div class="access-type-item">
-                                    <input type="checkbox"
-                                           class="form-check-input"
-                                           value="@accessType.Id"
-                                           id="accessType_@accessType.Id"
-                                           name="SelectedAccessTypeIds"
-                                    @(Model.SelectedAccessTypeIds != null && Model.SelectedAccessTypeIds.Contains(accessType.Id) ? "checked" : "") />
-                                    <label class="form-check-label" for="accessType_@accessType.Id">@accessType.Name</label>
-                                </div>
-                            }
-                        }
-                        else
-                        {
-                            <p>No access types available.</p>
-                        }
-                    </div>
-                    <span asp-validation-for="SelectedAccessTypeIds" class="text-danger"></span>
-                </div>
-
-                <!-- Discount Available -->
-                <div class="form-group">
-                    <div class="form-check">
-                        <input asp-for="DiscountAvailable" type="checkbox" class="form-check-input" />
-                        <label class="form-check-label" for="DiscountAvailable">Discount Available</label>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Description -->
+        <div class="form-row">
+            <!-- Package Name -->
             <div class="form-group">
-                <label asp-for="Description" class="control-label">Description</label>
-                <textarea asp-for="Description" class="form-control" placeholder="Enter description" rows="3"></textarea>
-                <span asp-validation-for="Description" class="text-danger"></span>
+                <label asp-for="PackageName" class="control-label">Package Name</label>
+                <input asp-for="PackageName" class="form-control" placeholder="Enter package name" />
+                <span asp-validation-for="PackageName" class="text-danger"></span>
             </div>
 
-            <div class="form-group" style="display: flex; gap: 10px;">
-                <input type="submit" value="Save" class="btn btn-primary" style="flex: 1;" />
-                <a asp-action="Index" class="btn btn-secondary" style="flex: 1;">Back to List</a>
+            <!-- Duration in Months -->
+            <div class="form-group">
+                <label asp-for="DurationInMonths" class="control-label">Duration (Months)</label>
+                <input asp-for="DurationInMonths" type="number" class="form-control" placeholder="Enter duration in months" />
+                <span asp-validation-for="DurationInMonths" class="text-danger"></span>
             </div>
-        </form>
-    </div>
+
+            <!-- Price -->
+            <div class="form-group">
+                <label asp-for="Price" class="control-label">Price</label>
+                <input asp-for="Price" type="number" step="0.01" class="form-control" placeholder="Enter price" />
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+
+            <!-- Personal Training Sessions -->
+            <div class="form-group">
+                <label asp-for="PersonalTrainingSessions" class="control-label">Personal Training Sessions</label>
+                <input asp-for="PersonalTrainingSessions" type="number" class="form-control" placeholder="Enter number of sessions" />
+                <span asp-validation-for="PersonalTrainingSessions" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Access Types -->
+        <div class="form-group">
+            <label class="control-label">Access Types</label><br />
+            <div class="access-types-container">
+                @if (ViewBag.AccessTypes != null)
+                {
+                    foreach (var accessType in ViewBag.AccessTypes as IEnumerable<GymManagement.Models.AccessType>)
+                    {
+                        <div class="access-type-item">
+                            <input type="checkbox"
+                                   class="form-check-input"
+                                   value="@accessType.Id"
+                                   id="accessType_@accessType.Id"
+                                   name="SelectedAccessTypeIds"
+                            @(Model.SelectedAccessTypeIds != null && Model.SelectedAccessTypeIds.Contains(accessType.Id) ? "checked" : "") />
+                            <label class="form-check-label" for="accessType_@accessType.Id">@accessType.Name</label>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p>No access types available.</p>
+                }
+            </div>
+            <span asp-validation-for="SelectedAccessTypeIds" class="text-danger"></span>
+        </div>
+
+       
+
+        <!-- Description -->
+        <div class="form-group">
+            <label asp-for="Description" class="control-label">Description</label>
+            <textarea asp-for="Description" class="form-control" placeholder="Enter description" rows="3"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="button-container">
+            <input type="submit" value="Save" class="btn btn-primary" />
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+        </div>
+    </form>
 </div>
 
 @section Scripts {

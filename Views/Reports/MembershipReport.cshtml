@@ -1,0 +1,87 @@
+﻿@model GymManagement.Models.MembershipReport
+
+<div class="container">
+    <h2>Membership Statistics</h2>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Total Active Members</h5>
+                    <p class="card-text h4">@Model.TotalActiveMembers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">New Members (Last 30 Days)</h5>
+                    <p class="card-text h4">@Model.NewMembers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-info mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Members with Trainers</h5>
+                    <p class="card-text h4">@Model.MembersWithTrainers / @Model.TotalActiveMembers</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Members by Subscription Type</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="subscriptionChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Gender Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="genderChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Subscription Chart
+        new Chart(document.getElementById('subscriptionChart'), {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(Json.Serialize(Model.MembersBySubscriptionType.Keys)),
+                datasets: [{
+                    label: 'Members',
+                    data: @Html.Raw(Json.Serialize(Model.MembersBySubscriptionType.Values)),
+                    backgroundColor: '#4e73df'
+                }]
+            }
+        });
+
+        // Gender Chart
+        new Chart(document.getElementById('genderChart'), {
+            type: 'pie',
+            data: {
+                labels: @Html.Raw(Json.Serialize(Model.GenderDistribution.Keys)),
+                datasets: [{
+                    data: @Html.Raw(Json.Serialize(Model.GenderDistribution.Values)),
+                    backgroundColor: [
+                        '#36b9cc', '#1cc88a', '#f6c23e'
+                    ]
+                }]
+            }
+        });
+    </script>
+}

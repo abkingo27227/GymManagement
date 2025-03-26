@@ -61,5 +61,6 @@ namespace GymManagement.Models.Repository
         {
             _db.Subscriptions.Remove(entity);
         }
+
     }
 }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿// Models/Payment.cs
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -10,50 +11,51 @@ namespace GymManagement.Models
         public int Id { get; set; }
 
         [Required]
-        public int MemberId { get; set; } // Foreign key to Member
+        public int MemberId { get; set; }
 
         [ForeignKey("MemberId")]
-        public Member Member { get; set; } // Navigation property to Member
+        public Member Member { get; set; }
 
-        public int? SubscriptionId { get; set; } // Foreign key to Subscription (nullable)
+        [Required]
+        public int SubscriptionId { get; set; }
 
         [ForeignKey("SubscriptionId")]
-        public Subscription Subscription { get; set; } // Navigation property to Subscription
+        public Subscription Subscription { get; set; }
 
         [Required]
         [DataType(DataType.Date)]
         public DateTime PaymentDate { get; set; } = DateTime.UtcNow;
 
         [Required]
+        [DataType(DataType.Date)]
+        public DateTime ExpiryDate { get; set; }
+
+        [Required]
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal Amount { get; set; }
+
+        [Required]
         [StringLength(50)]
-        public string PaymentMethod { get; set; } // e.g., Credit Card, Cash, PayPal
+        public string PaymentMethod { get; set; }
+
+        public bool IsExpired => ExpiryDate < DateTime.UtcNow;
 
         [StringLength(200)]
-        public string? Description { get; set; } // Optional: Additional notes about the payment
+        public string? Notes { get; set; }
 
-        public bool IsRecurring { get; set; } = false; // True if this is a subscription payment
+        public bool IsRenewal { get; set; } = false;
+        public int? OriginalPaymentId { get; set; }
 
-        [DataType(DataType.Date)]
-        public DateTime? NextPaymentDate { get; set; } // Automatically calculated next payment date
+        [ForeignKey("OriginalPaymentId")]
+        public Payment? OriginalPayment { get; set; }
 
-        public bool IsTrialPayment { get; set; } = false; // If this is a trial payment
-
-        [DataType(DataType.Date)]
-        public DateTime? EndDate { get; set; } // End date of the subscription (nullable)
-
-        // Calculate the next payment date based on subscription duration
-        public void CalculateNextPaymentDate()
+        public void CalculateExpiryDate()
         {
             if (Subscription != null)
             {
-                NextPaymentDate = PaymentDate.AddMonths(Subscription.DurationInMonths);
+                ExpiryDate = PaymentDate.AddMonths(Subscription.DurationInMonths);
+                Amount = Subscription.Price;
             }
-        }
-
-        // Check if access should be denied based on payment expiration
-        public bool IsAccessExpired()
-        {
-            return NextPaymentDate.HasValue && NextPaymentDate.Value < DateTime.UtcNow;
         }
     }
 }

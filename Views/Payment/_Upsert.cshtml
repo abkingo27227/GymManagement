@@ -1,222 +1,109 @@
-﻿@model GymManagement.Models.PaymentViewModel
+﻿@* @model GymManagement.Models.PaymentViewModel
 
 @{
-    ViewData["Title"] = "Create or Edit Payment";
+    ViewData["Title"] = Model.Id == 0 ? "Add Payment" : "Edit Payment";
 }
 
 <!-- Google Fonts Link for Poppins -->
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- Include Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+<!-- Bootstrap 5 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
 <!-- Select2 CSS -->
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
-<h2>@ViewData["Title"]</h2>
+<form id="paymentForm" asp-controller="Payment" asp-action="Upsert" method="post" class="needs-validation" novalidate>
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <input type="hidden" asp-for="Id" />
 
-<style>
-    /* General Styles */
-    body {
-        font-family: 'Poppins', sans-serif;
-        background-color: #f4f4f4;
-        color: #333;
-    }
-
-    h2 {
-        text-align: center;
-        color: #007bff;
-        margin-bottom: 20px;
-    }
-
-    .card {
-        background-color: #fff;
-        border-radius: 8px;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        margin-bottom: 20px;
-    }
-
-    .card-header {
-        background-color: #335866;
-        color: white;
-        border-top-left-radius: 8px;
-        border-top-right-radius: 8px;
-        padding: 15px;
-    }
-
-    .card-body {
-        padding: 20px;
-    }
-
-    .form-group {
-        margin-bottom: 15px;
-    }
-
-    label {
-        font-weight: bold;
-    }
-
-    .form-control {
-        width: 100%;
-        padding: 9px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-        box-sizing: border-box;
-    }
-
-    textarea.form-control {
-        resize: vertical;
-        height: 100px;
-        max-height: 100px;
-    }
-
-    .btn {
-        padding: 10px 20px;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        color: white;
-    }
-
-    .btn-primary {
-        background-color: #335866;
-    }
-
-    .btn-secondary {
-        background-color: #6c757d;
-    }
-
-    .form-group input[type="checkbox"] {
-        margin-right: 10px;
-        width: 24px;
-        height: 24px;
-        cursor: pointer;
-    }
-
-    .checkbox-label {
-        font-size: 1.1rem;
-        font-weight: bold;
-    }
-
-    .form-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 20px;
-    }
-
-    .form-group {
-        flex: 1 1 45%;
-        min-width: 200px;
-    }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-        }
-
-    /* Select2 Customization */
-    .select2-container--default .select2-selection--single {
-        height: 45px;
-        border: 1px solid #ccc !important;
-        border-radius: 5px;
-    }
-
-        .select2-container--default .select2-selection--single .select2-selection__arrow {
-            height: 43px;
-        }
-
-        .select2-container--default .select2-selection--single .select2-selection__rendered {
-            line-height: 45px;
-            padding-left: 12px;
-        }
-
-    .select2-container--default .select2-search--dropdown .select2-search__field {
-        border: 1px solid #ccc !important;
-        padding: 8px;
-    }
-
-    .select2-results__option {
-        padding: 8px 12px;
-    }
-</style>
-
-<div class="row">
-    <div class="col-md-12">
-        <form id="paymentForm" asp-action="Upsert" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            @if (Model.Id != 0)
-            {
-                <input type="hidden" asp-for="Id" />
-            }
-
-            <div class="form-row">
-                <!-- Member Name with Search -->
-                <div class="form-group">
-                    <label asp-for="MemberName" class="control-label">Member Name</label>
-                    <select asp-for="MemberName" class="form-control select2-member"
-                            asp-items="@(new SelectList(ViewBag.Members, "FullName", "FullName", Model.MemberName))">
-                        <option value="">Search Member...</option>
-                    </select>
-                    <span asp-validation-for="MemberName" class="text-danger"></span>
-                </div>
-
-                <!-- Subscription Name with Search -->
-                <div class="form-group">
-                    <label asp-for="SubscriptionName" class="control-label">Subscription Name</label>
-                    <select asp-for="SubscriptionName" class="form-control select2-subscription"
-                            id="SubscriptionSelect">
-                        <option value="">Search Subscription...</option>
-                        @foreach (var sub in ViewBag.Subscriptions)
-                        {
-                            <option value="@sub.PackageName" data-price="@sub.Price">@sub.PackageName</option>
-                        }
-                    </select>
-                    <span asp-validation-for="SubscriptionName" class="text-danger"></span>
-                </div>
-
-                <!-- Subscription Price -->
-                <div class="form-group">
-                    <label asp-for="Price" class="control-label">Subscription Price</label>
-                    <input asp-for="Price" class="form-control" type="text" readonly id="SubscriptionPrice" />
-                    <span asp-validation-for="Price" class="text-danger"></span>
-                </div>
-
-                <!-- Payment Method -->
-                <div class="form-group">
-                    <label asp-for="PaymentMethod" class="control-label">Payment Method</label>
-                    <select asp-for="PaymentMethod" class="form-control">
-                        <option value="">-- Select Payment Method --</option>
-                        <option value="Cash">Cash</option>
-                        <option value="Bank Transfer">Bank Transfer</option>
-                        <option value="Credit Card">Credit Card</option>
-                        <option value="PayPal">PayPal</option>
-                    </select>
-                    <span asp-validation-for="PaymentMethod" class="text-danger"></span>
-                </div>
-
-                <!-- Is Recurring -->
-                <div class="form-group">
-                    <input type="checkbox" asp-for="IsRecurring" id="isRecurring" />
-                    <label for="isRecurring" class="checkbox-label">Is Recurring</label>
-                </div>
-
-                <!-- Is Trial Payment -->
-                <div class="form-group">
-                    <input type="checkbox" asp-for="IsTrialPayment" id="isTrialPayment" />
-                    <label for="isTrialPayment" class="checkbox-label">Is Trial Payment</label>
-                </div>
+    <!-- Two-Column Layout -->
+    <div class="row g-3">
+        <!-- Left Column -->
+        <div class="col-md-6">
+            <!-- Member Name with Search -->
+            <div class="form-group mb-3">
+                <label asp-for="MemberName" class="form-label">Member Name</label>
+                <select asp-for="MemberName" class="form-control select2-member"
+                        asp-items="@(new SelectList(ViewBag.Members, "FullName", "FullName", Model.MemberName))">
+                    <option value="">Search Member...</option>
+                </select>
+                <span asp-validation-for="MemberName" class="text-danger"></span>
             </div>
 
-            <!-- Description -->
-            <div class="form-group">
-                <label asp-for="Description" class="control-label">Description</label>
-                <textarea asp-for="Description" class="form-control" placeholder="Enter description" rows="3"></textarea>
-                <span asp-validation-for="Description" class="text-danger"></span>
+            <!-- Subscription Name with Search -->
+            <div class="form-group mb-3">
+                <label asp-for="SubscriptionName" class="form-label">Subscription Name</label>
+                <select asp-for="SubscriptionName" class="form-control select2-subscription"
+                        id="SubscriptionSelect">
+                    <option value="">Search Subscription...</option>
+                    @foreach (var sub in ViewBag.Subscriptions)
+                    {
+                        <option value="@sub.PackageName" data-price="@sub.Price">@sub.PackageName</option>
+                    }
+                </select>
+                <span asp-validation-for="SubscriptionName" class="text-danger"></span>
             </div>
 
-            <div class="form-group" style="display: flex; gap: 10px;">
-                <input type="submit" value="Save" class="btn btn-primary" style="flex: 1;" />
-                <a asp-action="Index" class="btn btn-secondary" style="flex: 1;">Back to List</a>
+            <!-- Subscription Price -->
+            <div class="form-group mb-3">
+                <label asp-for="Price" class="form-label">Subscription Price</label>
+                <input asp-for="Price" class="form-control" type="text" readonly id="SubscriptionPrice" />
+                <span asp-validation-for="Price" class="text-danger"></span>
             </div>
-        </form>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-md-6">
+            <!-- Payment Method -->
+            <div class="form-group mb-3">
+                <label asp-for="PaymentMethod" class="form-label">Payment Method</label>
+                <select asp-for="PaymentMethod" class="form-control">
+                    <option value="">-- Select Payment Method --</option>
+                    <option value="Cash">Cash</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="PayPal">PayPal</option>
+                </select>
+                <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+            </div>
+
+            <!-- Is Recurring and Is Trial Payment (Radio Behavior) -->
+            <div class="form-group mb-3">
+                <label class="form-label">Payment Type</label><br />
+                <div class="form-check form-switch">
+                    <input type="radio" asp-for="IsRecurring" id="isRecurring" value="true" class="form-check-input" />
+                    <label for="isRecurring" class="form-check-label">Is Recurring</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input type="radio" asp-for="IsTrialPayment" id="isTrialPayment" value="true" class="form-check-input" />
+                    <label for="isTrialPayment" class="form-check-label">Is Trial Payment</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input type="radio" id="none" name="PaymentType" value="false" class="form-check-input" checked />
+                    <label for="none" class="form-check-label">None</label>
+                </div>
+            </div>
+        </div>
     </div>
-</div>
+
+    <!-- Description (Full Width) -->
+    <div class="form-group mb-3">
+        <label asp-for="Description" class="form-label">Description</label>
+        <textarea asp-for="Description" class="form-control" placeholder="Enter description" rows="3"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <!-- Form Buttons -->
+    <div class="modal-footer justify-content-between">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+    </div>
+</form>
 
 @section Scripts {
     <!-- jQuery -->
@@ -225,34 +112,106 @@
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
     <script>
-        $(document).ready(function() {
-                    // Initialize Select2 for Member search
-                    $('.select2-member').select2({
-                        placeholder: "Search member...",
-                        allowClear: true,
+        $(document).ready(function () {
+            // Initialize Select2 for Member search
+            $('.select2-member').select2({
+                placeholder: "Search member...",
+                allowClear: true,
                 width: '100%'
             });
 
             // Initialize Select2 for Subscription search
             $('.select2-subscription').select2({
                 placeholder: "Search subscription...",
-                        allowClear: true,
+                allowClear: true,
                 width: '100%'
             });
 
-                // Subscription price update
-                    $('#SubscriptionSelect').on('change', function() {
-                        var selectedOption = $(this).find('option:selected');
-                        var price = selectedOption.data('price') || 0;
-                        $('#SubscriptionPrice').val(price);
-                    });
+            // Subscription price update
+            $('#SubscriptionSelect').on('change', function () {
+                var selectedOption = $(this).find('option:selected');
+                var price = selectedOption.data('price') || 0;
+                $('#SubscriptionPrice').val(price);
+            });
 
-                    // Trigger initial price update
-                    $('#SubscriptionSelect').trigger('change');
-                });
+            // Trigger initial price update
+            $('#SubscriptionSelect').trigger('change');
+
+            // Ensure only one checkbox is selected at a time
+            $('input[type="radio"]').on('change', function () {
+                if ($(this).attr('id') === 'none') {
+                    $('#isRecurring').prop('checked', false);
+                    $('#isTrialPayment').prop('checked', false);
+                } else {
+                    $('#none').prop('checked', false);
+                }
+            });
+        });
     </script>
 
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
 }
+
+<style>
+    /* General Styles */
+    body {
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: #495057;
+    }
+
+    .form-control, .form-select, .form-textarea {
+        border-radius: 8px;
+        border: 1px solid #ced4da;
+        padding: 10px;
+        transition: all 0.3s ease;
+    }
+
+        .form-control:focus, .form-select:focus, .form-textarea:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+        }
+
+    .form-check-input {
+        width: 48px;
+        height: 24px;
+        margin-top: 0;
+    }
+
+    .form-check-label {
+        margin-left: 10px;
+        font-weight: 500;
+    }
+
+    .btn {
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #004085;
+        }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        border-color: #6c757d;
+    }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            border-color: #545b62;
+        }
+</style> *@

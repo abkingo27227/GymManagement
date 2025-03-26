@@ -24,9 +24,12 @@ namespace GymManagement.Controllers
 
             if (!string.IsNullOrEmpty(searchString))
             {
+                // Convert search string to lowercase once
+                var lowerSearchString = searchString.ToLower();
+
                 gymClassesQuery = gymClassesQuery.Where(g =>
-                    g.ClassName.Contains(searchString, StringComparison.OrdinalIgnoreCase) ||
-                    g.Trainer.FullName.Contains(searchString, StringComparison.OrdinalIgnoreCase)
+                    g.ClassName.ToLower().Contains(lowerSearchString) ||
+                    g.Trainer.FullName.ToLower().Contains(lowerSearchString)
                 );
             }
 

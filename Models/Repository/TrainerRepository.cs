@@ -20,7 +20,7 @@ namespace GymManagement.Models.Repository
 
         public async Task<IEnumerable<Trainer>> GetAllAsync(string includeProperties = "")
         {
-            IQueryable<Trainer> query = _db.Trainers;
+            IQueryable<Trainer> query = _db.Trainers.AsNoTracking(); // Use AsNoTracking for read-only queries
             if (!string.IsNullOrEmpty(includeProperties))
             {
                 foreach (var includeProperty in includeProperties.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
@@ -33,7 +33,7 @@ namespace GymManagement.Models.Repository
 
         public async Task<Trainer> GetFirstOrDefaultAsync(Func<Trainer, bool> predicate, string includeProperties = "")
         {
-            IQueryable<Trainer> query = _db.Trainers;
+            IQueryable<Trainer> query = _db.Trainers.AsNoTracking(); // Use AsNoTracking for read-only queries
             if (!string.IsNullOrEmpty(includeProperties))
             {
                 foreach (var includeProperty in includeProperties.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
@@ -43,10 +43,12 @@ namespace GymManagement.Models.Repository
             }
             return await Task.FromResult(query.FirstOrDefault(predicate));
         }
+
         public async Task<IEnumerable<Trainer>> GetAllAsync()
         {
-            return await _db.Trainers.ToListAsync();
+            return await _db.Trainers.AsNoTracking().ToListAsync(); // Use AsNoTracking for read-only queries
         }
+
         public async Task AddAsync(Trainer entity)
         {
             await _db.Trainers.AddAsync(entity);
@@ -54,7 +56,19 @@ namespace GymManagement.Models.Repository
 
         public void Update(Trainer entity)
         {
-            _db.Trainers.Update(entity);
+            // Find the existing entity in the database
+            var existingEntity = _db.Trainers.Local.FirstOrDefault(e => e.Id == entity.Id);
+            if (existingEntity == null)
+            {
+                // If the entity is not being tracked, attach it
+                _db.Trainers.Attach(entity);
+                _db.Entry(entity).State = EntityState.Modified;
+            }
+            else
+            {
+                // If the entity is already being tracked, update its properties
+                _db.Entry(existingEntity).CurrentValues.SetValues(entity);
+            }
         }
 
         public void Remove(Trainer entity)

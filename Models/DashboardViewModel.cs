@@ -20,6 +20,16 @@ namespace GymManagement.ViewModels
         public List<DailyReport> DailyReports { get; set; }
         public List<MemberPaymentInfo> MemberPaymentInfos { get; set; }
     }
+    public class MemberPaymentStatus
+    {
+        public Member Member { get; set; }
+        public DateTime? PaymentDate { get; set; }
+        public DateTime? NextPaymentDate { get; set; }
+        public bool IsOverdue { get; set; }
+        public int DaysOverdue { get; set; }
+        public decimal? SubscriptionAmount { get; set; }
+        public string SubscriptionName { get; set; }
+    }
 
     public class YearlyReport
     {

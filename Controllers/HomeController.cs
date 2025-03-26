@@ -34,7 +34,7 @@ namespace GymManagement.Controllers
                 .Take(10)
                 .ToList();
 
-            // Total payments received
+            // Total payments received (handle null Subscription)
             var totalPayments = _context.Payments
                 .Include(p => p.Subscription)
                 .Sum(p => p.Subscription != null ? p.Subscription.Price : 0);
@@ -42,11 +42,11 @@ namespace GymManagement.Controllers
             // Calculate total amount owed (Total Subscription Fees - Total Paid Amount)
             var totalSubscriptionFees = _context.Members
                 .Where(m => m.SubscriptionId != null)
-                .Sum(m => m.Subscription.Price);
+                .Sum(m => m.Subscription != null ? m.Subscription.Price : 0);
 
             var totalPaidAmount = _context.Payments
                 .Include(p => p.Subscription)
-                .Sum(p => p.Subscription.Price);
+                .Sum(p => p.Subscription != null ? p.Subscription.Price : 0);
 
             var totalAmountOwed = totalSubscriptionFees - totalPaidAmount;
 
@@ -72,7 +72,7 @@ namespace GymManagement.Controllers
                 .Select(m => (m, CalculateNextPaymentDate(m))) // Calculate next payment date
                 .ToList();
 
-            // Calculate monthly payments
+            // Calculate monthly payments (handle null Subscription)
             var monthlyPayments = _context.Payments
                 .Include(p => p.Subscription)
                 .AsEnumerable()
@@ -81,7 +81,7 @@ namespace GymManagement.Controllers
                 {
                     Year = g.Key.Year,
                     Month = g.Key.Month,
-                    TotalAmount = g.Sum(p => p.Subscription.Price)
+                    TotalAmount = g.Sum(p => p.Subscription != null ? p.Subscription.Price : 0) // Handle null Subscription
                 })
                 .OrderBy(mp => mp.Year)
                 .ThenBy(mp => mp.Month)
@@ -99,6 +99,7 @@ namespace GymManagement.Controllers
             // Calculate Daily Reports with TotalMembers
             var dailyReports = CalculateDailyReports();
 
+            // Calculate member payment info (handle null Subscription)
             var memberPaymentInfos = _context.Members
                 .Include(m => m.Subscription)
                 .Select(m => new MemberPaymentInfo
@@ -106,17 +107,16 @@ namespace GymManagement.Controllers
                     MemberName = m.FullName,
                     TotalPaid = _context.Payments
                         .Where(p => p.MemberId == m.Id)
-                        .Sum(p => (decimal?)p.Subscription.Price) ?? 0, // Handle null case
+                        .Sum(p => p.Subscription != null ? (decimal?)p.Subscription.Price : 0) ?? 0, // Handle null case
 
                     TotalOwed = (m.Subscription != null ? m.Subscription.Price : 0) -
                         (_context.Payments
                             .Where(p => p.MemberId == m.Id)
-                            .Sum(p => (decimal?)p.Subscription.Price) ?? 0) // Handle null case
+                            .Sum(p => p.Subscription != null ? (decimal?)p.Subscription.Price : 0) ?? 0) // Handle null case
                 })
                 .ToList();
 
-
-            // Create the view model only once
+            // Create the view model
             var viewModel = new DashboardViewModel
             {
                 TotalMembers = allMembers.Count(),
@@ -196,7 +196,7 @@ namespace GymManagement.Controllers
                 var totalAmount = _context.Payments
                     .Where(p => p.PaymentDate.Year == month.Year && p.PaymentDate.Month == month.Month)
                     .Include(p => p.Subscription)
-                   .Sum(p => p.Subscription != null ? p.Subscription.Price : 0);
+                    .Sum(p => p.Subscription != null ? p.Subscription.Price : 0);
 
                 var totalMembers = _context.Members
                     .Count(m => m.JoinDate.Year == month.Year && m.JoinDate.Month == month.Month);
@@ -285,7 +285,8 @@ namespace GymManagement.Controllers
                 var totalAmount = _context.Payments
                     .Where(p => p.PaymentDate.Date == date)
                     .Include(p => p.Subscription)
-                  .Sum(p => p.Subscription != null ? p.Subscription.Price : 0);
+                    .Sum(p => p.Subscription != null ? p.Subscription.Price : 0);
+
                 var totalMembers = _context.Members
                     .Count(m => m.JoinDate.Date == date);
 

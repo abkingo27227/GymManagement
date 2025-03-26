@@ -10,24 +10,14 @@
         public decimal Price { get; set; } // Base cost of the package  
         public int AccessTypeId { get; set; }
 
-        // Navigation property to AccessType (Optional)  
-        // Remove This -->  public AccessType? AccessTypes { get; set; }  
-
         public int PersonalTrainingSessions { get; set; } // Number of personal training sessions included  
-        public bool DiscountAvailable { get; set; } // Whether discount is available  
 
-        // Automatically calculate the final price with discount if applicable  
+        // Automatically calculate the final price based on duration  
         public decimal CalculateFinalPrice()
         {
             decimal finalPrice = Price;
 
-            // Apply discount if available (example: 10% discount)  
-            if (DiscountAvailable)
-            {
-                finalPrice = Price - (Price * 0.10m); // 10% discount  
-            }
-
-            // Optionally, apply different pricing based on the duration  
+            // Apply different pricing based on the duration  
             if (DurationInMonths >= 6)
             {
                 finalPrice -= finalPrice * 0.05m; // 5% discount for 6 months or more  
@@ -46,7 +36,6 @@
         public ICollection<Member> Members { get; set; } = new List<Member>();
 
         public List<AccessType> AccessTypes { get; set; } = new List<AccessType>();
-
 
         // List of selected AccessType IDs (to be set from the controller or service layer)  
         public List<int> SelectedAccessTypeIds { get; set; } = new List<int>();

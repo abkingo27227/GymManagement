@@ -45,6 +45,7 @@
     <!-- Optional: Font Awesome for icons -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
     <link href="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" rel="stylesheet" />
+
 </head>
 
 <body>
@@ -251,6 +252,27 @@
                             </a>
                         </li>
                     }
+                    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                    {
+                        <li class="side-nav-item">
+                            <a href="@Url.Action("Index", "ExpenseCategory")" class="side-nav-link" style="text-decoration:none !important">
+                                <i class="ri-folder-2-line"></i> <!-- Folder icon for categories -->
+                                <span class="badge bg-success float-end"></span>
+                                <span>Expense Category</span>
+                            </a>
+                        </li>
+                    }
+
+                    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                    {
+                        <li class="side-nav-item">
+                            <a href="@Url.Action("Index", "Expense")" class="side-nav-link" style="text-decoration:none !important">
+                                <i class="ri-money-dollar-circle-line"></i> <!-- Money icon for expenses -->
+                                <span class="badge bg-success float-end"></span>
+                                <span>Expense</span>
+                            </a>
+                        </li>
+                    }
 
                     <!-- Attendance (Visible to Admin, Manager, and Trainer) -->
                     @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Trainer"))
@@ -263,7 +285,26 @@
                             </a>
                         </li>
                     }
-
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="expensesDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Expenses
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="expensesDropdown">
+                                <li><a class="dropdown-item" asp-controller="Expenses" asp-action="Index">All Expenses</a></li>
+                                @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Staff"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Expenses" asp-action="Create">Add Expense</a></li>
+                                }
+                                @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                                {
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" asp-controller="ExpenseCategories" asp-action="Index">Categories</a></li>
+                                }
+                            </ul>
+                        </li>
+                    }
                     <!-- Booking (Visible to Admin, Manager, and Member) -->
                     @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Member"))
                     {
@@ -275,7 +316,56 @@
                             </a>
                         </li>
                     }
-
+                    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                    {
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#reportsMenu" aria-expanded="false" aria-controls="reportsMenu" class="side-nav-link" style="text-decoration:none !important">
+                                <i class="ri-bar-chart-2-line"></i>
+                                <span>Reports</span>
+                                <span class="menu-arrow"></span>
+                            </a>
+                            <div class="collapse" id="reportsMenu">
+                                <ul class="side-nav-second-level">
+                                    <li>
+                                        <a href="@Url.Action("Index", "Reports")" style="text-decoration:none !important">
+                                            <i class="ri-dashboard-line"></i>
+                                            <span>Reports Dashboard</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="@Url.Action("FinancialSummary", "Reports")" style="text-decoration:none !important">
+                                            <i class="ri-wallet-3-line"></i>
+                                            <span>Financial Summary</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="@Url.Action("MembershipStats", "Reports")" style="text-decoration:none !important">
+                                            <i class="ri-user-line"></i>
+                                            <span>Membership Stats</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="@Url.Action("SubscriptionExpirations", "Reports")" style="text-decoration:none !important">
+                                            <i class="ri-calendar-event-line"></i>
+                                            <span>Subscription Expirations</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="@Url.Action("ExpenseSummary", "Reports")" style="text-decoration:none !important">
+                                            <i class="ri-money-dollar-circle-line"></i>
+                                            <span>Expense Reports</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="@Url.Action("ExpenseCategoryAnalysis", "Reports")" style="text-decoration:none !important">
+                                            <i class="ri-pie-chart-line"></i>
+                                            <span>Expense Analysis</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                    }
                     <!-- Additional sections (if needed) can go here -->
                 </ul>
                 <!--- End Sidemenu -->
@@ -1156,8 +1246,52 @@
     <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
     <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
 
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @if (User.Identity.IsAuthenticated)
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                let idleTimeout = 900000; // 15 minutes in milliseconds.
+                let timeoutWarning;
+
+                function resetTimer() {
+                    clearTimeout(timeoutWarning);
+                    timeoutWarning = setTimeout(logoutUser, idleTimeout);
+                }
+
+                function logoutUser() {
+                    fetch('/Identity/Account/Logout', {
+                        method: 'POST',
+                        headers: {
+                            'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val(),
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        }
+                    }).then(response => {
+                        if (response.redirected) {
+                            window.location.href = response.url; // Redirect to login page
+                        }
+                    }).catch(error => {
+                        console.error('Logout failed:', error);
+                    });
+                }
+
+                // Attach event listeners to detect user activity.
+                document.addEventListener('mousemove', resetTimer);
+                document.addEventListener('keypress', resetTimer);
+                document.addEventListener('scroll', resetTimer);
+                document.addEventListener('click', resetTimer);
+                document.addEventListener('touchstart', resetTimer);
+
+                resetTimer(); // Initialize the timer
+            });
+        </script>
+    }
+
  <!-- Add this in your layout file -->
-<script>
+@* <script>
     // Global inactivity timer
     (function () {
         let idleTimeout = 900000; // 15 minutes
@@ -1181,7 +1315,7 @@
         resetTimer();
     })();
 </script>
-
+ *@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
    
     @RenderSection("Styles", required: false)

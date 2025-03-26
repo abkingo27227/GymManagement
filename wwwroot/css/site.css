@@ -68,3 +68,101 @@ body {
         flex: 1 1 100%;*/ /* Stack form fields on smaller screens */
     /*}
 }*/
+/* Global adjustments */
+html {
+    font-size: 14px !important; /* Base font size */
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px !important; /* Larger font size for larger screens */
+    }
+}
+
+body {
+    margin-bottom: 60px !important; /* Ensure footer doesn't overlap */
+}
+
+/* Focus styles for buttons and form controls */
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb !important;
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 768px) {
+    /* Hide table headers on small screens */
+    .table thead {
+        display: none !important;
+    }
+
+    .table,
+    .table tbody,
+    .table tr,
+    .table td {
+        display: block !important;
+        width: 100% !important;
+    }
+
+        .table tr {
+            margin-bottom: 15px !important;
+            border: 1px solid #ddd !important;
+            border-radius: 5px !important;
+        }
+
+        .table td {
+            text-align: right !important;
+            padding-left: 50% !important;
+            position: relative !important;
+        }
+
+            .table td::before {
+                content: attr(data-label) !important;
+                position: absolute !important;
+                left: 10px !important;
+                width: 50% !important;
+                padding-right: 10px !important;
+                text-align: left !important;
+                font-weight: bold !important;
+                color: #335866 !important;
+            }
+
+    .btn {
+        width: 100% !important; /* Full-width buttons on smaller screens */
+        justify-content: center !important;
+    }
+
+    /* Stack form fields vertically on smaller screens */
+    .form-row {
+        flex-direction: column !important;
+    }
+
+    .form-group {
+        flex: 1 1 100% !important; /* Full width for each field */
+    }
+
+    .card-header h3 {
+        font-size: 1.5rem !important; /* Smaller font size for headings */
+    }
+
+    .form-group input[type="checkbox"] {
+        width: 25px !important; /* Make the checkboxes a bit bigger on small screens */
+        height: 25px !important;
+    }
+}
+
+/* Extra small mobile devices */
+@media (max-width: 480px) {
+    h2 {
+        font-size: 1.5rem !important; /* Adjust h2 font size for small screens */
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 12px !important; /* Larger padding for inputs on small screens */
+    }
+
+    .checkbox-label {
+        font-size: 1.2rem !important; /* Increase checkbox label size */
+    }
+}

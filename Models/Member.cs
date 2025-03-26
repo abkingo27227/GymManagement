@@ -14,13 +14,13 @@ namespace GymManagement.Models
 
         [EnumDataType(typeof(Gender))]
         public Gender? Gender { get; set; }
-
+        [Required]
         [Phone]
-        [UniquePhoneNumber] // Custom validation attribute
-        public string? PhoneNumber { get; set; }
+        [UniquePhoneNumber]
+        public string PhoneNumber { get; set; }
 
         [EmailAddress]
-        [UniqueEmail] // Custom validation attribute
+        [UniqueEmail]
         public string? Email { get; set; }
 
         public string? Address { get; set; }
@@ -44,7 +44,7 @@ namespace GymManagement.Models
         // Navigation property to Subscription
         public Subscription? Subscription { get; set; }
 
-        // "No Trainer" flag - default to false
+        // "No Trainer" flag
         public bool NoTrainer { get; set; } = false;
 
         // Navigation property for Payments
@@ -53,20 +53,90 @@ namespace GymManagement.Models
         // Navigation property for Attendances
         public ICollection<Attendance> Attendances { get; set; } = new List<Attendance>();
 
-        // Optional: Additional notes about the member
+        // Additional notes
         public string? Description { get; set; }
 
-        // Optional: Member's fitness goals
+        // Fitness goals
         public string? FitnessGoals { get; set; }
 
-        // Optional: Member's medical history
+        // Medical history
         public string? MedicalHistory { get; set; }
 
-        // Optional: Is the member active?
+        // Active status
         public bool IsActive { get; set; } = true;
 
-        // Optional: Membership end date
+        // Membership end date
         public DateTime? EndDate { get; set; }
+
+        // Discount fields
+        public bool HasDiscount { get; set; } = false;
+
+        [Range(0, 100)]
+        [Display(Name = "Discount Percentage")]
+        public decimal DiscountPercentage { get; set; } = 0;
+
+        [Display(Name = "Discount Amount")]
+        [Range(0, 10000)]
+        public decimal DiscountAmount { get; set; } = 0;
+
+        [StringLength(200)]
+        [Display(Name = "Discount Reason")]
+        public string? DiscountReason { get; set; }
+
+        [Display(Name = "Discount Start Date")]
+        [DataType(DataType.Date)]
+        public DateTime? DiscountStartDate { get; set; }
+
+        [Display(Name = "Discount End Date")]
+        [DataType(DataType.Date)]
+        public DateTime? DiscountEndDate { get; set; }
+
+        // Calculated property for current discount status
+        [Display(Name = "Is Discount Active")]
+        public bool IsDiscountActive =>
+            HasDiscount &&
+            (!DiscountStartDate.HasValue || DiscountStartDate <= DateTime.Today) &&
+            (!DiscountEndDate.HasValue || DiscountEndDate >= DateTime.Today);
+
+        // Method to apply discount
+        public void ApplyDiscount(decimal percentage, decimal amount, string reason,
+            DateTime? startDate = null, DateTime? endDate = null)
+        {
+            HasDiscount = true;
+            DiscountPercentage = percentage;
+            DiscountAmount = amount;
+            DiscountReason = reason;
+            DiscountStartDate = startDate;
+            DiscountEndDate = endDate;
+        }
+
+        // Method to remove discount
+        public void RemoveDiscount()
+        {
+            HasDiscount = false;
+            DiscountPercentage = 0;
+            DiscountAmount = 0;
+            DiscountReason = null;
+            DiscountStartDate = null;
+            DiscountEndDate = null;
+        }
+
+        // Method to calculate discounted price
+        public decimal ApplyDiscountToPrice(decimal originalPrice)
+        {
+            if (!IsDiscountActive) return originalPrice;
+
+            if (DiscountAmount > 0)
+            {
+                return originalPrice - DiscountAmount;
+            }
+            else if (DiscountPercentage > 0)
+            {
+                return originalPrice * (1 - DiscountPercentage / 100);
+            }
+
+            return originalPrice;
+        }
     }
 
     public enum Gender

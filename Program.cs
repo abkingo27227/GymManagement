@@ -1,8 +1,10 @@
-﻿using GymManagement.Data;
+﻿
+using GymManagement.Data;
 using GymManagement.Models;
 using GymManagement.Models.Repository;
 using GymManagement.Models.Repository.IRepositry;
 using GymManagement.Models.Repositry;
+using GymManagement.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
@@ -28,11 +30,14 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.ExpireTimeSpan = TimeSpan.FromMinutes(15); // 15-minute timeout
     options.SlidingExpiration = true; // Reset timeout on activity
     options.LoginPath = "/Identity/Account/Login"; // Redirect to login page
-    options.LogoutPath = "/Identity/Account/Logout"; // Redirect to logout page
+    options.LogoutPath = "/Identity/Account/Login"; // Redirect directly to login page
 });
 
 // Register repositories.
 builder.Services.AddScoped<IAccessTypeRepository, AccessTypeRepository>();
+builder.Services.AddScoped<IExpenseCategoryRepository, ExpenseCategoryRepository>();
+builder.Services.AddScoped<IExpenseRepository, ExpenseRepository>();
+builder.Services.AddScoped<ExpenseReportService>(); 
 builder.Services.AddScoped<IAttendanceRepository, AttendanceRepository>();
 builder.Services.AddScoped<IMemberRepository, MemberRepository>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
@@ -40,7 +45,15 @@ builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
 builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
 builder.Services.AddScoped<IGymClassRepository, GymClassRepository>();
 builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
-
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("RequireAdminRole",
+        policy => policy.RequireRole("Admin"));
+    options.AddPolicy("RequireManagementRole",
+        policy => policy.RequireRole("Admin", "Manager"));
+    options.AddPolicy("RequireStaffRole",
+        policy => policy.RequireRole("Admin", "Manager", "Staff"));
+});
 // Register UnitOfWork.
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
@@ -66,7 +79,7 @@ var app = builder.Build();
 app.Use(async (context, next) =>
 {
     await next();
-    if (context.Response.StatusCode == 401) // Unauthorized access
+    if (context.Response.StatusCode == 401 || !context.User.Identity.IsAuthenticated) // Unauthorized or session expired
     {
         context.Response.Redirect("/Identity/Account/Login");
     }
@@ -151,16 +164,7 @@ async Task SeedRolesAndAdminAsync(RoleManager<IdentityRole> roleManager, UserMan
         var result = await userManager.CreateAsync(newAdmin, adminPassword);
         if (result.Succeeded)
         {
-            // Assign the "Admin" role to the new user.
             await userManager.AddToRoleAsync(newAdmin, "Admin");
-        }
-        else
-        {
-            // Log any errors in creating the admin user.
-            foreach (var error in result.Errors)
-            {
-                Console.WriteLine($"Error creating admin user: {error.Description}");
-            }
         }
     }
 }

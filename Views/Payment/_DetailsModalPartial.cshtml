@@ -1,0 +1,123 @@
+﻿@model GymManagement.Models.PaymentViewModel
+
+<div class="modal-header">
+    <h5 class="modal-title">Payment Details</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+<div class="modal-body">
+    <dl class="row">
+        <dt class="col-sm-4">Member</dt>
+        <dd class="col-sm-8">@Model.MemberName</dd>
+
+        <dt class="col-sm-4">Subscription</dt>
+        <dd class="col-sm-8">@Model.SubscriptionName</dd>
+
+        <dt class="col-sm-4">Payment Date</dt>
+        <dd class="col-sm-8">@Model.PaymentDate.ToString("d")</dd>
+
+        <dt class="col-sm-4">Expiry Date</dt>
+        <dd class="col-sm-8">
+            <span class="@(Model.IsExpired ? "text-danger" : "text-success")">
+                @Model.ExpiryDate.ToString("d")
+            </span>
+        </dd>
+
+        <dt class="col-sm-4">Amount</dt>
+        <dd class="col-sm-8">@Model.Amount.ToString("C")</dd>
+
+        <dt class="col-sm-4">Payment Method</dt>
+        <dd class="col-sm-8">@Model.PaymentMethod</dd>
+
+        <dt class="col-sm-4">Status</dt>
+        <dd class="col-sm-8">
+            <span class="badge bg-@(Model.IsExpired ? "danger" : "success")">
+                @Model.Status
+            </span>
+            @if (Model.IsRenewal)
+            {
+                <span class="badge bg-info ms-2">Renewal</span>
+            }
+        </dd>
+
+        @if (Model.IsRenewal)
+        {
+            <dt class="col-sm-4">Renewal Of</dt>
+            <dd class="col-sm-8">
+                <button class="btn btn-sm btn-outline-info view-original-payment"
+                        data-id="@Model.OriginalPaymentId">
+                    View Original Payment #@Model.OriginalPaymentId
+                </button>
+            </dd>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.Notes))
+        {
+            <dt class="col-sm-4">Notes</dt>
+            <dd class="col-sm-8">@Model.Notes</dd>
+        }
+    </dl>
+</div>
+<div class="modal-footer">
+    @if (Model.IsExpired)
+    {
+        <button type="button" class="btn btn-warning me-2 renew-payment"
+                data-id="@Model.Id">
+            Renew This Payment
+        </button>
+    }
+    <button type="button" class="btn btn-danger me-2 delete-payment"
+            data-id="@Model.Id">
+        Delete
+    </button>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+</div>
+
+<script>
+    $(document).ready(function () {
+        // Handle renew button click
+        $('.renew-payment').click(function () {
+            var paymentId = $(this).data('id');
+            $('#detailsModal').modal('hide');
+
+            // Show renewal modal after a short delay
+            setTimeout(function () {
+                $.get('/Payment/GetRenewalForm/' + paymentId, function (data) {
+                    $('#renewalModal .modal-content').html(data);
+                    $('#renewalModal').modal('show');
+                });
+            }, 300);
+        });
+
+        // Handle view original payment button
+        $('.view-original-payment').click(function () {
+            var paymentId = $(this).data('id');
+            $('#detailsModal').modal('hide');
+
+            // Show details of original payment
+            setTimeout(function () {
+                $.get('/Payment/GetDetails/' + paymentId, function (data) {
+                    $('#detailsModal .modal-content').html(data);
+                    $('#detailsModal').modal('show');
+                });
+            }, 300);
+        });
+
+        // Handle delete button
+        $('.delete-payment').click(function () {
+            if (confirm('Are you sure you want to delete this payment?')) {
+                var paymentId = $(this).data('id');
+
+                $.post('/Payment/Delete/' + paymentId, function (response) {
+                    if (response.success) {
+                        $('#detailsModal').modal('hide');
+                        toastr.success(response.message);
+                        // Refresh the table or page
+                        setTimeout(function () {
+                            location.reload();
+                        }, 1500);
+                    }
+                });
+            }
+        });
+    });
+</script>

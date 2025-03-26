@@ -1,5 +1,4 @@
-﻿// GymManagement/Models/Repository/IRepositry/IMemberRepository.cs
-using GymManagement.Models;
+﻿using GymManagement.Models;
 using GymManagement.Models.Repositry;
 using System;
 using System.Collections.Generic;
@@ -18,5 +17,13 @@ namespace GymManagement.Models.Repository.IRepositry
         void Remove(Member entity);
         Task<IEnumerable<Member>> GetAllMembersAsync();
         Task SaveAsync();
+
+        // Reporting methods
+        Task<int> GetActiveMemberCountAsync();
+        Task<int> GetNewMemberCountAsync(DateTime startDate, DateTime endDate);
+        Task<Dictionary<string, int>> GetMembersBySubscriptionTypeAsync();
+        Task<Dictionary<string, int>> GetGenderDistributionAsync();
+        Task<Dictionary<string, int>> GetNewMembersByMonthAsync(DateTime startDate, DateTime endDate);
+        Task<int> GetMembersWithTrainerCountAsync();
     }
 }

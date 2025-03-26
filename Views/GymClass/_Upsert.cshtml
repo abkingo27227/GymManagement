@@ -7,195 +7,218 @@
 <!-- Google Fonts Link for Poppins -->
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 
+<!-- Include Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+<!-- Bootstrap 5 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<!-- Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
 <style>
     body {
         font-family: 'Poppins', sans-serif;
-        background-color: #f4f4f4;
-        color: #333;
+        background-color: #f8f9fa;
     }
 
     h2 {
-        text-align: center;
         color: #007bff;
         margin-bottom: 20px;
     }
 
-    .form-group {
-        margin-bottom: 15px;
+    .card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     }
 
-    label {
-        font-weight: bold;
+    .card-body {
+        padding: 20px;
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: #495057;
     }
 
     .form-control {
-        width: 100%;
-        padding: 12px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-        box-sizing: border-box;
+        border-radius: 8px;
+        border: 1px solid #ced4da;
+        padding: 10px;
+        transition: all 0.3s ease;
     }
 
-    textarea.form-control {
-        resize: vertical;
-        height: 100px;
-        max-height: 100px;
-    }
+        .form-control:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+        }
 
     .btn {
+        border-radius: 8px;
         padding: 10px 20px;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        color: white;
+        font-weight: 500;
+        transition: all 0.3s ease;
     }
 
     .btn-primary {
-        background-color: #335866;
+        background-color: #007bff;
+        border-color: #007bff;
     }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #004085;
+        }
 
     .btn-secondary {
         background-color: #6c757d;
+        border-color: #6c757d;
     }
 
-    .form-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 20px;
-    }
-
-    .form-group {
-        flex: 1 1 45%;
-        min-width: 200px;
-    }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            border-color: #545b62;
         }
 
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
+    /* Form Container with Max Height and Scroll */
+    .form-container {
+        max-height: 70vh; /* Adjust this value as needed */
+        overflow-y: auto; /* Enable vertical scrolling */
+        padding-right: 10px; /* Add padding to avoid overlap with scrollbar */
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .col-md-6 {
+            margin-bottom: 15px;
+        }
+
+        .btn {
             width: 100%;
+            margin: 5px 0;
         }
 
-    select.form-control {
-        font-size: 1rem;
-        padding: 8px;
-    }
-    /* Select2 Customization */
-    .select2-container--default .select2-selection--single {
-        height: 45px;
-        border: 1px solid #ced4da !important;
-        border-radius: 6px;
-        padding: 8px;
-    }
-
-        .select2-container--default .select2-selection--single .select2-selection__arrow {
-            height: 43px;
+        .form-container {
+            max-height: 60vh; /* Adjust for smaller screens */
         }
-
-        .select2-container--default .select2-selection--single .select2-selection__rendered {
-            line-height: 45px;
-            padding-left: 12px;
-        }
-
-    .select2-container--default .select2-search--dropdown .select2-search__field {
-        border: 1px solid #ced4da !important;
-        padding: 8px;
-    }
-
-    .select2-results__option {
-        padding: 8px 12px;
     }
 </style>
 
-<div>
-    <form id="gymClassForm" asp-action="Upsert" method="post">
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-        <input type="hidden" asp-for="Id" />
+<div class="container mt-4">
+    <h2>@ViewData["Title"]</h2>
 
-        <div class="form-row">
-            <div class="form-group">
-                <label asp-for="ClassName" class="control-label">Class Name</label>
-                <input asp-for="ClassName" class="form-control" placeholder="Enter class name" />
-                <span asp-validation-for="ClassName" class="text-danger"></span>
-            </div>
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="form-container">
+                <form id="gymClassForm" asp-action="Upsert" method="post" class="needs-validation" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    <input type="hidden" asp-for="Id" />
 
-            <div class="form-group">
-                <label asp-for="MaxParticipants" class="control-label">Max Participants</label>
-                <input asp-for="MaxParticipants" class="form-control" placeholder="Enter max participants" />
-                <span asp-validation-for="MaxParticipants" class="text-danger"></span>
+                    <!-- Row 1: Class Name and Max Participants -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="ClassName" class="form-label">Class Name</label>
+                                <input asp-for="ClassName" class="form-control" placeholder="Enter class name" required />
+                                <span asp-validation-for="ClassName" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="MaxParticipants" class="form-label">Max Participants</label>
+                                <input asp-for="MaxParticipants" class="form-control" placeholder="Enter max participants" required />
+                                <span asp-validation-for="MaxParticipants" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Trainer and Location -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="TrainerId" class="form-label">Trainer</label>
+                                <select asp-for="TrainerId" class="form-control select2-trainer" asp-items="ViewBag.Trainers" required>
+                                    <option value="">-- Select Trainer --</option>
+                                </select>
+                                <span asp-validation-for="TrainerId" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="Location" class="form-label">Location</label>
+                                <input asp-for="Location" class="form-control" placeholder="Enter location" required />
+                                <span asp-validation-for="Location" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Start Time and End Time -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="StartTime" class="form-label">Start Time</label>
+                                <input asp-for="StartTime" class="form-control" type="datetime-local" required />
+                                <span asp-validation-for="StartTime" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="EndTime" class="form-label">End Time</label>
+                                <input asp-for="EndTime" class="form-control" type="datetime-local" required />
+                                <span asp-validation-for="EndTime" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 4: Recurrence and Status -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="Recurrence" class="form-label">Recurrence</label>
+                                <select asp-for="Recurrence" class="form-control" asp-items="Html.GetEnumSelectList<RecurrencePattern>()" required>
+                                    <option value="">-- Select Recurrence --</option>
+                                </select>
+                                <span asp-validation-for="Recurrence" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="Status" class="form-label">Status</label>
+                                <select asp-for="Status" class="form-control" asp-items="Html.GetEnumSelectList<ClassStatus>()" required>
+                                    <option value="">-- Select Status --</option>
+                                </select>
+                                <span asp-validation-for="Status" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 5: Description -->
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label asp-for="Description" class="form-label">Description</label>
+                                <textarea asp-for="Description" class="form-control" placeholder="Enter description"></textarea>
+                                <span asp-validation-for="Description" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Buttons -->
+                    <div class="row">
+                        <div class="col-12 text-end">
+                            <button type="submit" class="btn btn-primary">Save</button>
+                            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
-
-        <div class="form-row">
-            <div class="form-group">
-                <label asp-for="TrainerId" class="control-label">Trainer</label>
-                <select asp-for="TrainerId" class="form-control" asp-items="ViewBag.Trainers">
-                    <option value="">-- Select Trainer --</option>
-                </select>
-                <span asp-validation-for="TrainerId" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="Location" class="control-label">Location</label>
-                <input asp-for="Location" class="form-control" placeholder="Enter location" />
-                <span asp-validation-for="Location" class="text-danger"></span>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <div class="form-group">
-                <label asp-for="StartTime" class="control-label">Start Time</label>
-                <input asp-for="StartTime" class="form-control" type="datetime-local" />
-                <span asp-validation-for="StartTime" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="EndTime" class="control-label">End Time</label>
-                <input asp-for="EndTime" class="form-control" type="datetime-local" />
-                <span asp-validation-for="EndTime" class="text-danger"></span>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <div class="form-group">
-                <label asp-for="Recurrence" class="control-label">Recurrence</label>
-                <select asp-for="Recurrence" class="form-control" asp-items="Html.GetEnumSelectList<RecurrencePattern>()">
-                    <option value="">-- Select Recurrence --</option>
-                </select>
-                <span asp-validation-for="Recurrence" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="Status" class="control-label">Status</label>
-                <select asp-for="Status" class="form-control" asp-items="Html.GetEnumSelectList<ClassStatus>()">
-                    <option value="">-- Select Status --</option>
-                </select>
-                <span asp-validation-for="Status" class="text-danger"></span>
-            </div>
-        </div>
-
-        <div class="form-row">
-            <div class="form-group">
-                <label asp-for="Description" class="control-label">Description</label>
-                <textarea asp-for="Description" class="form-control" placeholder="Enter description"></textarea>
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
-        </div>
-
-        <div class="form-group" style="display: flex; gap: 10px;">
-            <input type="submit" value="Save" class="btn btn-primary" style="flex: 1;" />
-            <a asp-action="Index" class="btn btn-secondary" style="flex: 1;">Cancel</a>
-        </div>
-    </form>
+    </div>
 </div>
+
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <!-- Select2 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <!-- Select2 JS -->
@@ -208,16 +231,6 @@
                 placeholder: "Search trainer...",
                 allowClear: true,
                 width: '100%'
-            });
-
-
-            // Handle "No Trainer" checkbox
-            $('#noTrainer').change(function () {
-                if ($(this).is(':checked')) {
-                    $('#TrainerId').val('').prop('disabled', true);
-                } else {
-                    $('#TrainerId').prop('disabled', false);
-                }
             });
 
             // Bootstrap validation

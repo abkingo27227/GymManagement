@@ -1,7 +1,7 @@
 ﻿using GymManagement.Data;
 using GymManagement.Models;
-using GymManagement.Models.Repository.IRepositry;
 using GymManagement.Models.Repository;
+using GymManagement.Models.Repository.IRepositry;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -20,57 +20,123 @@ namespace GymManagement.Models.Repositry
             _context = context;
         }
 
-        // Implementing GetAllAsync
+        public async Task AddAsync(Payment payment)
+        {
+            await _context.Payments.AddAsync(payment);
+        }
+
         public async Task<IEnumerable<Payment>> GetAllAsync(
             Expression<Func<Payment, bool>>? filter = null,
-            Func<IQueryable<Payment>, IQueryable<Payment>>? include = null)
+            Func<IQueryable<Payment>, IOrderedQueryable<Payment>>? orderBy = null,
+            string includeProperties = "")
         {
             IQueryable<Payment> query = _context.Payments;
-
-            if (include != null)
-            {
-                query = include(query);
-            }
 
             if (filter != null)
             {
                 query = query.Where(filter);
             }
 
+            foreach (var includeProperty in includeProperties.Split(
+                new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                query = query.Include(includeProperty);
+            }
+
+            if (orderBy != null)
+            {
+                return await orderBy(query).ToListAsync();
+            }
+
             return await query.ToListAsync();
         }
 
-        // Implementing GetFirstOrDefaultAsync
         public async Task<Payment> GetFirstOrDefaultAsync(
             Expression<Func<Payment, bool>> filter,
-            Func<IQueryable<Payment>, IQueryable<Payment>>? include = null)
+            string includeProperties = "")
         {
             IQueryable<Payment> query = _context.Payments;
 
-            if (include != null)
+            foreach (var includeProperty in includeProperties.Split(
+                new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
             {
-                query = include(query);
+                query = query.Include(includeProperty);
             }
 
             return await query.FirstOrDefaultAsync(filter);
         }
 
-        // Implementing AddAsync
-        public async Task AddAsync(Payment payment)
-        {
-            await _context.Payments.AddAsync(payment);
-        }
-
-        // Implementing SaveAsync
         public async Task SaveAsync()
         {
             await _context.SaveChangesAsync();
         }
 
-        // Implementing Update
         public void Update(Payment payment)
         {
             _context.Payments.Update(payment);
+        }
+
+        // Reporting methods implementation
+        public async Task<decimal> GetTotalRevenueAsync(DateTime startDate, DateTime endDate)
+        {
+            return await _context.Payments
+                .Where(p => p.PaymentDate >= startDate && p.PaymentDate <= endDate)
+                .SumAsync(p => p.Amount);
+        }
+
+        public async Task<Dictionary<string, decimal>> GetRevenueBySubscriptionTypeAsync(DateTime startDate, DateTime endDate)
+        {
+            return await _context.Payments
+                .Where(p => p.PaymentDate >= startDate && p.PaymentDate <= endDate)
+                .Include(p => p.Subscription)
+                .GroupBy(p => p.Subscription.PackageName)
+                .Select(g => new { Type = g.Key, Total = g.Sum(p => p.Amount) })
+                .ToDictionaryAsync(x => x.Type, x => x.Total);
+        }
+
+        public async Task<Dictionary<string, decimal>> GetMonthlyRevenueTrendAsync(int months)
+        {
+            var endDate = DateTime.UtcNow;
+            var startDate = endDate.AddMonths(-months);
+
+            return await _context.Payments
+                .Where(p => p.PaymentDate >= startDate && p.PaymentDate <= endDate)
+                .GroupBy(p => new { p.PaymentDate.Year, p.PaymentDate.Month })
+                .OrderBy(g => g.Key.Year)
+                .ThenBy(g => g.Key.Month)
+                .Select(g => new {
+                    Period = $"{g.Key.Year}-{g.Key.Month:D2}",
+                    Total = g.Sum(p => p.Amount)
+                })
+                .ToDictionaryAsync(x => x.Period, x => x.Total);
+        }
+
+        public async Task<IEnumerable<Payment>> GetExpiringPaymentsAsync(DateTime startDate, DateTime endDate)
+        {
+            return await _context.Payments
+                .Where(p => p.ExpiryDate >= startDate && p.ExpiryDate <= endDate)
+                .Include(p => p.Member)
+                .Include(p => p.Subscription)
+                .OrderBy(p => p.ExpiryDate)
+                .ToListAsync();
+        }
+
+        public async Task<Dictionary<string, int>> GetPaymentMethodDistributionAsync(DateTime startDate, DateTime endDate)
+        {
+            return await _context.Payments
+                .Where(p => p.PaymentDate >= startDate && p.PaymentDate <= endDate)
+                .GroupBy(p => p.PaymentMethod)
+                .Select(g => new { Method = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.Method, x => x.Count);
+        }
+
+        public async Task<int> GetRenewalCountAsync(DateTime startDate, DateTime endDate)
+        {
+            return await _context.Payments
+                .Where(p => p.PaymentDate >= startDate &&
+                           p.PaymentDate <= endDate &&
+                           p.IsRenewal)
+                .CountAsync();
         }
     }
 }

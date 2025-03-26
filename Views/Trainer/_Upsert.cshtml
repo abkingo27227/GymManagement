@@ -7,89 +7,92 @@
 <!-- Google Fonts Link for Poppins -->
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 
+<!-- Bootstrap 5 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
 <style>
     /* General Styles */
     body {
         font-family: 'Poppins', sans-serif;
-        background-color: #f4f4f4;
+        background-color: #f8f9fa;
         color: #333;
     }
 
     h1 {
         text-align: center;
         color: #007bff;
-        margin-bottom: 20px;
+        margin-bottom: 30px;
+        font-weight: 600;
     }
 
-    .card {
+    .form-container {
+        max-height: 70vh; /* Set a maximum height for the form container */
+        overflow-y: auto; /* Enable vertical scrolling */
+        padding: 20px;
         background-color: #fff;
         border-radius: 8px;
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        margin-bottom: 20px;
-    }
-
-    .card-header {
-        background-color: #335866;
-        color: white;
-        border-top-left-radius: 8px;
-        border-top-right-radius: 8px;
-        padding: 15px;
-    }
-
-    .card-body {
-        padding: 20px;
     }
 
     .form-group {
-        margin-bottom: 15px;
+        margin-bottom: 20px;
     }
 
-    label {
-        font-weight: bold;
+    .form-label {
+        font-weight: 500;
+        color: #495057;
+        margin-bottom: 8px;
     }
 
     .form-control {
-        width: 100%;
-        padding: 12px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-        box-sizing: border-box; /* Ensures padding doesn't affect the width */
+        border-radius: 8px;
+        padding: 10px;
+        border: 1px solid #ced4da;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
     }
+
+        .form-control:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.25rem rgba(0, 123, 255, 0.25);
+        }
 
     textarea.form-control {
         resize: vertical;
-        height: 100px;
-        max-height: 100px; /* Limit height */
+        min-height: 120px;
     }
 
     .btn {
-        padding: 10px 20px;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        color: white;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: background-color 0.3s ease, transform 0.2s ease;
     }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
 
     .btn-primary {
         background-color: #335866;
+        border: none;
     }
+
+        .btn-primary:hover {
+            background-color: #2a4a5a;
+        }
 
     .btn-secondary {
         background-color: #6c757d;
+        border: none;
     }
 
-    /* Adjust checkbox styling */
-    .form-group input[type="checkbox"] {
-        margin-right: 10px;
-        width: 24px;
-        height: 24px;
-        cursor: pointer;
-    }
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
 
-    /* Checkbox labels */
-    .checkbox-label {
-        font-size: 1.1rem;
-        font-weight: bold;
+    /* File Input Styling */
+    .form-control[type="file"] {
+        padding: 8px;
     }
 
     /* Responsive Layout */
@@ -99,78 +102,95 @@
         gap: 20px;
     }
 
-    .form-group {
-        flex: 1 1 45%; /* Two columns on desktop */
-        min-width: 200px;
+        .form-row .form-group {
+            flex: 1 1 45%;
+            min-width: 200px;
+        }
+
+    /* Select Box Styling */
+    select.form-control {
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 16px;
     }
 
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
+    /* Button container */
+    .button-container {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .form-row .form-group {
+            flex: 1 1 100%; /* Single column on mobile */
         }
 
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
+        .button-container {
+            flex-direction: column;
+        }
+
+        .btn {
             width: 100%;
         }
-
-    /* Select box styling */
-    select.form-control {
-        font-size: 1rem;
-        padding: 8px;
     }
 </style>
 
 <h1>@ViewData["Title"]</h1>
 
-<div class="row">
-    <div class="col-md-12">
-        <form id="trainerForm" asp-action="Upsert" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
-            <input type="hidden" asp-for="ProfileImagePath" />
+<div class="form-container">
+    <form id="trainerForm" asp-action="Upsert" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="ProfileImagePath" />
 
-            <div class="form-row">
+        <!-- Side-by-Side Layout -->
+        <div class="row">
+            <!-- Left Column -->
+            <div class="col-md-6">
                 <!-- Full Name -->
                 <div class="form-group">
-                    <label asp-for="FullName" class="control-label">Full Name</label>
+                    <label asp-for="FullName" class="form-label">Full Name</label>
                     <input asp-for="FullName" class="form-control" placeholder="Enter full name" />
                     <span asp-validation-for="FullName" class="text-danger"></span>
                 </div>
 
                 <!-- Date of Birth -->
                 <div class="form-group">
-                    <label asp-for="DateOfBirth" class="control-label">Date of Birth</label>
+                    <label asp-for="DateOfBirth" class="form-label">Date of Birth</label>
                     <input asp-for="DateOfBirth" type="date" class="form-control" />
                     <span asp-validation-for="DateOfBirth" class="text-danger"></span>
                 </div>
 
                 <!-- Expertise -->
                 <div class="form-group">
-                    <label asp-for="Expertise" class="control-label">Expertise</label>
+                    <label asp-for="Expertise" class="form-label">Expertise</label>
                     <input asp-for="Expertise" class="form-control" placeholder="Enter expertise" />
                     <span asp-validation-for="Expertise" class="text-danger"></span>
                 </div>
 
                 <!-- Specialization -->
                 <div class="form-group">
-                    <label asp-for="Specialization" class="control-label">Specialization</label>
+                    <label asp-for="Specialization" class="form-label">Specialization</label>
                     <input asp-for="Specialization" class="form-control" placeholder="Enter specialization" />
                     <span asp-validation-for="Specialization" class="text-danger"></span>
                 </div>
 
                 <!-- Profile Image -->
                 <div class="form-group">
-                    <label asp-for="ProfileImagePath" class="control-label">Profile Image</label>
+                    <label asp-for="ProfileImagePath" class="form-label">Profile Image</label>
                     <input type="file" name="file" class="form-control" />
                 </div>
+            </div>
 
-
-
+            <!-- Right Column -->
+            <div class="col-md-6">
                 <!-- Gender -->
                 <div class="form-group">
-                    <label asp-for="Gender" class="control-label">Gender</label>
+                    <label asp-for="Gender" class="form-label">Gender</label>
                     <select asp-for="Gender" class="form-control" asp-items="Html.GetEnumSelectList<GymManagement.Models.Gender>()">
                         <option value="">-- Select Gender --</option>
                     </select>
@@ -179,46 +199,49 @@
 
                 <!-- Phone Number -->
                 <div class="form-group">
-                    <label asp-for="PhoneNumber" class="control-label">Phone Number</label>
+                    <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
                     <input asp-for="PhoneNumber" class="form-control" placeholder="Enter phone number" />
                     <span asp-validation-for="PhoneNumber" class="text-danger"></span>
                 </div>
 
                 <!-- Start Date -->
                 <div class="form-group">
-                    <label asp-for="StartDate" class="control-label">Start Date</label>
+                    <label asp-for="StartDate" class="form-label">Start Date</label>
                     <input asp-for="StartDate" type="date" class="form-control" />
                     <span asp-validation-for="StartDate" class="text-danger"></span>
                 </div>
 
                 <!-- Salary -->
                 <div class="form-group">
-                    <label asp-for="Salary" class="control-label">Salary</label>
+                    <label asp-for="Salary" class="form-label">Salary</label>
                     <input asp-for="Salary" type="number" step="0.01" class="form-control" placeholder="Enter salary" />
                     <span asp-validation-for="Salary" class="text-danger"></span>
                 </div>
 
                 <!-- Employment Mode -->
                 <div class="form-group">
-                    <label asp-for="EmploymentMode" class="control-label">Employment Mode</label>
+                    <label asp-for="EmploymentMode" class="form-label">Employment Mode</label>
                     <select asp-for="EmploymentMode" class="form-control" asp-items="Html.GetEnumSelectList<GymManagement.Models.EmploymentMode>()">
                         <option value="">-- Select Employment Mode --</option>
                     </select>
                     <span asp-validation-for="EmploymentMode" class="text-danger"></span>
                 </div>
             </div>
-            <!-- Bio -->
-            <div class="form-group">
-                <label asp-for="Bio" class="control-label">Bio</label>
-                <textarea asp-for="Bio" class="form-control" placeholder="Enter bio" rows="3"></textarea>
-                <span asp-validation-for="Bio" class="text-danger"></span>
-            </div>
-            <div class="form-group" style="display: flex; gap: 10px;">
-                <input type="submit" value="Save" class="btn btn-primary" style="flex: 1;" />
-                <a asp-action="Index" class="btn btn-secondary" style="flex: 1;">Back to List</a>
-            </div>
-        </form>
-    </div>
+        </div>
+
+        <!-- Bio (Full Width) -->
+        <div class="form-group">
+            <label asp-for="Bio" class="form-label">Bio</label>
+            <textarea asp-for="Bio" class="form-control" placeholder="Enter bio" rows="4"></textarea>
+            <span asp-validation-for="Bio" class="text-danger"></span>
+        </div>
+
+        <!-- Form Buttons -->
+        <div class="button-container">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+        </div>
+    </form>
 </div>
 
 @section Scripts {

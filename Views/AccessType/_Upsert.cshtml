@@ -21,6 +21,15 @@
         margin-bottom: 20px;
     }
 
+    .form-container {
+        max-height: 70vh; /* Set a maximum height for the form container */
+        overflow-y: auto; /* Enable vertical scrolling */
+        padding: 20px;
+        background-color: #fff;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
     .form-group {
         margin-bottom: 15px;
     }
@@ -87,36 +96,60 @@
         font-size: 1rem;
         padding: 8px;
     }
+
+    /* Button container */
+    .button-container {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .form-group {
+            flex: 1 1 100%; /* Single column on mobile */
+        }
+
+        .button-container {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
 </style>
 
 <div class="row">
     <div class="col-md-12">
         <h2>@ViewData["Title"]</h2>
-        <form id="accessTypeForm" asp-action="Upsert" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
+        <div class="form-container">
+            <form id="accessTypeForm" asp-action="Upsert" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" asp-for="Id" />
 
-            <div class="form-row">
-                <!-- Name -->
-                <div class="form-group">
-                    <label asp-for="Name" class="control-label">Name</label>
-                    <input asp-for="Name" class="form-control" placeholder="Enter access type name" />
-                    <span asp-validation-for="Name" class="text-danger"></span>
+                <div class="form-row">
+                    <!-- Name -->
+                    <div class="form-group">
+                        <label asp-for="Name" class="control-label">Name</label>
+                        <input asp-for="Name" class="form-control" placeholder="Enter access type name" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label asp-for="Description" class="control-label">Description</label>
+                        <textarea asp-for="Description" class="form-control" placeholder="Enter description" rows="3"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
                 </div>
 
-                <!-- Description -->
-                <div class="form-group">
-                    <label asp-for="Description" class="control-label">Description</label>
-                    <textarea asp-for="Description" class="form-control" placeholder="Enter description" rows="3"></textarea>
-                    <span asp-validation-for="Description" class="text-danger"></span>
+                <div class="button-container">
+                    <input type="submit" value="Save" class="btn btn-primary" />
+                    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
                 </div>
-            </div>
-
-            <div class="form-group" style="display: flex; gap: 10px;">
-                <input type="submit" value="Save" class="btn btn-primary" style="flex: 1;" />
-                <a asp-action="Index" class="btn btn-secondary" style="flex: 1;">Back to List</a>
-            </div>
-        </form>
+            </form>
+        </div>
     </div>
 </div>
 

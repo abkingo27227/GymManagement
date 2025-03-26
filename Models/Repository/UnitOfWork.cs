@@ -1,4 +1,5 @@
-﻿using GymManagement.Data;
+﻿// Models/Repository/UnitOfWork.cs
+using GymManagement.Data;
 using GymManagement.Models.Repository.IRepositry;
 using System;
 using System.Threading.Tasks;
@@ -17,6 +18,9 @@ namespace GymManagement.Models.Repository
         public IGymClassRepository GymClass { get; private set; }
         public ISubscriptionRepository Subscription { get; private set; }
         public IAccessTypeRepository AccessType { get; private set; }
+        public IExpenseCategoryRepository ExpenseCategory { get; private set; }
+        public IExpenseRepository Expense { get; private set; }
+
         public UnitOfWork(ApplicationDbContext db,
                           IAttendanceRepository attendance,
                           IMemberRepository member,
@@ -25,7 +29,9 @@ namespace GymManagement.Models.Repository
                           IPaymentRepository payment,
                           IGymClassRepository gymClass,
                           IAccessTypeRepository accessType,
-                          ISubscriptionRepository subscription)
+                          ISubscriptionRepository subscription,
+                          IExpenseCategoryRepository expenseCategory,
+                          IExpenseRepository expense)
         {
             _db = db;
             Attendance = attendance;
@@ -36,6 +42,8 @@ namespace GymManagement.Models.Repository
             GymClass = gymClass;
             Subscription = subscription;
             AccessType = accessType;
+            ExpenseCategory = expenseCategory;
+            Expense = expense;
         }
 
         // Save changes synchronously

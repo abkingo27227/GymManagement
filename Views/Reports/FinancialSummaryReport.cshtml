@@ -1,0 +1,114 @@
+﻿using GymManagement.Models;
+using GymManagement.Models.Repository.IRepositry;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Threading.Tasks;
+
+namespace GymManagement.Controllers
+{
+    [Authorize(Roles = "Admin,Manager")]
+    public class ReportsController : Controller
+    {
+        private readonly IPaymentRepository _paymentRepo;
+        private readonly IMemberRepository _memberRepo;
+
+        public ReportsController(
+            IPaymentRepository paymentRepo,
+            IMemberRepository memberRepo)
+        {
+            _paymentRepo = paymentRepo;
+            _memberRepo = memberRepo;
+        }
+
+        public IActionResult Index()
+        {
+            return View();
+        }
+
+        public async Task<IActionResult> FinancialSummary(DateTime? startDate, DateTime? endDate)
+        {
+            // Default to current month if no dates specified
+            startDate ??= new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1);
+            endDate ??= startDate.Value.AddMonths(1).AddDays(-1);
+
+            var model = new FinancialSummaryReport
+            {
+                StartDate = startDate.Value,
+                EndDate = endDate.Value,
+                TotalRevenue = await _paymentRepo.GetTotalRevenueAsync(startDate.Value, endDate.Value),
+                RevenueBySubscriptionType = await _paymentRepo.GetRevenueBySubscriptionTypeAsync(startDate.Value, endDate.Value),
+                MonthlyRevenueTrend = await _paymentRepo.GetMonthlyRevenueTrendAsync(6),
+                PaymentMethodDistribution = await _paymentRepo.GetPaymentMethodDistributionAsync(startDate.Value, endDate.Value),
+                RenewalCount = await _paymentRepo.GetRenewalCountAsync(startDate.Value, endDate.Value),
+                UpcomingExpirations = await _paymentRepo.GetExpiringPaymentsAsync(
+                    DateTime.UtcNow, DateTime.UtcNow.AddDays(30))
+            };
+
+            return View(model);
+        }
+
+        public async Task<IActionResult> MembershipStats()
+        {
+            var model = new MembershipReport
+            {
+                TotalActiveMembers = await _memberRepo.GetActiveMemberCountAsync(),
+                NewMembers = await _memberRepo.GetNewMemberCountAsync(
+                    DateTime.UtcNow.AddMonths(-1), DateTime.UtcNow),
+                MembersBySubscriptionType = await _memberRepo.GetMembersBySubscriptionTypeAsync(),
+                GenderDistribution = await _memberRepo.GetGenderDistributionAsync(),
+                NewMembersByMonth = await _memberRepo.GetNewMembersByMonthAsync(
+                    DateTime.UtcNow.AddMonths(-6), DateTime.UtcNow),
+                MembersWithTrainers = await _memberRepo.GetMembersWithTrainerCountAsync(),
+                MembersWithoutTrainers = await _memberRepo.GetActiveMemberCountAsync() - 
+                                       await _memberRepo.GetMembersWithTrainerCountAsync()
+            };
+
+            return View(model);
+        }
+
+        public async Task<IActionResult> SubscriptionExpirations()
+        {
+            var now = DateTime.UtcNow;
+            var model = new SubscriptionExpirationReport
+            {
+                ReportDate = now,
+                ExpiringThisWeek = await _paymentRepo.GetExpiringPaymentsAsync(
+                    now, now.AddDays(7)),
+                ExpiringThisMonth = await _paymentRepo.GetExpiringPaymentsAsync(
+                    now.AddDays(7), now.AddMonths(1)),
+                RecentlyExpired = await _paymentRepo.GetExpiringPaymentsAsync(
+                    now.AddDays(-30), now)
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ExportFinancialReport(DateTime startDate, DateTime endDate, string format)
+        {
+            var data = new FinancialSummaryReport
+            {
+                StartDate = startDate,
+                EndDate = endDate,
+                TotalRevenue = await _paymentRepo.GetTotalRevenueAsync(startDate, endDate),
+                RevenueBySubscriptionType = await _paymentRepo.GetRevenueBySubscriptionTypeAsync(startDate, endDate),
+                PaymentMethodDistribution = await _paymentRepo.GetPaymentMethodDistributionAsync(startDate, endDate)
+            };
+
+            if (format.ToLower() == "excel")
+            {
+                // Implement Excel export
+                return File(new byte[0], 
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", 
+                    $"FinancialReport_{DateTime.UtcNow:yyyyMMdd}.xlsx");
+            }
+            else
+            {
+                // Implement PDF export
+                return File(new byte[0], "application/pdf", 
+                    $"FinancialReport_{DateTime.UtcNow:yyyyMMdd}.pdf");
+            }
+        }
+    }
+}

@@ -3,8 +3,6 @@ using GymManagement.Models;
 using GymManagement.Models.Repository.IRepositry;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Data.SqlClient; // For SqlException
 using System;
 using System.IO;
 using System.Linq;
@@ -70,84 +68,70 @@ namespace GymManagement.Controllers
         {
             if (ModelState.IsValid)
             {
-                try
+                string wwwRootPath = _webHostEnvironment.WebRootPath;
+
+                if (file != null)
                 {
-                    string wwwRootPath = _webHostEnvironment.WebRootPath;
+                    string fileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
+                    string trainerPath = Path.Combine(wwwRootPath, "images", "Trainer");
 
-                    if (file != null)
+                    if (!string.IsNullOrEmpty(trainer.ProfileImagePath))
                     {
-                        string fileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
-                        string trainerPath = Path.Combine(wwwRootPath, @"images\Trainer");
-
-                        if (!string.IsNullOrEmpty(trainer.ProfileImagePath))
+                        var oldImagePath = Path.Combine(wwwRootPath, trainer.ProfileImagePath.TrimStart('\\'));
+                        if (System.IO.File.Exists(oldImagePath))
                         {
-                            var oldImagePath = Path.Combine(wwwRootPath, trainer.ProfileImagePath.TrimStart('\\'));
-                            if (System.IO.File.Exists(oldImagePath))
+                            try
                             {
-                                try
-                                {
-                                    System.IO.File.Delete(oldImagePath);
-                                }
-                                catch (Exception ex)
-                                {
-                                    TempData["error"] = $"Error deleting old image: {ex.Message}";
-                                }
+                                System.IO.File.Delete(oldImagePath);
+                            }
+                            catch (Exception ex)
+                            {
+                                TempData["error"] = $"Error deleting old image: {ex.Message}";
                             }
                         }
+                    }
 
-                        if (!Directory.Exists(trainerPath))
+                    if (!Directory.Exists(trainerPath))
+                    {
+                        Directory.CreateDirectory(trainerPath);
+                    }
+
+                    try
+                    {
+                        using (var fileStream = new FileStream(Path.Combine(trainerPath, fileName), FileMode.Create))
                         {
-                            Directory.CreateDirectory(trainerPath);
+                            file.CopyTo(fileStream);
                         }
 
-                        try
-                        {
-                            using (var fileStream = new FileStream(Path.Combine(trainerPath, fileName), FileMode.Create))
-                            {
-                                file.CopyTo(fileStream);
-                            }
-
-                            trainer.ProfileImagePath = @"images\Trainer\" + fileName;
-                        }
-                        catch (Exception ex)
-                        {
-                            TempData["error"] = $"Error uploading image: {ex.Message}";
-                            return PartialView("_Upsert", trainer);
-                        }
+                        // Save the path with forward slashes
+                        trainer.ProfileImagePath = $"images/Trainer/{fileName}";
                     }
-
-                    if (trainer.Id == 0)
+                    catch (Exception ex)
                     {
-                        _unitOfWork.Trainer.Add(trainer);
-                        TempData["success"] = "Trainer created successfully!";
+                        TempData["error"] = $"Error uploading image: {ex.Message}";
+                        return PartialView("_Upsert", trainer);
                     }
-                    else
-                    {
-                        _unitOfWork.Trainer.Update(trainer);
-                        TempData["success"] = "Trainer updated successfully!";
-                    }
-
-                    _unitOfWork.Save();
-
-                    if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
-                    {
-                        return Json(new { success = true });
-                    }
-
-                    return RedirectToAction(nameof(Index));
                 }
-                catch (DbUpdateException ex)
+
+                if (trainer.Id == 0)
                 {
-                    if (ex.InnerException is SqlException sqlEx && (sqlEx.Number == 2601 || sqlEx.Number == 2627))
-                    {
-                        // Handle unique constraint violation
-                        ModelState.AddModelError("", "Email or phone number already exists.");
-                    }
-                    else
-                    {
-                        ModelState.AddModelError("", "An error occurred while saving the trainer.");
-                    }
+                    _unitOfWork.Trainer.Add(trainer);
+                    TempData["success"] = "Trainer created successfully!";
                 }
+                else
+                {
+                    _unitOfWork.Trainer.Update(trainer);
+                    TempData["success"] = "Trainer updated successfully!";
+                }
+
+                _unitOfWork.Save();
+
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                {
+                    return Json(new { success = true });
+                }
+
+                return RedirectToAction(nameof(Index));
             }
 
             if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
@@ -157,7 +141,6 @@ namespace GymManagement.Controllers
 
             return View(trainer);
         }
-
         public IActionResult Delete(int? id)
         {
             if (id == null || id == 0) return NotFound();

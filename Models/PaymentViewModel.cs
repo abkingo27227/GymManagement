@@ -1,4 +1,6 @@
-﻿using System;
+﻿// Models/PaymentViewModel.cs
+using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace GymManagement.Models
@@ -7,41 +9,40 @@ namespace GymManagement.Models
     {
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "Member is required")]
+        [Required]
         [Display(Name = "Member")]
+        public int MemberId { get; set; }
         public string MemberName { get; set; }
 
-        [Required(ErrorMessage = "Subscription is required")]
+        [Required]
         [Display(Name = "Subscription")]
         public int SubscriptionId { get; set; }
-
-        [Required(ErrorMessage = "Payment Method is required")]
-        [Display(Name = "Payment Method")]
-        public string PaymentMethod { get; set; }
-
-        [Display(Name = "Subscription Price")]
-        public decimal SubscriptionPrice { get; set; }
-        // ✅ Add this property to fix the error
         public string SubscriptionName { get; set; }
-        [Required(ErrorMessage = "Payment Date is required")]
+        public decimal SubscriptionPrice { get; set; }
+        public int SubscriptionDuration { get; set; } // in months
+
+        [DataType(DataType.Date)]
         [Display(Name = "Payment Date")]
         public DateTime PaymentDate { get; set; } = DateTime.UtcNow;
 
-        [Display(Name = "Recurring Payment")]
-        public bool IsRecurring { get; set; }
+        [DataType(DataType.Date)]
+        [Display(Name = "Expiry Date")]
+        public DateTime ExpiryDate { get; set; }
 
-        [Display(Name = "Trial Payment")]
-        public bool IsTrialPayment { get; set; }
+        [Display(Name = "Amount")]
+        public decimal Amount { get; set; }
 
-        [Display(Name = "Notes")]
-        [StringLength(200, ErrorMessage = "Notes cannot exceed 200 characters")]
-        public string Description { get; set; }
+        [Required]
+        [Display(Name = "Payment Method")]
+        public string PaymentMethod { get; set; }
 
-        [Display(Name = "Next Payment Date")]
-        public DateTime? NextPaymentDate { get; set; }
+        public bool IsExpired { get; set; }
+        public bool IsRenewal { get; set; }
+        public int? OriginalPaymentId { get; set; }
+        public string? Notes { get; set; }
 
-        [Display(Name = "End Date")]
-        public DateTime? EndDate { get; set; }
-        public decimal Price { get; set; }
+        public List<Subscription> AvailableSubscriptions { get; set; } = new List<Subscription>();
+
+        public string Status => IsExpired ? "Expired" : "Active";
     }
 }

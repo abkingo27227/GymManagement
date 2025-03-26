@@ -1,5 +1,4 @@
-﻿// IPaymentRepository.cs
-using GymManagement.Models;
+﻿using GymManagement.Models;
 using GymManagement.Models.Repositry;
 using System;
 using System.Collections.Generic;
@@ -14,12 +13,21 @@ namespace GymManagement.Models.Repository.IRepositry
         Task AddAsync(Payment payment);
         Task<IEnumerable<Payment>> GetAllAsync(
             Expression<Func<Payment, bool>>? filter = null,
-            Func<IQueryable<Payment>, IQueryable<Payment>>? include = null);
+            Func<IQueryable<Payment>, IOrderedQueryable<Payment>>? orderBy = null,
+            string includeProperties = "");
 
         Task<Payment> GetFirstOrDefaultAsync(
             Expression<Func<Payment, bool>> filter,
-            Func<IQueryable<Payment>, IQueryable<Payment>>? include = null);
+            string includeProperties = "");
         Task SaveAsync();
         void Update(Payment payment);
+
+        // Reporting methods
+        Task<decimal> GetTotalRevenueAsync(DateTime startDate, DateTime endDate);
+        Task<Dictionary<string, decimal>> GetRevenueBySubscriptionTypeAsync(DateTime startDate, DateTime endDate);
+        Task<Dictionary<string, decimal>> GetMonthlyRevenueTrendAsync(int months);
+        Task<IEnumerable<Payment>> GetExpiringPaymentsAsync(DateTime startDate, DateTime endDate);
+        Task<Dictionary<string, int>> GetPaymentMethodDistributionAsync(DateTime startDate, DateTime endDate);
+        Task<int> GetRenewalCountAsync(DateTime startDate, DateTime endDate);
     }
 }

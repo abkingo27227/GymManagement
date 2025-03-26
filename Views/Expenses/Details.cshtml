@@ -1,0 +1,96 @@
+﻿@model GymManagement.Models.Expense
+
+@{
+    ViewData["Title"] = "Expense Details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Expense Details</h1>
+    <div>
+        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+        @if (Model.Status == ExpenseStatus.Pending && (User.IsInRole("Admin") || User.IsInRole("Manager")))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Category</dt>
+            <dd class="col-sm-9">@Model.ExpenseCategory?.Name</dd>
+
+            <dt class="col-sm-3">Description</dt>
+            <dd class="col-sm-9">@Model.Description</dd>
+
+            <dt class="col-sm-3">Amount</dt>
+            <dd class="col-sm-9">@Model.Amount.ToString("C")</dd>
+
+            <dt class="col-sm-3">Date</dt>
+            <dd class="col-sm-9">@Model.ExpenseDate.ToString("d")</dd>
+
+            <dt class="col-sm-3">Payment Method</dt>
+            <dd class="col-sm-9">@Model.PaymentMethod</dd>
+
+            <dt class="col-sm-3">Receipt Number</dt>
+            <dd class="col-sm-9">@Model.ReceiptNumber</dd>
+
+            <dt class="col-sm-3">Status</dt>
+            <dd class="col-sm-9">
+                <span class="badge @GetStatusBadgeClass(Model.Status)">
+                    @Model.Status
+                </span>
+                @if (Model.Status != ExpenseStatus.Pending)
+                {
+                    <span class="text-muted ms-2">
+                        @Model.ApprovedBy on @Model.ApprovedDate?.ToString("g")
+                    </span>
+                }
+            </dd>
+
+            @if (!string.IsNullOrEmpty(Model.ReceiptImagePath))
+            {
+                <dt class="col-sm-3">Receipt</dt>
+                <dd class="col-sm-9">
+                    <a href="@Model.ReceiptImagePath" target="_blank">
+                        <img src="@Model.ReceiptImagePath" class="img-thumbnail" style="max-height: 200px;" />
+                    </a>
+                </dd>
+            }
+
+            @if (Model.IsRecurring)
+            {
+                <dt class="col-sm-3">Recurring</dt>
+                <dd class="col-sm-9">
+                    Every @Model.RecurrenceFrequency @Model.RecurrenceInterval?.ToString().ToLower()
+                    @if (Model.RecurrenceEndDate.HasValue)
+                    {
+                        <span>until @Model.RecurrenceEndDate.Value.ToString("d")</span>
+                    }
+                </dd>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.Notes))
+            {
+                <dt class="col-sm-3">Notes</dt>
+                <dd class="col-sm-9">@Model.Notes</dd>
+            }
+
+            <dt class="col-sm-3">Entered By</dt>
+            <dd class="col-sm-9">@Model.EnteredBy</dd>
+        </dl>
+    </div>
+</div>
+
+@functions {
+    string GetStatusBadgeClass(ExpenseStatus status)
+    {
+        return status switch
+        {
+            ExpenseStatus.Pending => "bg-warning",
+            ExpenseStatus.Approved => "bg-success",
+           
+        };
+    }
+}

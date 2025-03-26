@@ -12,5 +12,6 @@ namespace GymManagement.Models.Repository.IRepositry
         Task AddAsync(Subscription entity);
         void Update(Subscription entity);
         void Remove(Subscription entity);
+
     }
 }
