@@ -8,14 +8,36 @@
 <div class="container mt-4">
     <h2>Create New Expense</h2>
     
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <ul>
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@error.ErrorMessage</li>
+                }
+            </ul>
+        </div>
+    }
+
     <form asp-action="Create" method="post" enctype="multipart/form-data">
         <div class="row">
             <div class="col-md-6">
                 <div class="form-group mb-3">
                     <label asp-for="ExpenseCategoryId" class="form-label">Category*</label>
-                    <select asp-for="ExpenseCategoryId" class="form-select" required
-                            asp-items="@(new SelectList(ViewData["Categories"] as IEnumerable<ExpenseCategory>, "Id", "Name"))">
+                    <select asp-for="ExpenseCategoryId" class="form-select" required>
                         <option value="">Select Category</option>
+                        @if (ViewData["Categories"] is SelectList categories && categories.Any())
+                        {
+                            @foreach (var item in categories)
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        }
+                        else
+                        {
+                            <option value="" disabled>No categories available</option>
+                        }
                     </select>
                     <span asp-validation-for="ExpenseCategoryId" class="text-danger"></span>
                 </div>

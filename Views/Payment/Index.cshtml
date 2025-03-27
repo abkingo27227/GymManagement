@@ -1,129 +1,97 @@
-﻿@* Views/Payment/Index.cshtml *@
-@model IEnumerable<GymManagement.Models.PaymentViewModel>
+﻿@model IEnumerable<GymManagement.Models.PaymentViewModel>
 
 @{
-    ViewData["Title"] = "Payment Expiry Tracking";
-}
-<style>/* Modal transitions */
-.modal.fade .modal-dialog {
-    transition: transform 0.3s ease-out;
-    transform: translate(0, -50px);
+    ViewData["Title"] = "Payments";
 }
 
-.modal.show .modal-dialog {
-    transform: none;
-}
-
-/* Badge styling */
-.badge {
-    font-size: 0.85em;
-    font-weight: 500;
-    padding: 0.35em 0.65em;
-}
-
-/* Table row hover effect */
-.table-hover tbody tr:hover {
-    transform: translateX(5px);
-    transition: transform 0.2s ease;
-}
-
-/* Button spacing */
-.btn-sm {
-    margin-right: 0.25rem;
-    margin-bottom: 0.25rem;
-}</style>
-
-
-<div class="container mt-4">
-    <h1 class="mb-4">Payment Expiry Tracking</h1>
-
-    <!-- Search and filter controls -->
-    <div class="card mb-4">
-        <div class="card-body">
-            <form asp-action="Index" method="get" class="row g-3">
-                <div class="col-md-6">
-                    <input type="text" name="searchString" class="form-control" 
-                           placeholder="Search by member name, subscription, or payment method..." 
-                           value="@ViewData["CurrentFilter"]" />
-                </div>
-                <div class="col-md-4">
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" id="showExpired" 
-                               name="showExpired" value="true" 
-                               @(ViewData["ShowExpired"] as bool? == true ? "checked" : "") />
-                        <label class="form-check-label" for="showExpired">Show Only Expired</label>
+<div class="card shadow">
+    <div class="card-header bg-primary text-white">
+        <div class="row align-items-center">
+            <div class="col">
+                <h2 class="mb-0">Payments</h2>
+            </div>
+            <div class="col-auto">
+                <form class="form-inline">
+                    <div class="form-check mr-3">
+                        <input class="form-check-input" type="checkbox" id="showExpired"
+                               name="showExpired" value="true" @(ViewData["ShowExpired"].ToString() == "True" ? "checked" : "") />
+                        <label class="form-check-label" for="showExpired">Show Expired</label>
                     </div>
-                </div>
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-primary w-100">Search</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Payments Table -->
-    <div class="table-responsive">
-        <table class="table table-striped table-hover">
-            <thead class="table-dark">
-                <tr>
-                    <th>Member</th>
-                    <th>Subscription</th>
-                    <th>Payment Date</th>
-                    <th>Expiry Date</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model)
-                {
-                    <tr class="@(item.IsExpired ? "table-danger" : "table-success")">
-                        <td>@item.MemberName</td>
-                        <td>@item.SubscriptionName</td>
-                        <td>@item.PaymentDate.ToString("d")</td>
-                        <td>@item.ExpiryDate.ToString("d")</td>
-                        <td>@item.Amount.ToString("C")</td>
-                        <td>
-                            <span class="badge bg-@(item.IsExpired ? "danger" : "success")">
-                                @item.Status
-                            </span>
-                            @if (item.IsRenewal)
-                            {
-                                <span class="badge bg-info ms-1">Renewal</span>
-                            }
-                        </td>
-                        <td>
-                            <button class="btn btn-info btn-sm view-payment" 
-                                    data-id="@item.Id">
-                                <i class="fas fa-eye"></i> View
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="searchString"
+                               value="@ViewData["CurrentFilter"]" placeholder="Search..." />
+                        <div class="input-group-append">
+                            <button class="btn btn-outline-light" type="submit">
+                                <i class="fas fa-search"></i>
                             </button>
-                            @if (item.IsExpired)
-                            {
-                                <button class="btn btn-warning btn-sm renew-payment" 
-                                        data-id="@item.Id">
-                                    <i class="fas fa-sync-alt"></i> Renew
-                                </button>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
-</div>
-
-<!-- Modals -->
-<div class="modal fade" id="detailsModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <!-- Content loaded via AJAX -->
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Member</th>
+                        <th>Subscription</th>
+                        <th>Payment Date</th>
+                        <th>Amount</th>
+                        <th>Expiry Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.MemberName</td>
+                            <td>@item.SubscriptionName</td>
+                            <td>@item.PaymentDate.ToShortDateString()</td>
+                            <td>@item.Amount.ToString("C")</td>
+                            <td>@item.ExpiryDate.ToShortDateString()</td>
+                            <td>
+                                @if (item.IsExpired)
+                                {
+                                    <span class="badge badge-danger">Expired</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-success">Active</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a asp-action="GetDetails" asp-route-id="@item.Id"
+                                       class="btn btn-info btn-sm" data-toggle="modal" data-target="#modal">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    @if (item.IsExpired)
+                                    {
+                                        <a asp-action="GetRenewalForm" asp-route-id="@item.Id"
+                                           class="btn btn-success btn-sm" data-toggle="modal" data-target="#modal">
+                                            <i class="fas fa-sync-alt"></i> Renew
+                                        </a>
+                                    }
+                                    <a asp-action="Delete" asp-route-id="@item.Id"
+                                       class="btn btn-danger btn-sm" data-toggle="modal" data-target="#modal">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
 
-<div class="modal fade" id="renewalModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
+<div id="modal" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <!-- Content loaded via AJAX -->
         </div>
@@ -132,30 +100,14 @@
 
 @section Scripts {
     <script>
-        $(document).ready(function() {
-            // View payment details
-            $('.view-payment').click(function() {
-                var paymentId = $(this).data('id');
-                $.get('/Payment/GetDetails/' + paymentId, function(data) {
-                    $('#detailsModal .modal-content').html(data);
-                    $('#detailsModal').modal('show');
+        $(function () {
+            $('a[data-toggle="modal"]').click(function (e) {
+                e.preventDefault();
+                var url = $(this).attr('href');
+                $('.modal-content').load(url, function () {
+                    $('#modal').modal('show');
                 });
             });
-
-            // Renew payment
-            $('.renew-payment').click(function() {
-                var paymentId = $(this).data('id');
-                $.get('/Payment/GetRenewalForm/' + paymentId, function(data) {
-                    $('#renewalModal .modal-content').html(data);
-                    $('#renewalModal').modal('show');
-                });
-            });
-
-            // Toastr notifications
-            @if (TempData["Message"] != null)
-            {
-                <text>toastr.success('@TempData["Message"]');</text>
-            }
         });
     </script>
 }

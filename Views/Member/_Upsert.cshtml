@@ -2,27 +2,16 @@
 
 @{
     ViewData["Title"] = Model.Id == 0 ? "Add Member" : "Edit Member";
+    Layout = null;
 }
-
-<!-- Google Fonts Link for Poppins -->
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-
-<!-- Include Font Awesome for icons -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
-
-<!-- Bootstrap 5 CSS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
-
-<!-- Select2 CSS -->
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
 <div class="modal-content">
     <div class="modal-header bg-primary text-white">
         <h5 class="modal-title">@(Model.Id == 0 ? "Add Member" : "Edit Member")</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
     </div>
-    <div class="modal-body">
-        <form id="memberForm" asp-action="Upsert" class="needs-validation" novalidate>
+    <form asp-action="Upsert" method="post" class="needs-validation" novalidate id="memberForm">
+        <div class="modal-body">
             <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
             <input type="hidden" asp-for="Id" />
 
@@ -30,13 +19,13 @@
                 <!-- Left Column -->
                 <div class="col-md-6">
                     <div class="form-group mb-3">
-                        <label asp-for="FullName" class="form-label">Full Name</label>
+                        <label asp-for="FullName" class="form-label">Full Name *</label>
                         <input asp-for="FullName" class="form-control" placeholder="Enter Full Name" required />
                         <span asp-validation-for="FullName" class="text-danger"></span>
                     </div>
 
                     <div class="form-group mb-3">
-                        <label asp-for="Gender" class="form-label">Gender</label>
+                        <label asp-for="Gender" class="form-label">Gender *</label>
                         <select asp-for="Gender" class="form-select" required>
                             <option value="">-- Select Gender --</option>
                             <option value="0">Male</option>
@@ -46,20 +35,20 @@
                     </div>
 
                     <div class="form-group mb-3">
-                        <label asp-for="Email" class="form-label">Email</label>
+                        <label asp-for="Email" class="form-label">Email *</label>
                         <input asp-for="Email" type="email" class="form-control" placeholder="Enter Email" required />
                         <span asp-validation-for="Email" class="text-danger"></span>
                     </div>
 
                     <div class="form-group mb-3">
-                        <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
+                        <label asp-for="PhoneNumber" class="form-label">Phone Number *</label>
                         <input asp-for="PhoneNumber" class="form-control" placeholder="Enter Phone Number" required />
                         <span asp-validation-for="PhoneNumber" class="text-danger"></span>
                     </div>
 
                     <div class="form-group mb-3">
                         <label asp-for="Address" class="form-label">Address</label>
-                        <input asp-for="Address" class="form-control" placeholder="Enter Address" required />
+                        <input asp-for="Address" class="form-control" placeholder="Enter Address" />
                         <span asp-validation-for="Address" class="text-danger"></span>
                     </div>
                 </div>
@@ -68,21 +57,20 @@
                 <div class="col-md-6">
                     <div class="form-group mb-3">
                         <label asp-for="EmergencyContactName" class="form-label">Emergency Contact Name</label>
-                        <input asp-for="EmergencyContactName" class="form-control" placeholder="Enter Emergency Contact Name" required />
+                        <input asp-for="EmergencyContactName" class="form-control" placeholder="Enter Emergency Contact Name" />
                         <span asp-validation-for="EmergencyContactName" class="text-danger"></span>
                     </div>
 
                     <div class="form-group mb-3">
                         <label asp-for="EmergencyContactNumber" class="form-label">Emergency Contact Number</label>
-                        <input asp-for="EmergencyContactNumber" class="form-control" placeholder="Enter Emergency Contact Number" required />
+                        <input asp-for="EmergencyContactNumber" class="form-control" placeholder="Enter Emergency Contact Number" />
                         <span asp-validation-for="EmergencyContactNumber" class="text-danger"></span>
                     </div>
 
-                    <!-- Trainer with Search -->
                     <div class="form-group mb-3">
                         <label asp-for="TrainerId" class="form-label">Trainer</label>
-                        <select asp-for="TrainerId" class="form-select select2-trainer" asp-items="ViewBag.Trainers">
-                            <option value="">-- Search Trainer --</option>
+                        <select asp-for="TrainerId" class="form-select" asp-items="ViewBag.Trainers">
+                            <option value="">-- Select Trainer --</option>
                         </select>
                         <span asp-validation-for="TrainerId" class="text-danger"></span>
                         <div class="form-check form-switch mt-2">
@@ -91,17 +79,16 @@
                         </div>
                     </div>
 
-                    <!-- Subscription with Search -->
                     <div class="form-group mb-3">
-                        <label asp-for="SubscriptionId" class="form-label">Subscription</label>
-                        <select asp-for="SubscriptionId" class="form-select select2-subscription" asp-items="ViewBag.Subscriptions" required>
-                            <option value="">-- Search Subscription --</option>
+                        <label asp-for="SubscriptionId" class="form-label">Subscription *</label>
+                        <select asp-for="SubscriptionId" class="form-select" asp-items="ViewBag.Subscriptions" required>
+                            <option value="">-- Select Subscription --</option>
                         </select>
                         <span asp-validation-for="SubscriptionId" class="text-danger"></span>
                     </div>
 
                     <div class="form-group mb-3">
-                        <label asp-for="JoinDate" class="form-label">Join Date</label>
+                        <label asp-for="JoinDate" class="form-label">Join Date *</label>
                         <input asp-for="JoinDate" type="date" class="form-control" required />
                         <span asp-validation-for="JoinDate" class="text-danger"></span>
                     </div>
@@ -109,9 +96,9 @@
             </div>
 
             <!-- Discount Section -->
-            <div class="row">
+            <div class="row mt-3">
                 <div class="col-12">
-                    <div class="card mb-4">
+                    <div class="card mb-3">
                         <div class="card-header bg-light">
                             <div class="d-flex justify-content-between align-items-center">
                                 <h6 class="card-title mb-0">Discount Information</h6>
@@ -164,23 +151,23 @@
                 </div>
             </div>
 
-            <!-- Full-Width Card for Fitness Goals and Medical History -->
+            <!-- Health & Fitness Information -->
             <div class="row">
                 <div class="col-12">
-                    <div class="card mb-4">
+                    <div class="card mb-3">
                         <div class="card-header bg-light">
                             <h6 class="card-title mb-0">Health & Fitness Information</h6>
                         </div>
                         <div class="card-body">
                             <div class="form-group mb-3">
                                 <label asp-for="FitnessGoals" class="form-label">Fitness Goals</label>
-                                <textarea asp-for="FitnessGoals" class="form-control" rows="3" placeholder="Enter Fitness Goals"></textarea>
+                                <textarea asp-for="FitnessGoals" class="form-control" rows="2" placeholder="Enter Fitness Goals"></textarea>
                                 <span asp-validation-for="FitnessGoals" class="text-danger"></span>
                             </div>
 
                             <div class="form-group mb-3">
                                 <label asp-for="MedicalHistory" class="form-label">Medical History</label>
-                                <textarea asp-for="MedicalHistory" class="form-control" rows="3" placeholder="Enter Medical History"></textarea>
+                                <textarea asp-for="MedicalHistory" class="form-control" rows="2" placeholder="Enter Medical History"></textarea>
                                 <span asp-validation-for="MedicalHistory" class="text-danger"></span>
                             </div>
                         </div>
@@ -188,195 +175,118 @@
                 </div>
             </div>
 
-            <!-- Full-Width IsActive Toggle Switch -->
-            <div class="row">
-                <div class="col-12">
-                    <div class="form-check form-switch mb-3">
-                        <input class="form-check-input" type="checkbox" asp-for="IsActive" id="isActiveSwitch" />
-                        <label class="form-check-label" for="isActiveSwitch">Is Active</label>
-                    </div>
-                </div>
+            <!-- Status Toggle -->
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" asp-for="IsActive" id="isActiveSwitch" />
+                <label class="form-check-label" for="isActiveSwitch">Active Member</label>
             </div>
-
-            <!-- Modal Footer -->
-            <div class="modal-footer justify-content-between">
-                <button type="submit" class="btn btn-primary">Save</button>
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            </div>
-        </form>
-    </div>
+        </div>
+        <div class="modal-footer">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save me-1"></i> Save
+            </button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                <i class="fas fa-times me-1"></i> Cancel
+            </button>
+        </div>
+    </form>
 </div>
 
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-    <!-- jQuery -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <!-- Select2 JS -->
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+    $(document).ready(function () {
+        // Initialize form validation
+        (function () {
+            'use strict'
+            var forms = document.querySelectorAll('.needs-validation')
+            Array.prototype.slice.call(forms)
+                .forEach(function (form) {
+                    form.addEventListener('submit', function (event) {
+                        if (!form.checkValidity()) {
+                            event.preventDefault()
+                            event.stopPropagation()
+                        }
+                        form.classList.add('was-validated')
+                    }, false)
+                })
+        })();
 
-    <script>
-        $(document).ready(function () {
-            // Initialize Select2 for Trainer dropdown
-            $('.select2-trainer').select2({
-                placeholder: "Search trainer...",
-                allowClear: true,
-                width: '100%'
-            });
-
-            // Initialize Select2 for Subscription dropdown
-            $('.select2-subscription').select2({
-                placeholder: "Search subscription...",
-                allowClear: true,
-                width: '100%'
-            });
-
-            // Handle "No Trainer" checkbox
-            $('#noTrainer').change(function () {
-                if ($(this).is(':checked')) {
-                    $('#TrainerId').val('').prop('disabled', true);
-                } else {
-                    $('#TrainerId').prop('disabled', false);
-                }
-            });
-
-            // Handle discount toggle
-            $('#hasDiscount').change(function () {
-                $('#discountFields').toggle(this.checked);
-            }).trigger('change'); // Initialize state
-
-            // Bootstrap validation
-            (function () {
-                'use strict'
-                var forms = document.querySelectorAll('.needs-validation')
-                Array.prototype.slice.call(forms)
-                    .forEach(function (form) {
-                        form.addEventListener('submit', function (event) {
-                            if (!form.checkValidity()) {
-                                event.preventDefault()
-                                event.stopPropagation()
-                            }
-                            form.classList.add('was-validated')
-                        }, false)
-                    })
-            })()
+        // Handle "No Trainer" checkbox
+        $('#noTrainer').change(function () {
+            if ($(this).is(':checked')) {
+                $('#TrainerId').val('').prop('disabled', true);
+            } else {
+                $('#TrainerId').prop('disabled', false);
+            }
         });
-    </script>
-}
+
+        // Handle discount toggle
+        $('#hasDiscount').change(function () {
+            $('#discountFields').toggle(this.checked);
+        }).trigger('change'); // Initialize state
+
+        // Set today's date as default for Join Date if empty
+        if (!$('#JoinDate').val()) {
+            const today = new Date().toISOString().split('T')[0];
+            $('#JoinDate').val(today);
+        }
+
+        // Enhanced subscription validation
+        $('#memberForm').on('submit', function (e) {
+            const subscriptionId = $('#SubscriptionId').val();
+            if (!subscriptionId || subscriptionId === '') {
+                e.preventDefault();
+                $('#SubscriptionId').addClass('is-invalid');
+                $('#SubscriptionId').next('.text-danger').text('Please select a subscription');
+                return false;
+            }
+            return true;
+        });
+    });
+</script>
 
 <style>
-    /* General Styles */
-    body {
-        font-family: 'Poppins', sans-serif;
-    }
-
     .modal-content {
         border-radius: 10px;
         border: none;
-        box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
     }
 
     .modal-header {
-        border-bottom: none;
-        padding: 20px;
+        border-bottom: 1px solid rgba(255,255,255,0.2);
     }
 
-    .modal-title {
-        font-weight: 600;
-        font-size: 1.5rem;
-    }
-
-    .modal-body {
-        max-height: 70vh; /* Adjust this value as needed */
-        overflow-y: auto; /* Enable vertical scrolling */
-        padding: 20px;
+    .modal-footer {
+        border-top: 1px solid #eee;
     }
 
     .form-label {
         font-weight: 500;
-        color: #495057;
     }
-
-    .form-control, .form-select, .form-textarea {
-        border-radius: 8px;
-        border: 1px solid #ced4da;
-        padding: 10px;
-        transition: all 0.3s ease;
-    }
-
-        .form-control:focus, .form-select:focus, .form-textarea:focus {
-            border-color: #007bff;
-            box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
-        }
 
     .card {
-        border: none;
-        border-radius: 10px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        background-color: #fff;
+        border: 1px solid rgba(0,0,0,0.1);
     }
 
     .card-header {
         background-color: #f8f9fa;
-        border-bottom: none;
-        padding: 15px;
+        border-bottom: 1px solid rgba(0,0,0,0.1);
     }
 
-    .card-title {
-        font-weight: 600;
-        color: #333;
+    #discountFields {
+        display: none;
     }
 
-    .form-check-input {
-        width: 48px;
-        height: 24px;
-        margin-top: 0;
+    .was-validated .form-control:invalid,
+    .was-validated .form-select:invalid {
+        border-color: #dc3545;
     }
 
-    .form-check-label {
-        margin-left: 10px;
-        font-weight: 500;
+    .was-validated .form-control:valid,
+    .was-validated .form-select:valid {
+        border-color: #28a745;
     }
 
-    .btn {
-        border-radius: 8px;
-        padding: 10px 20px;
-        font-weight: 500;
-        transition: all 0.3s ease;
-    }
-
-    .btn-primary {
-        background-color: #007bff;
-        border-color: #007bff;
-    }
-
-        .btn-primary:hover {
-            background-color: #0056b3;
-            border-color: #004085;
-        }
-
-    .btn-secondary {
-        background-color: #6c757d;
-        border-color: #6c757d;
-    }
-
-        .btn-secondary:hover {
-            background-color: #5a6268;
-            border-color: #545b62;
-        }
-
-    .modal-footer {
-        border-top: none;
-        padding: 20px;
-    }
-
-    /* Responsive Design */
-    @@media (max-width: 768px) {
-        .row .col-md-6 {
-            margin-bottom: 15px;
-        }
-
-        .modal-footer .btn {
-            margin: 10px 0;
-        }
+    .is-invalid {
+        border-color: #dc3545 !important;
     }
 </style>

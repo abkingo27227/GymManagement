@@ -1,11 +1,11 @@
-﻿// Controllers/PaymentController.cs
+﻿
 using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using GymManagement.Data;
 using GymManagement.Models;
+using GymManagement.Data;
 
 namespace GymManagement.Controllers
 {
@@ -18,7 +18,6 @@ namespace GymManagement.Controllers
             _context = context;
         }
 
-        // GET: Payment/Index
         public async Task<IActionResult> Index(string searchString, bool? showExpired)
         {
             var paymentsQuery = _context.Payments
@@ -67,18 +66,14 @@ namespace GymManagement.Controllers
             return View(payments);
         }
 
-        // GET: Payment/GetRenewalForm/5 (for modal)
         public async Task<IActionResult> GetRenewalForm(int id)
         {
             var originalPayment = await _context.Payments
                 .Include(p => p.Member)
                 .Include(p => p.Subscription)
-                .FirstOrDefaultAsync(m => m.Id == id);
+                .FirstOrDefaultAsync(p => p.Id == id);
 
-            if (originalPayment == null)
-            {
-                return NotFound();
-            }
+            if (originalPayment == null) return NotFound();
 
             var renewalPayment = new PaymentViewModel
             {
@@ -102,7 +97,6 @@ namespace GymManagement.Controllers
             return PartialView("_RenewalModalPartial", renewalPayment);
         }
 
-        // POST: Payment/Renew (via modal)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Renew(PaymentViewModel paymentVM)
@@ -110,10 +104,13 @@ namespace GymManagement.Controllers
             if (ModelState.IsValid)
             {
                 var subscription = await _context.Subscriptions.FindAsync(paymentVM.SubscriptionId);
-                if (subscription == null)
-                {
-                    return NotFound("Selected subscription not found");
-                }
+                if (subscription == null) return NotFound("Selected subscription not found");
+
+                var member = await _context.Members
+                    .Include(m => m.Payments)
+                    .FirstOrDefaultAsync(m => m.Id == paymentVM.MemberId);
+
+                if (member == null) return NotFound("Member not found");
 
                 var newPayment = new Payment
                 {
@@ -121,7 +118,7 @@ namespace GymManagement.Controllers
                     SubscriptionId = paymentVM.SubscriptionId,
                     PaymentDate = paymentVM.PaymentDate,
                     ExpiryDate = paymentVM.PaymentDate.AddMonths(subscription.DurationInMonths),
-                    Amount = subscription.Price,
+                    Amount = member.ApplyDiscountToPrice(subscription.Price),
                     PaymentMethod = paymentVM.PaymentMethod,
                     Notes = paymentVM.Notes,
                     IsRenewal = paymentVM.IsRenewal,
@@ -139,23 +136,18 @@ namespace GymManagement.Controllers
                 });
             }
 
-            // If validation fails, return the form with errors
             paymentVM.AvailableSubscriptions = await _context.Subscriptions.ToListAsync();
             return PartialView("_RenewalModalPartial", paymentVM);
         }
 
-        // GET: Payment/GetDetails/5 (for modal)
         public async Task<IActionResult> GetDetails(int id)
         {
             var payment = await _context.Payments
                 .Include(p => p.Member)
                 .Include(p => p.Subscription)
-                .FirstOrDefaultAsync(m => m.Id == id);
+                .FirstOrDefaultAsync(p => p.Id == id);
 
-            if (payment == null)
-            {
-                return NotFound();
-            }
+            if (payment == null) return NotFound();
 
             var viewModel = new PaymentViewModel
             {
@@ -179,16 +171,12 @@ namespace GymManagement.Controllers
             return PartialView("_DetailsModalPartial", viewModel);
         }
 
-        // POST: Payment/Delete/5 (via modal)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
             var payment = await _context.Payments.FindAsync(id);
-            if (payment == null)
-            {
-                return NotFound();
-            }
+            if (payment == null) return NotFound();
 
             _context.Payments.Remove(payment);
             await _context.SaveChangesAsync();

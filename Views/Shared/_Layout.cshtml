@@ -285,24 +285,34 @@
                             </a>
                         </li>
                     }
-                    @if (User.Identity.IsAuthenticated)
+                    <!-- Expenses Dropdown (Visible to Admin, Manager, and Staff) -->
+                    @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Staff"))
                     {
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="expensesDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                Expenses
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#expensesMenu" class="side-nav-link" style="text-decoration:none !important">
+                                <i class="ri-money-dollar-circle-line"></i> <!-- Money/Dollar icon -->
+                                <span>Expenses</span>
+                                <i class="ri-arrow-down-s-line side-nav-arrow"></i>
                             </a>
-                            <ul class="dropdown-menu" aria-labelledby="expensesDropdown">
-                                <li><a class="dropdown-item" asp-controller="Expenses" asp-action="Index">All Expenses</a></li>
-                                @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Staff"))
-                                {
-                                    <li><a class="dropdown-item" asp-controller="Expenses" asp-action="Create">Add Expense</a></li>
-                                }
-                                @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
-                                {
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item" asp-controller="ExpenseCategories" asp-action="Index">Categories</a></li>
-                                }
-                            </ul>
+                            <div class="collapse" id="expensesMenu">
+                                <ul class="side-nav-second-level">
+                                    <li>
+                                        <a href="@Url.Action("Index", "Expenses")">All Expenses</a>
+                                    </li>
+                                    @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Staff"))
+                                    {
+                                        <li>
+                                            <a href="@Url.Action("Create", "Expenses")">Add Expense</a>
+                                        </li>
+                                    }
+                                    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                                    {
+                                        <li>
+                                            <a href="@Url.Action("Index", "ExpenseCategories")">Categories</a>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
                         </li>
                     }
                     <!-- Booking (Visible to Admin, Manager, and Member) -->

@@ -1,141 +1,70 @@
 ﻿@model GymManagement.Models.PaymentViewModel
 
-<div class="modal-header">
-    <h5 class="modal-title">Renew Payment for @Model.MemberName</h5>
-    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+<div class="modal-header bg-primary text-white">
+    <h5 class="modal-title">Renew Subscription</h5>
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
 </div>
-
-<form id="renewalForm" asp-action="Renew" method="post">
+<form asp-action="Renew" method="post">
     <div class="modal-body">
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
         <input type="hidden" asp-for="MemberId" />
-        <input type="hidden" asp-for="MemberName" />
         <input type="hidden" asp-for="OriginalPaymentId" />
-        <input type="hidden" asp-for="IsRenewal" />
+        <input type="hidden" asp-for="IsRenewal" value="true" />
 
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <label asp-for="SubscriptionId" class="form-label"></label>
-                <select asp-for="SubscriptionId" class="form-select subscription-select"
-                        asp-items="@(new SelectList(Model.AvailableSubscriptions, "Id", "PackageName"))">
-                    <option value="">-- Select Subscription --</option>
-                </select>
-                <span asp-validation-for="SubscriptionId" class="text-danger"></span>
-            </div>
-            <div class="col-md-6">
-                <label asp-for="PaymentMethod" class="form-label"></label>
-                <select asp-for="PaymentMethod" class="form-select">
-                    <option value="">-- Select Payment Method --</option>
-                    <option value="Cash">Cash</option>
-                    <option value="Credit Card">Credit Card</option>
-                    <option value="Bank Transfer">Bank Transfer</option>
-                    <option value="PayPal">PayPal</option>
-                </select>
-                <span asp-validation-for="PaymentMethod" class="text-danger"></span>
-            </div>
+        <div class="form-group">
+            <label asp-for="MemberName" class="control-label"></label>
+            <input asp-for="MemberName" class="form-control" readonly />
         </div>
 
-        <div class="row mb-3">
-            <div class="col-md-4">
-                <label asp-for="PaymentDate" class="form-label"></label>
-                <input asp-for="PaymentDate" class="form-control" type="date" />
-                <span asp-validation-for="PaymentDate" class="text-danger"></span>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Duration</label>
-                <input type="text" class="form-control" id="durationDisplay" 
-                       value="@(Model.SubscriptionDuration) months" readonly />
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Amount</label>
-                <input asp-for="Amount" class="form-control" id="amountDisplay" readonly />
-            </div>
+        <div class="form-group">
+            <label asp-for="SubscriptionId" class="control-label"></label>
+            <select asp-for="SubscriptionId" class="form-control" asp-items="@(new SelectList(Model.AvailableSubscriptions, "Id", "PackageName"))">
+                <option value="">-- Select Subscription --</option>
+            </select>
+            <span asp-validation-for="SubscriptionId" class="text-danger"></span>
         </div>
 
-        <div class="row mb-3">
-            <div class="col-md-12">
-                <label asp-for="ExpiryDate" class="form-label"></label>
-                <input asp-for="ExpiryDate" class="form-control" type="date" readonly />
-            </div>
+        <div class="form-group">
+            <label asp-for="PaymentDate" class="control-label"></label>
+            <input asp-for="PaymentDate" class="form-control" />
+            <span asp-validation-for="PaymentDate" class="text-danger"></span>
         </div>
 
-        <div class="mb-3">
-            <label asp-for="Notes" class="form-label"></label>
-            <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+        <div class="form-group">
+            <label asp-for="Amount" class="control-label"></label>
+            <input asp-for="Amount" class="form-control" />
+            <span asp-validation-for="Amount" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="PaymentMethod" class="control-label"></label>
+            <select asp-for="PaymentMethod" class="form-control">
+                <option value="Cash">Cash</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Check">Check</option>
+                <option value="Other">Other</option>
+            </select>
+            <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Notes" class="control-label"></label>
+            <textarea asp-for="Notes" class="form-control"></textarea>
             <span asp-validation-for="Notes" class="text-danger"></span>
         </div>
     </div>
     <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary">Renew Payment</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary">Renew</button>
     </div>
 </form>
 
 @section Scripts {
-    <script>
-        $(document).ready(function() {
-            // Initialize Select2 for subscription dropdown
-            $('.subscription-select').select2({
-                placeholder: "Select a subscription",
-                width: '100%'
-            });
-
-            // Set default dates
-            $('#PaymentDate').val(new Date().toISOString().split('T')[0]);
-            updateExpiryDate();
-
-            // Handle subscription change
-            $('#SubscriptionId').change(function() {
-                var subscriptionId = $(this).val();
-                if (subscriptionId) {
-                    $.get('/Subscriptions/GetSubscriptionDetails/' + subscriptionId, function(data) {
-                        $('#durationDisplay').val(data.durationInMonths + ' months');
-                        $('#Amount').val(data.price);
-                        $('#amountDisplay').val(data.price);
-                        updateExpiryDate();
-                    });
-                }
-            });
-
-            // Handle payment date change
-            $('#PaymentDate').change(function() {
-                updateExpiryDate();
-            });
-
-            function updateExpiryDate() {
-                var paymentDate = new Date($('#PaymentDate').val());
-                var duration = parseInt($('#durationDisplay').val()) || 0;
-                if (!isNaN(paymentDate.getTime()) && duration > 0) {
-                    var expiryDate = new Date(paymentDate);
-                    expiryDate.setMonth(expiryDate.getMonth() + duration);
-                    $('#ExpiryDate').val(expiryDate.toISOString().split('T')[0]);
-                }
-            }
-
-            // Handle form submission
-            $('#renewalForm').on('submit', function(e) {
-                e.preventDefault();
-                
-                $.ajax({
-                    url: $(this).attr('action'),
-                    type: 'POST',
-                    data: $(this).serialize(),
-                    success: function(response) {
-                        if (response.success) {
-                            $('#renewalModal').modal('hide');
-                            toastr.success(response.message + ' - ' + response.subscriptionName);
-                            setTimeout(function() {
-                                location.reload();
-                            }, 1500);
-                        } else {
-                            $('#renewalModal .modal-body').html(response);
-                        }
-                    },
-                    error: function() {
-                        toastr.error('An error occurred during renewal.');
-                    }
-                });
-            });
-        });
-    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }

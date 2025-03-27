@@ -29,15 +29,15 @@
         <dd class="col-sm-8">@Model.PaymentMethod</dd>
 
         <dt class="col-sm-4">Status</dt>
-        <dd class="col-sm-8">
-            <span class="badge bg-@(Model.IsExpired ? "danger" : "success")">
-                @Model.Status
-            </span>
-            @if (Model.IsRenewal)
-            {
-                <span class="badge bg-info ms-2">Renewal</span>
-            }
-        </dd>
+        @* <dd class="col-sm-8">
+        <span class="badge bg-@(Model.IsExpired ? "danger" : "success")">
+        @Model.Status
+        </span>
+        @if (Model.IsRenewal)
+        {
+        <span class="badge bg-info ms-2">Renewal</span>
+        }
+        </dd> *@
 
         @if (Model.IsRenewal)
         {

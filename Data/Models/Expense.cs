@@ -13,7 +13,8 @@ namespace GymManagement.Models
         public string PaymentMethod { get; set; }
         public string Notes { get; set; }
         public string ReceiptNumber { get; set; }
-        public string ReceiptImagePath { get; set; }
+        public string? ReceiptImagePath { get; set; }
+
         public ExpenseStatus Status { get; set; } // Enum: Pending, Approved, Deleted
         public string EnteredBy { get; set; } // User who entered the expense
         public bool IsRecurring { get; set; } // Flag for recurring expenses

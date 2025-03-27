@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
@@ -14,7 +15,7 @@ using System.Threading.Tasks;
 
 namespace GymManagement.Controllers
 {
-    [Authorize]
+   
     public class ExpensesController : Controller
     {
         private readonly IExpenseRepository _expenseRepository;
@@ -157,7 +158,6 @@ namespace GymManagement.Controllers
             }
         }
 
-        [Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> Edit(int id)
         {
             try
@@ -184,7 +184,6 @@ namespace GymManagement.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> Edit(int id, ExpenseDTO expenseDTO, IFormFile receiptImage)
         {
             try
@@ -245,7 +244,6 @@ namespace GymManagement.Controllers
             }
         }
 
-        [Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> Delete(int id)
         {
             try
@@ -269,7 +267,6 @@ namespace GymManagement.Controllers
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             try
@@ -299,7 +296,6 @@ namespace GymManagement.Controllers
             }
         }
 
-        [Authorize(Roles = "Admin,Manager")]
         public async Task<IActionResult> Approve(int id)
         {
             try
@@ -333,14 +329,31 @@ namespace GymManagement.Controllers
 
         private async Task PopulateViewData(int? categoryId = null, ExpenseStatus? status = null)
         {
-            var categories = await _categoryRepository.GetActiveCategoriesAsync();
-            ViewData["Categories"] = new SelectList(categories, "Id", "Name", categoryId);
+            try
+            {
+                var categories = await _categoryRepository.GetActiveCategoriesAsync();
+                if (categories == null || !categories.Any())
+                {
+                    _logger.LogWarning("No active expense categories found");
+                    categories = new List<ExpenseCategory>(); // Return empty list instead of null
+                }
 
-            ViewData["StatusList"] = new SelectList(
-                Enum.GetValues(typeof(ExpenseStatus))
+                ViewData["Categories"] = new SelectList(categories, "Id", "Name", categoryId);
+
+                ViewData["StatusList"] = new SelectList(
+                    Enum.GetValues(typeof(ExpenseStatus))
+                        .Cast<ExpenseStatus>()
+                        .Where(s => s != ExpenseStatus.Deleted),
+                    status);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error populating view data");
+                ViewData["Categories"] = new SelectList(new List<ExpenseCategory>(), "Id", "Name");
+                ViewData["StatusList"] = new SelectList(Enum.GetValues(typeof(ExpenseStatus))
                     .Cast<ExpenseStatus>()
-                    .Where(s => s != ExpenseStatus.Deleted),
-                status);
+                    .Where(s => s != ExpenseStatus.Deleted));
+            }
         }
 
         private bool ValidateReceiptImage(IFormFile file, out string errorMessage)
