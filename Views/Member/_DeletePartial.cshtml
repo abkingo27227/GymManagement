@@ -16,53 +16,14 @@
 </div>
 
 <div class="modal-footer">
-    <form id="deleteForm" asp-action="Delete" method="post">
+    <form id="deleteForm" asp-action="Delete" asp-route-id="@Model.Id" method="post">
         @Html.AntiForgeryToken()
         <input type="hidden" asp-for="Id" />
-        <button type="submit" class="btn btn-danger">
-            <i class="fas fa-trash-alt"></i> Confirm Delete
-        </button>
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
             <i class="fas fa-times"></i> Cancel
         </button>
+        <button type="submit" class="btn btn-danger">
+            <i class="fas fa-trash-alt"></i> Confirm Delete
+        </button>
     </form>
 </div>
-
-<style>
-    .modal-header {
-        border-bottom: none;
-        padding: 1rem 1rem 0.5rem;
-    }
-
-    .modal-body {
-        padding: 1rem 2rem;
-    }
-
-    .modal-footer {
-        border-top: none;
-        padding: 0.5rem 1rem 1rem;
-        display: flex;
-        justify-content: space-between;
-        gap: 1rem;
-    }
-
-    .modal-footer .btn-danger {
-        margin-right: 0; /* Align the delete button to the left */
-    }
-
-    .modal-footer .btn-secondary {
-        margin-left: 0; /* Align the cancel button to the right */
-    }
-
-    /* Responsive Styles */
-    @@media (max-width: 576px) {
-        .modal-footer {
-            flex-direction: column-reverse;
-        }
-
-        .modal-footer button {
-            width: 100%;
-            margin: 0;
-        }
-    }
-</style>

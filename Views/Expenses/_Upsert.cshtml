@@ -1,0 +1,116 @@
+﻿@model Expense
+
+<div class="modal-header">
+    <h5 class="modal-title">@(Model.Id == 0 ? "Create" : "Edit") Expense</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+<div class="modal-body">
+    <form id="upsertForm" asp-action="Upsert">
+        <input asp-for="Id" hidden />
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label asp-for="ExpenseDate" class="form-label"></label>
+                <input asp-for="ExpenseDate" class="form-control" />
+                <span asp-validation-for="ExpenseDate" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ExpenseCategoryId" class="form-label"></label>
+                <select asp-for="ExpenseCategoryId" asp-items="@ViewBag.Categories" class="form-select">
+                    <option disabled selected>-- Select Category --</option>
+                </select>
+                <span asp-validation-for="ExpenseCategoryId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <input asp-for="Description" class="form-control" />
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label asp-for="Amount" class="form-label"></label>
+                <input asp-for="Amount" class="form-control" />
+                <span asp-validation-for="Amount" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="PaymentMethod" class="form-label"></label>
+                <select asp-for="PaymentMethod" asp-items="@ViewBag.PaymentMethods" class="form-select">
+                    <option disabled selected>-- Select Method --</option>
+                </select>
+                <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" asp-items="Html.GetEnumSelectList<ExpenseStatus>()" class="form-select" disabled="@(Model.Id != 0)">
+                </select>
+                <span asp-validation-for="Status" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Notes" class="form-label"></label>
+            <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Notes" class="text-danger"></span>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <div class="form-check">
+                    <input asp-for="IsRecurring" class="form-check-input" />
+                    <label asp-for="IsRecurring" class="form-check-label"></label>
+                </div>
+            </div>
+        </div>
+
+        <div id="recurrenceFields" style="display: @(Model.IsRecurring ? "block" : "none")">
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label asp-for="RecurrenceInterval" class="form-label"></label>
+                    <select asp-for="RecurrenceInterval" asp-items="Html.GetEnumSelectList<RecurrenceInterval>()" class="form-select">
+                        <option disabled selected>-- Select Interval --</option>
+                    </select>
+                    <span asp-validation-for="RecurrenceInterval" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="RecurrenceFrequency" class="form-label"></label>
+                    <input asp-for="RecurrenceFrequency" class="form-control" />
+                    <span asp-validation-for="RecurrenceFrequency" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="RecurrenceEndDate" class="form-label"></label>
+                    <input asp-for="RecurrenceEndDate" class="form-control" />
+                    <span asp-validation-for="RecurrenceEndDate" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+    <button type="button" class="btn btn-primary" onclick="submitForm()">Save</button>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#IsRecurring').change(function () {
+                if ($(this).is(':checked')) {
+                    $('#recurrenceFields').show();
+                } else {
+                    $('#recurrenceFields').hide();
+                }
+            });
+        });
+
+        function submitForm() {
+            $('#upsertForm').submit();
+        }
+    </script>
+}

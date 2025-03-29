@@ -1,127 +1,181 @@
-﻿using GymManagement.Models;
+﻿using Microsoft.AspNetCore.Mvc;
+using GymManagement.Models;
 using GymManagement.Models.DTOs;
 using GymManagement.Models.Repository.IRepositry;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 namespace GymManagement.Controllers
 {
-    [Authorize(Roles = "Admin,Manager")]
-    public class ExpenseCategoriesController : Controller
+    public class ExpenseCategoryController : Controller
     {
-        private readonly IExpenseCategoryRepository _categoryRepository;
+        private readonly IExpenseCategoryRepository _categoryRepo;
         private readonly IUnitOfWork _unitOfWork;
 
-        public ExpenseCategoriesController(
-            IExpenseCategoryRepository categoryRepository,
+        public ExpenseCategoryController(
+            IExpenseCategoryRepository categoryRepo,
             IUnitOfWork unitOfWork)
         {
-            _categoryRepository = categoryRepository;
+            _categoryRepo = categoryRepo;
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<IActionResult> Index()
+        // GET: ExpenseCategory/Index
+        public async Task<IActionResult> Index(string searchString, bool? showInactive)
         {
-            var categories = await _categoryRepository.GetActiveCategoriesAsync();
+            ViewData["CurrentFilter"] = searchString;
+            ViewData["ShowInactive"] = showInactive ?? false;
+
+            var categories = await _unitOfWork.ExpenseCategory.GetAllAsync();
+
+            if (!string.IsNullOrEmpty(searchString))
+            {
+                categories = categories.Where(c =>
+                    c.Name.Contains(searchString, StringComparison.OrdinalIgnoreCase) ||
+                    (c.Description != null && c.Description.Contains(searchString, StringComparison.OrdinalIgnoreCase))
+                );
+            }
+
+            if (!(showInactive ?? false))
+            {
+                categories = categories.Where(c => c.IsActive);
+            }
+
             return View(categories);
         }
 
-        public IActionResult Create()
+        // GET: ExpenseCategory/Upsert/5
+        public async Task<IActionResult> Upsert(int? id)
         {
-            return View();
-        }
+            ExpenseCategory category = new() { IsActive = true };
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(ExpenseCategoryDTO categoryDTO)
-        {
-            if (ModelState.IsValid)
+            if (id == null || id == 0)
             {
-                var category = new ExpenseCategory
+                // Create mode
+                return PartialView("_Upsert", category);
+            }
+            else
+            {
+                // Edit mode
+                category = await _categoryRepo.GetByIdAsync(id.Value);
+                if (category == null)
                 {
-                    Name = categoryDTO.Name,
-                    Description = categoryDTO.Description,
-                    IsActive = categoryDTO.IsActive
-                };
-
-                _categoryRepository.Add(category);
-                await _unitOfWork.SaveAsync();
-                return RedirectToAction(nameof(Index));
+                    return NotFound();
+                }
+                return PartialView("_Upsert", category);
             }
-            return View(categoryDTO);
         }
 
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null) return NotFound();
-
-            var category = await _categoryRepository.GetByIdAsync(id.Value);
-            if (category == null) return NotFound();
-
-            var categoryDTO = new ExpenseCategoryDTO
-            {
-                Id = category.Id,
-                Name = category.Name,
-                Description = category.Description,
-                IsActive = category.IsActive
-            };
-
-            return View(categoryDTO);
-        }
-
+        // POST: ExpenseCategory/Upsert
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, ExpenseCategoryDTO categoryDTO)
+        public async Task<IActionResult> Upsert(ExpenseCategory category)
         {
-            if (id != categoryDTO.Id) return NotFound();
-
             if (ModelState.IsValid)
             {
-                var category = await _categoryRepository.GetByIdAsync(id);
-                if (category == null) return NotFound();
+                try
+                {
+                    if (category.Id == 0)
+                    {
+                        // Create new category
+                        await _categoryRepo.AddAsync(category);
+                        TempData["success"] = "Category created successfully!";
+                    }
+                    else
+                    {
+                        // Update existing category
+                        _categoryRepo.Update(category);
+                        TempData["success"] = "Category updated successfully!";
+                    }
 
-                category.Name = categoryDTO.Name;
-                category.Description = categoryDTO.Description;
-                category.IsActive = categoryDTO.IsActive;
+                    await _unitOfWork.SaveAsync();
 
-                _categoryRepository.Update(category);
-                await _unitOfWork.SaveAsync();
-                return RedirectToAction(nameof(Index));
+                    if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                    {
+                        return Json(new { success = true });
+                    }
+
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException ex)
+                {
+                    ModelState.AddModelError("", "An error occurred while saving the category.");
+                }
             }
-            return View(categoryDTO);
-        }
 
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null) return NotFound();
-
-            var category = await _categoryRepository.GetByIdAsync(id.Value);
-            if (category == null) return NotFound();
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                return PartialView("_Upsert", category);
+            }
 
             return View(category);
         }
 
+        // GET: ExpenseCategory/Delete/5
+        public async Task<IActionResult> Delete(int id)
+        {
+            var category = await _categoryRepo.GetByIdAsync(id);
+            if (category == null)
+            {
+                return NotFound();
+            }
+
+            // Check if category has associated expenses
+            var hasExpenses = await _unitOfWork.Expense.GetAllAsync(filter: e => e.ExpenseCategoryId == id);
+            ViewBag.HasExpenses = hasExpenses.Any();
+
+            return PartialView("_DeletePartial", category);
+        }
+
+        // POST: ExpenseCategory/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var category = await _categoryRepository.GetByIdAsync(id);
-            if (category != null)
+            var category = await _categoryRepo.GetByIdAsync(id);
+            if (category == null)
             {
-                category.IsActive = false;
-                _categoryRepository.Update(category);
-                await _unitOfWork.SaveAsync();
+                return NotFound();
             }
+
+            // Soft delete by deactivating
+            category.IsActive = false;
+            _categoryRepo.Update(category);
+            await _unitOfWork.SaveAsync();
+
+            TempData["success"] = "Category deactivated successfully!";
+
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                return Json(new { success = true });
+            }
+
             return RedirectToAction(nameof(Index));
         }
 
-        private async Task<bool> CategoryExists(int id)
+        // POST: ExpenseCategory/Reactivate/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Reactivate(int id)
         {
-            return await _categoryRepository.GetByIdAsync(id) != null;
+            var category = await _categoryRepo.GetByIdAsync(id);
+            if (category == null)
+            {
+                return NotFound();
+            }
+
+            category.IsActive = true;
+            _categoryRepo.Update(category);
+            await _unitOfWork.SaveAsync();
+
+            TempData["success"] = "Category reactivated successfully!";
+
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                return Json(new { success = true });
+            }
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }

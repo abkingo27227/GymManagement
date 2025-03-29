@@ -45,7 +45,17 @@
     <!-- Optional: Font Awesome for icons -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
     <link href="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" rel="stylesheet" />
+    <!-- Add to head section -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
 
+    <!-- Add before closing body tag -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.3/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/inputmask/5.0.6/jquery.inputmask.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 </head>
 
 <body>
@@ -252,24 +262,26 @@
                             </a>
                         </li>
                     }
-                    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                    <!-- Expense (Visible to Accountant and Admin) -->
+                    @if (User.IsInRole("Accountant") || User.IsInRole("Admin"))
                     {
                         <li class="side-nav-item">
-                            <a href="@Url.Action("Index", "ExpenseCategory")" class="side-nav-link" style="text-decoration:none !important">
-                                <i class="ri-folder-2-line"></i> <!-- Folder icon for categories -->
+                            <a href="@Url.Action("Index", "Expense")" class="side-nav-link" style="text-decoration:none !important">
+                                <i class="ri-money-dollar-circle-line"></i> <!-- Can use ri-wallet-line for expenses -->
                                 <span class="badge bg-success float-end"></span>
-                                <span>Expense Category</span>
+                                <span>Expenses</span>
                             </a>
                         </li>
                     }
 
-                    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                    <!-- Expense Categories (Visible to Admin only) -->
+                    @if (User.IsInRole("Admin"))
                     {
                         <li class="side-nav-item">
-                            <a href="@Url.Action("Index", "Expense")" class="side-nav-link" style="text-decoration:none !important">
-                                <i class="ri-money-dollar-circle-line"></i> <!-- Money icon for expenses -->
+                            <a href="@Url.Action("Index", "ExpenseCategory")" class="side-nav-link" style="text-decoration:none !important">
+                                <i class="ri-list-check-2"></i> <!-- Categories/tags icon -->
                                 <span class="badge bg-success float-end"></span>
-                                <span>Expense</span>
+                                <span>Expense Categories</span>
                             </a>
                         </li>
                     }
@@ -286,35 +298,7 @@
                         </li>
                     }
                     <!-- Expenses Dropdown (Visible to Admin, Manager, and Staff) -->
-                    @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Staff"))
-                    {
-                        <li class="side-nav-item">
-                            <a data-bs-toggle="collapse" href="#expensesMenu" class="side-nav-link" style="text-decoration:none !important">
-                                <i class="ri-money-dollar-circle-line"></i> <!-- Money/Dollar icon -->
-                                <span>Expenses</span>
-                                <i class="ri-arrow-down-s-line side-nav-arrow"></i>
-                            </a>
-                            <div class="collapse" id="expensesMenu">
-                                <ul class="side-nav-second-level">
-                                    <li>
-                                        <a href="@Url.Action("Index", "Expenses")">All Expenses</a>
-                                    </li>
-                                    @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Staff"))
-                                    {
-                                        <li>
-                                            <a href="@Url.Action("Create", "Expenses")">Add Expense</a>
-                                        </li>
-                                    }
-                                    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
-                                    {
-                                        <li>
-                                            <a href="@Url.Action("Index", "ExpenseCategories")">Categories</a>
-                                        </li>
-                                    }
-                                </ul>
-                            </div>
-                        </li>
-                    }
+                   
                     <!-- Booking (Visible to Admin, Manager, and Member) -->
                     @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Member"))
                     {

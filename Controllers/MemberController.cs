@@ -4,199 +4,351 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GymManagement.Models.Repository.IRepositry;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Data.SqlClient; // Updated namespace
+using Microsoft.Data.SqlClient;
+using System;
+using System.Linq;
+using Microsoft.Extensions.Logging;
 
 namespace GymManagement.Controllers
 {
     public class MemberController : Controller
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ILogger<MemberController> _logger;
 
-        public MemberController(IUnitOfWork unitOfWork)
+        public MemberController(IUnitOfWork unitOfWork, ILogger<MemberController> logger)
         {
             _unitOfWork = unitOfWork;
+            _logger = logger;
         }
 
-        public IActionResult Dashboard()
-        {
-            return View(); // Create a Dashboard.cshtml view in Views/Member
-        }
-
-        // GET: Member/Index
         public async Task<IActionResult> Index(string searchString)
         {
-            // Fetch all members along with their associated Trainer and Subscription details
-            var members = await _unitOfWork.Member.GetAllAsync(includeProperties: "Trainer,Subscription");
-
-            // Apply search filter if a search string is provided
-            if (!string.IsNullOrEmpty(searchString))
+            try
             {
-                members = members.Where(m =>
-                    m.FullName.Contains(searchString, StringComparison.OrdinalIgnoreCase) ||
-                    m.Email.Contains(searchString, StringComparison.OrdinalIgnoreCase) ||
-                    m.PhoneNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase)
-                );
-            }
+                var members = await _unitOfWork.Member.GetAllAsync(includeProperties: "Trainer,Subscription,Payments");
 
-            // Pass the current search string to the view
-            ViewData["CurrentFilter"] = searchString;
-
-            return View(members);
-        }
-
-        // GET: Member/Upsert/5
-        // GET: Member/Upsert
-        public async Task<IActionResult> Upsert(int? id)
-        {
-            Member member = new Member();
-
-            // Get the list of trainers and subscriptions to populate the dropdowns
-            ViewBag.Trainers = new SelectList(await _unitOfWork.Trainer.GetAllAsync(), "Id", "FullName");
-            ViewBag.Subscriptions = new SelectList(await _unitOfWork.Subscription.GetAllAsync(), "Id", "PackageName");
-
-            if (id == null || id == 0)
-            {
-                // Create mode: If id is not provided, we are in the "create" mode
-                return PartialView("_Upsert", member); // Return the _Upsert view (modal) for creation
-            }
-            else
-            {
-                // Edit mode: Fetch the existing member to edit
-                member = await _unitOfWork.Member.GetAsync(id.Value);
-                if (member == null)
+                if (!string.IsNullOrEmpty(searchString))
                 {
-                    return NotFound();
+                    members = members.Where(m =>
+                        m.FullName.Contains(searchString, StringComparison.OrdinalIgnoreCase) ||
+                        (m.Email != null && m.Email.Contains(searchString, StringComparison.OrdinalIgnoreCase)) ||
+                        m.PhoneNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase));
                 }
 
-                return PartialView("_Upsert", member); // Return the _Upsert view (modal) for editing
+                // Auto-update member status
+                foreach (var member in members.Where(m => m.EndDate.HasValue))
+                {
+                    bool shouldBeActive = member.EndDate > DateTime.UtcNow;
+                    if (member.IsActive != shouldBeActive)
+                    {
+                        member.IsActive = shouldBeActive;
+                        _unitOfWork.Member.Update(member);
+                    }
+                }
+                await _unitOfWork.SaveAsync();
+
+                ViewData["CurrentFilter"] = searchString;
+                return View(members);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading member index");
+                TempData["error"] = "Error loading members. Please try again.";
+                return RedirectToAction("Index", "Home");
             }
         }
 
-        // POST: Member/Upsert
+        public async Task<IActionResult> Upsert(int? id)
+        {
+            try
+            {
+                var member = id == null ? new Member() : await _unitOfWork.Member.GetAsync(id.Value);
+                if (member == null) return NotFound();
+
+                await LoadDropdowns();
+                return PartialView("_Upsert", member);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading member upsert form");
+                return StatusCode(500, "Error loading form");
+            }
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Upsert(Member member, bool noTrainer)
         {
-            if (ModelState.IsValid)
+            try
             {
-                try
+                // Custom validation for discount fields
+                if (member.HasDiscount &&
+                    member.DiscountPercentage == 0 &&
+                    member.DiscountAmount == 0)
                 {
-                    // If "No Trainer" checkbox is checked, set TrainerId to null
-                    if (noTrainer)
-                    {
-                        member.TrainerId = null;
-                    }
+                    ModelState.AddModelError("", "Either discount percentage or amount is required when discount is applied");
+                }
 
-                    // Check if it's a new member or an existing one
-                    if (member.Id == 0)
+                if (ModelState.IsValid)
+                {
+                    Member existingMember = null;
+                    int? originalSubscriptionId = null;
+
+                    if (member.Id != 0)
                     {
-                        // Create new member
-                        await _unitOfWork.Member.AddAsync(member);
-                        TempData["success"] = "Member created successfully!";
+                        // Get tracked entity from database
+                        existingMember = await _unitOfWork.Member.GetAsync(member.Id);
+                        if (existingMember == null) return NotFound();
+                        originalSubscriptionId = existingMember.SubscriptionId;
+
+                        // Update tracked entity's properties from input model
+                        existingMember.FullName = member.FullName;
+                        existingMember.Gender = member.Gender;
+                        existingMember.Email = member.Email;
+                        existingMember.PhoneNumber = member.PhoneNumber;
+                        existingMember.Address = member.Address;
+                        existingMember.EmergencyContactName = member.EmergencyContactName;
+                        existingMember.EmergencyContactNumber = member.EmergencyContactNumber;
+                        existingMember.SubscriptionId = member.SubscriptionId;
+                        existingMember.HasDiscount = member.HasDiscount;
+                        existingMember.DiscountPercentage = member.DiscountPercentage;
+                        existingMember.DiscountAmount = member.DiscountAmount;
+                        existingMember.DiscountStartDate = member.DiscountStartDate;
+                        existingMember.DiscountEndDate = member.DiscountEndDate;
+                        existingMember.DiscountReason = member.DiscountReason;
+
+                        // Handle trainer selection
+                        if (noTrainer)
+                        {
+                            existingMember.TrainerId = null;
+                            existingMember.NoTrainer = true;
+                        }
+                        else
+                        {
+                            existingMember.TrainerId = member.TrainerId;
+                            existingMember.NoTrainer = false;
+                        }
+
+                        // Update the tracked entity
+                        _unitOfWork.Member.Update(existingMember);
                     }
                     else
                     {
-                        // Update existing member
-                        _unitOfWork.Member.Update(member);
-                        TempData["success"] = "Member updated successfully!";
+                        // Handle new member creation
+                        member.JoinDate = DateTime.UtcNow;
+
+                        if (noTrainer)
+                        {
+                            member.TrainerId = null;
+                            member.NoTrainer = true;
+                        }
+                        else
+                        {
+                            member.NoTrainer = false;
+                        }
+
+                        await _unitOfWork.Member.AddAsync(member);
                     }
 
-                    // Save changes asynchronously
                     await _unitOfWork.SaveAsync();
 
-                    if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                    // Handle subscription and payments
+                    var currentSubscriptionId = member.Id != 0 ? existingMember?.SubscriptionId : member.SubscriptionId;
+                    if (currentSubscriptionId.HasValue)
                     {
-                        // Return JSON response for AJAX requests
-                        return Json(new { success = true });
+                        var subscription = await _unitOfWork.Subscription.GetAsync(currentSubscriptionId.Value);
+                        if (subscription == null)
+                        {
+                            ModelState.AddModelError("SubscriptionId", "Invalid subscription selected");
+                            await LoadDropdowns();
+                            return PartialView("_Upsert", member);
+                        }
+
+                        var subscriptionChanged = originalSubscriptionId != currentSubscriptionId;
+                        if (subscriptionChanged || member.Id == 0)
+                        {
+                            var currentMember = member.Id != 0 ? existingMember : member;
+                            var payment = member.Id == 0
+                                ? currentMember.CreateInitialPayment()
+                                : currentMember.CreateRenewalPayment();
+
+                            if (payment == null)
+                            {
+                                ModelState.AddModelError("", "Failed to create payment");
+                                await LoadDropdowns();
+                                return PartialView("_Upsert", member);
+                            }
+
+                            await _unitOfWork.Payment.AddAsync(payment);
+                            await _unitOfWork.SaveAsync();
+                        }
                     }
 
-                    // Redirect to the Index view after saving
-                    return RedirectToAction(nameof(Index));
-                }
-                catch (DbUpdateException ex)
-                {
-                    if (ex.InnerException is SqlException sqlEx && (sqlEx.Number == 2601 || sqlEx.Number == 2627))
+                    return Json(new
                     {
-                        // Handle unique constraint violation
-                        ModelState.AddModelError("", "Email or phone number already exists.");
+                        success = true,
+                        message = $"Member {(member.Id == 0 ? "created" : "updated")} successfully!",
+                        redirectUrl = Url.Action("Index")
+                    });
+                }
+
+                await LoadDropdowns();
+                return PartialView("_Upsert", member);
+            }
+            catch (DbUpdateException ex)
+            {
+                _logger.LogError(ex, "Database error saving member");
+
+                if (ex.InnerException is SqlException sqlEx)
+                {
+                    if (sqlEx.Number == 2601 || sqlEx.Number == 2627)
+                    {
+                        ModelState.AddModelError("Email", "A member with this email already exists.");
+                        ModelState.AddModelError("PhoneNumber", "A member with this phone number already exists.");
                     }
                     else
                     {
-                        ModelState.AddModelError("", "An error occurred while saving the member.");
+                        ModelState.AddModelError("", "Database error saving member. Please try again.");
                     }
                 }
-            }
+                else
+                {
+                    ModelState.AddModelError("", "Error saving member. Please try again.");
+                }
 
-            // If validation fails, return the view with current member data to show validation errors
-            ViewBag.Trainers = new SelectList(await _unitOfWork.Trainer.GetAllAsync(), "Id", "FullName");
-            ViewBag.Subscriptions = new SelectList(await _unitOfWork.Subscription.GetAllAsync(), "Id", "PackageName");
-
-            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
-            {
-                // Return partial view with validation errors for AJAX requests
+                await LoadDropdowns();
                 return PartialView("_Upsert", member);
             }
-
-            return View(member);
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error saving member");
+                ModelState.AddModelError("", "An unexpected error occurred. Please try again.");
+                await LoadDropdowns();
+                return PartialView("_Upsert", member);
+            }
         }
 
-        // GET: Member/Delete/5
+        private async Task LoadDropdowns()
+        {
+            try
+            {
+                ViewBag.Trainers = new SelectList(
+                    await _unitOfWork.Trainer.GetAllAsync(),
+                    "Id",
+                    "FullName");
+
+                ViewBag.Subscriptions = new SelectList(
+                    await _unitOfWork.Subscription.GetAllAsync(),
+                    "Id",
+                    "PackageName");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading dropdown data");
+                ViewBag.Trainers = new SelectList(Enumerable.Empty<SelectListItem>());
+                ViewBag.Subscriptions = new SelectList(Enumerable.Empty<SelectListItem>());
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> RenewSubscription(int memberId)
+        {
+            try
+            {
+                var member = await _unitOfWork.Member.GetAsync(memberId);
+                if (member == null) return NotFound();
+
+                if (!member.SubscriptionId.HasValue)
+                    return BadRequest("Member has no active subscription");
+
+                var payment = member.CreateRenewalPayment();
+                await _unitOfWork.Payment.AddAsync(payment);
+                await _unitOfWork.SaveAsync();
+
+                return Json(new
+                {
+                    success = true,
+                    newExpiryDate = payment.ExpiryDate.ToString("d"),
+                    daysRemaining = (payment.ExpiryDate - DateTime.UtcNow).Days
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error renewing subscription");
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Error renewing subscription"
+                });
+            }
+        }
         public async Task<IActionResult> Delete(int id)
         {
-            var member = await _unitOfWork.Member.GetFirstOrDefaultAsync(
-                m => m.Id == id,
-                includeProperties: "Trainer,Subscription"); // Include related entities
-
-            if (member == null)
+            try
             {
-                return NotFound();
-            }
+                var member = await _unitOfWork.Member.GetFirstOrDefaultAsync(
+                    m => m.Id == id,
+                    includeProperties: "Trainer,Subscription,Payments");
 
-            return PartialView("_DeletePartial", member); // Return a partial view for the modal
+                if (member == null) return NotFound();
+
+                return PartialView("_DeletePartial", member);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading delete confirmation");
+                return StatusCode(500, "Error loading delete confirmation");
+            }
         }
 
-        // POST: Member/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            // Fetch the member by ID to ensure it exists before deletion
-            var member = await _unitOfWork.Member.GetAsync(id);
-            if (member == null)
+            try
             {
-                return NotFound();  // If member not found, return NotFound status
+                var member = await _unitOfWork.Member.GetAsync(id);
+                if (member == null)
+                {
+                    return Json(new { success = false, message = "Member not found" });
+                }
+
+                _unitOfWork.Member.Remove(member);
+                await _unitOfWork.SaveAsync();
+
+                // Instead of returning Json with redirect URL, redirect to the index page directly
+                return RedirectToAction("Index"); // Redirects to the Index page
             }
-
-            // Delete the member from the database
-            _unitOfWork.Member.Remove(member);
-            await _unitOfWork.SaveAsync();  // Commit the deletion
-
-            // Set TempData for success message
-            TempData["success"] = "Member deleted successfully!";
-
-            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            catch (Exception ex)
             {
-                // Return JSON response for AJAX requests
-                return Json(new { success = true });
+                _logger.LogError(ex, "Error deleting member");
+                return Json(new
+                {
+                    success = false,
+                    message = "Error deleting member: " + ex.Message
+                });
             }
-
-            // Redirect back to the index page with the updated list
-            return RedirectToAction(nameof(Index));
         }
 
-        // GET: Member/Details/5
         public async Task<IActionResult> Details(int id)
         {
-            var member = await _unitOfWork.Member.GetFirstOrDefaultAsync(
-                m => m.Id == id,
-                includeProperties: "Trainer,Subscription");
-
-            if (member == null)
+            try
             {
-                return NotFound();
-            }
+                var member = await _unitOfWork.Member.GetFirstOrDefaultAsync(
+                    m => m.Id == id,
+                    includeProperties: "Trainer,Subscription,Payments");
 
-            return View(member);
+                if (member == null) return NotFound();
+
+                return View(member);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading member details");
+                TempData["error"] = "Error loading member details";
+                return RedirectToAction("Index");
+            }
         }
     }
 }

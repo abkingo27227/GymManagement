@@ -140,7 +140,7 @@ async Task SeedRolesAndAdminAsync(RoleManager<IdentityRole> roleManager, UserMan
     // Create roles if they don't exist.
     foreach (var role in roles)
     {
-        if (!await roleManager.RoleExistsAsync(role))
+         if (!await roleManager.RoleExistsAsync(role))
         {
             var identityRole = new IdentityRole(role);
             await roleManager.CreateAsync(identityRole);

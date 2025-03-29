@@ -1,113 +1,177 @@
-﻿@model IEnumerable<GymManagement.Models.PaymentViewModel>
-
+﻿@model IEnumerable<Payment>
 @{
     ViewData["Title"] = "Payments";
+    var statusFilter = ViewData["StatusFilter"]?.ToString();
 }
 
-<div class="card shadow">
-    <div class="card-header bg-primary text-white">
-        <div class="row align-items-center">
-            <div class="col">
-                <h2 class="mb-0">Payments</h2>
-            </div>
-            <div class="col-auto">
-                <form class="form-inline">
-                    <div class="form-check mr-3">
-                        <input class="form-check-input" type="checkbox" id="showExpired"
-                               name="showExpired" value="true" @(ViewData["ShowExpired"].ToString() == "True" ? "checked" : "") />
-                        <label class="form-check-label" for="showExpired">Show Expired</label>
-                    </div>
-                    <div class="input-group">
-                        <input type="text" class="form-control" name="searchString"
-                               value="@ViewData["CurrentFilter"]" placeholder="Search..." />
-                        <div class="input-group-append">
-                            <button class="btn btn-outline-light" type="submit">
-                                <i class="fas fa-search"></i>
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Payment Management</h1>
+        <div>
+            <button class="btn btn-primary" id="processExpiredBtn"
+                    data-bs-toggle="tooltip" title="Process all expired subscriptions">
+                <i class="fas fa-sync-alt me-2"></i>Process Expired
+            </button>
         </div>
     </div>
-    <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-hover table-striped">
-                <thead class="thead-light">
-                    <tr>
-                        <th>Member</th>
-                        <th>Subscription</th>
-                        <th>Payment Date</th>
-                        <th>Amount</th>
-                        <th>Expiry Date</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model)
-                    {
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Renewal Status Overview</h5>
+            <div class="btn-group">
+                <a asp-action="Index" class="btn @(string.IsNullOrEmpty(statusFilter) ? "btn-primary" : "btn-outline-primary")">
+                    All (@Model.Count())
+                </a>
+                <a asp-action="Index" asp-route-statusFilter="Active"
+                   class="btn @(statusFilter == "Active" ? "btn-primary" : "btn-outline-primary")">
+                    Active (@Model.Count(p => p.Status == PaymentStatus.Active))
+                </a>
+                <a asp-action="Index" asp-route-statusFilter="UpcomingRenewal"
+                   class="btn @(statusFilter == "UpcomingRenewal" ? "btn-primary" : "btn-outline-primary")">
+                    Upcoming (@Model.Count(p => p.Status == PaymentStatus.UpcomingRenewal))
+                </a>
+                <a asp-action="Index" asp-route-statusFilter="Expired"
+                   class="btn @(statusFilter == "Expired" ? "btn-primary" : "btn-outline-primary")">
+                    Expired (@Model.Count(p => p.Status == PaymentStatus.Expired))
+                </a>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <partial name="_UpcomingRenewalsPartial" model="Model.Where(p => p.Status == PaymentStatus.UpcomingRenewal).ToList()" />
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
                         <tr>
-                            <td>@item.MemberName</td>
-                            <td>@item.SubscriptionName</td>
-                            <td>@item.PaymentDate.ToShortDateString()</td>
-                            <td>@item.Amount.ToString("C")</td>
-                            <td>@item.ExpiryDate.ToShortDateString()</td>
-                            <td>
-                                @if (item.IsExpired)
-                                {
-                                    <span class="badge badge-danger">Expired</span>
-                                }
-                                else
-                                {
-                                    <span class="badge badge-success">Active</span>
-                                }
-                            </td>
-                            <td>
-                                <div class="btn-group" role="group">
-                                    <a asp-action="GetDetails" asp-route-id="@item.Id"
-                                       class="btn btn-info btn-sm" data-toggle="modal" data-target="#modal">
-                                        <i class="fas fa-eye"></i>
-                                    </a>
-                                    @if (item.IsExpired)
-                                    {
-                                        <a asp-action="GetRenewalForm" asp-route-id="@item.Id"
-                                           class="btn btn-success btn-sm" data-toggle="modal" data-target="#modal">
-                                            <i class="fas fa-sync-alt"></i> Renew
-                                        </a>
-                                    }
-                                    <a asp-action="Delete" asp-route-id="@item.Id"
-                                       class="btn btn-danger btn-sm" data-toggle="modal" data-target="#modal">
-                                        <i class="fas fa-trash"></i>
-                                    </a>
-                                </div>
-                            </td>
+                            <th>Member</th>
+                            <th>Subscription</th>
+                            <th class="text-end">Amount</th>
+                            <th>Payment Date</th>
+                            <th>Expiry Date</th>
+                            <th>Status</th>
+                            <th class="text-center">Actions</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @foreach (var payment in Model.OrderByDescending(p => p.ExpiryDate))
+                        {
+                            <tr class="@(payment.IsExpired ? "table-danger" : payment.IsUpcomingRenewal ? "table-warning" : "")">
+                                <td>@payment.Member?.FullName</td>
+                                <td>@payment.Subscription?.PackageName</td>
+                                <td class="text-end">@payment.Amount.ToString("C")</td>
+                                <td>@payment.PaymentDate.ToString("d")</td>
+                                <td>@payment.ExpiryDate.ToString("d")</td>
+                               
+                                <td class="text-center">
+                                    <div class="btn-group">
+                                        <button class="btn btn-sm btn-outline-info view-details"
+                                                data-id="@payment.Id" data-bs-toggle="tooltip" title="View details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        @if (payment.IsExpired || payment.IsUpcomingRenewal)
+                                        {
+                                            <button class="btn btn-sm btn-outline-primary renew-payment"
+                                                    data-id="@payment.Id" data-bs-toggle="tooltip" title="Renew subscription">
+                                                <i class="fas fa-redo"></i>
+                                            </button>
+                                        }
+                                        <button class="btn btn-sm btn-outline-danger delete-payment"
+                                                data-id="@payment.Id" data-bs-toggle="tooltip" title="Delete payment">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>
 
-<div id="modal" class="modal fade" tabindex="-1" role="dialog">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
-            <!-- Content loaded via AJAX -->
-        </div>
-    </div>
-</div>
+<div id="modal-container"></div>
+
+@section Styles {
+    <style>
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+            .status-indicator.Active {
+                background-color: #28a745;
+            }
+
+            .status-indicator.UpcomingRenewal {
+                background-color: #ffc107;
+            }
+
+            .status-indicator.Expired {
+                background-color: #dc3545;
+            }
+    </style>
+}
 
 @section Scripts {
     <script>
-        $(function () {
-            $('a[data-toggle="modal"]').click(function (e) {
-                e.preventDefault();
-                var url = $(this).attr('href');
-                $('.modal-content').load(url, function () {
-                    $('#modal').modal('show');
+        $(document).ready(function () {
+            // Initialize tooltips
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.forEach(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+
+            // Process expired subscriptions
+            $('#processExpiredBtn').click(function () {
+                $.post('@Url.Action("ProcessExpiredSubscriptions")', function (response) {
+                    if (response.success) {
+                        toastr.success(`Processed ${response.count} subscriptions: ${response.notifications.join(', ')}`);
+                        setTimeout(() => location.reload(), 1500);
+                    }
                 });
             });
+
+            // Renew payment handler
+            $(document).on('click', '.renew-payment', function () {
+                const paymentId = $(this).data('id');
+                $.get('@Url.Action("GetRenewalForm")', { id: paymentId }, function (data) {
+                    $('#modal-container').html(data).modal('show');
+                });
+            });
+
+            // View details handler
+            $(document).on('click', '.view-details', function () {
+                const paymentId = $(this).data('id');
+                $.get('@Url.Action("GetDetails")', { id: paymentId }, function (data) {
+                    $('#modal-container').html(data).modal('show');
+                });
+            });
+
+            // Delete payment handler
+            $(document).on('click', '.delete-payment', function () {
+                const paymentId = $(this).data('id');
+                if (confirm('Are you sure you want to delete this payment record?')) {
+                    $.post('@Url.Action("Delete")', { id: paymentId }, function (response) {
+                        if (response.success) {
+                            toastr.success(response.message);
+                            setTimeout(() => location.reload(), 1000);
+                        }
+                    });
+                }
+            });
         });
+
+        function GetStatusClass(status) {
+            switch (status) {
+                case 0: return 'Active';
+                case 1: return 'UpcomingRenewal';
+                case 2: return 'Expired';
+                default: return '';
+            }
+        }
     </script>
 }

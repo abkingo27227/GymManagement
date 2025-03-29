@@ -1,11 +1,12 @@
-﻿
-using System;
+﻿using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using GymManagement.Models;
 using GymManagement.Data;
+using System.Collections.Generic;
+using GymManagement.ViewModels;
 
 namespace GymManagement.Controllers
 {
@@ -18,7 +19,7 @@ namespace GymManagement.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index(string searchString, bool? showExpired)
+        public async Task<IActionResult> Index(string searchString, PaymentStatus? statusFilter)
         {
             var paymentsQuery = _context.Payments
                 .Include(p => p.Member)
@@ -33,40 +34,66 @@ namespace GymManagement.Controllers
                     p.Subscription.PackageName.Contains(searchString));
             }
 
-            if (showExpired.HasValue && showExpired.Value)
+            var now = DateTime.UtcNow;
+            if (statusFilter.HasValue)
             {
-                paymentsQuery = paymentsQuery.Where(p => p.ExpiryDate < DateTime.UtcNow);
+                paymentsQuery = statusFilter.Value switch
+                {
+                    PaymentStatus.Active => paymentsQuery.Where(p => p.ExpiryDate > now.AddDays(7)),
+                    PaymentStatus.UpcomingRenewal => paymentsQuery.Where(p => p.ExpiryDate <= now.AddDays(7)
+                                                                        && p.ExpiryDate >= now),
+                    PaymentStatus.Expired => paymentsQuery.Where(p => p.ExpiryDate < now),
+                    _ => paymentsQuery
+                };
             }
 
             var payments = await paymentsQuery
                 .OrderByDescending(p => p.ExpiryDate)
-                .Select(p => new PaymentViewModel
-                {
-                    Id = p.Id,
-                    MemberId = p.MemberId,
-                    MemberName = p.Member.FullName,
-                    SubscriptionId = p.SubscriptionId,
-                    SubscriptionName = p.Subscription.PackageName,
-                    SubscriptionPrice = p.Subscription.Price,
-                    SubscriptionDuration = p.Subscription.DurationInMonths,
-                    PaymentDate = p.PaymentDate,
-                    ExpiryDate = p.ExpiryDate,
-                    Amount = p.Amount,
-                    PaymentMethod = p.PaymentMethod,
-                    IsExpired = p.IsExpired,
-                    IsRenewal = p.IsRenewal,
-                    OriginalPaymentId = p.OriginalPaymentId,
-                    Notes = p.Notes
-                })
                 .ToListAsync();
 
             ViewData["CurrentFilter"] = searchString;
-            ViewData["ShowExpired"] = showExpired ?? false;
+            ViewData["StatusFilter"] = statusFilter;
 
             return View(payments);
         }
 
-        public async Task<IActionResult> GetRenewalForm(int id)
+        public async Task<IActionResult> ProcessExpiredSubscriptions()
+        {
+            var now = DateTime.UtcNow;
+            var expiredPayments = await _context.Payments
+                .Where(p => p.ExpiryDate < now && !p.IsRenewal)
+                .Include(p => p.Member)
+                .Include(p => p.Subscription)
+                .ToListAsync();
+
+            var renewalPayments = new List<Payment>();
+            var notificationList = new List<string>();
+
+            foreach (var payment in expiredPayments)
+            {
+                var renewal = payment.CreateRenewal();
+                renewalPayments.Add(renewal);
+                notificationList.Add($"Created renewal for {payment.Member.FullName}'s {payment.Subscription.PackageName} subscription");
+
+                // Update member's end date
+                payment.Member.EndDate = renewal.ExpiryDate;
+            }
+
+            if (renewalPayments.Any())
+            {
+                await _context.Payments.AddRangeAsync(renewalPayments);
+                await _context.SaveChangesAsync();
+            }
+
+            return Json(new
+            {
+                success = true,
+                count = renewalPayments.Count,
+                notifications = notificationList
+            });
+        }
+
+        public async Task<IActionResult> AutoRenew(int id)
         {
             var originalPayment = await _context.Payments
                 .Include(p => p.Member)
@@ -75,26 +102,20 @@ namespace GymManagement.Controllers
 
             if (originalPayment == null) return NotFound();
 
-            var renewalPayment = new PaymentViewModel
+            var renewalPayment = originalPayment.CreateRenewal();
+            _context.Payments.Add(renewalPayment);
+
+            // Update member's end date
+            originalPayment.Member.EndDate = renewalPayment.ExpiryDate;
+
+            await _context.SaveChangesAsync();
+
+            return Json(new
             {
-                MemberId = originalPayment.MemberId,
-                MemberName = originalPayment.Member.FullName,
-                PaymentDate = DateTime.UtcNow,
-                SubscriptionId = originalPayment.SubscriptionId,
-                SubscriptionName = originalPayment.Subscription.PackageName,
-                SubscriptionPrice = originalPayment.Subscription.Price,
-                SubscriptionDuration = originalPayment.Subscription.DurationInMonths,
-                Amount = originalPayment.Amount,
-                PaymentMethod = originalPayment.PaymentMethod,
-                IsRenewal = true,
-                OriginalPaymentId = originalPayment.Id,
-                Notes = $"Renewal of payment #{originalPayment.Id}",
-                AvailableSubscriptions = await _context.Subscriptions.ToListAsync()
-            };
-
-            renewalPayment.ExpiryDate = renewalPayment.PaymentDate.AddMonths(renewalPayment.SubscriptionDuration);
-
-            return PartialView("_RenewalModalPartial", renewalPayment);
+                success = true,
+                message = $"Subscription for {originalPayment.Member.FullName} automatically renewed",
+                newExpiryDate = renewalPayment.ExpiryDate.ToString("d")
+            });
         }
 
         [HttpPost]
@@ -106,26 +127,32 @@ namespace GymManagement.Controllers
                 var subscription = await _context.Subscriptions.FindAsync(paymentVM.SubscriptionId);
                 if (subscription == null) return NotFound("Selected subscription not found");
 
-                var member = await _context.Members
-                    .Include(m => m.Payments)
-                    .FirstOrDefaultAsync(m => m.Id == paymentVM.MemberId);
-
+                var member = await _context.Members.FindAsync(paymentVM.MemberId);
                 if (member == null) return NotFound("Member not found");
+
+                // Calculate discounted price
+                var finalPrice = subscription.CalculateFinalPrice();
+                var discountedPrice = member.ApplyDiscountToPrice(finalPrice);
 
                 var newPayment = new Payment
                 {
                     MemberId = paymentVM.MemberId,
                     SubscriptionId = paymentVM.SubscriptionId,
                     PaymentDate = paymentVM.PaymentDate,
-                    ExpiryDate = paymentVM.PaymentDate.AddMonths(subscription.DurationInMonths),
-                    Amount = member.ApplyDiscountToPrice(subscription.Price),
+                    DurationInMonths = subscription.DurationInMonths,
+                    Amount = discountedPrice,
                     PaymentMethod = paymentVM.PaymentMethod,
                     Notes = paymentVM.Notes,
                     IsRenewal = paymentVM.IsRenewal,
                     OriginalPaymentId = paymentVM.OriginalPaymentId
                 };
+                newPayment.CalculateExpiryDate();
 
                 _context.Payments.Add(newPayment);
+
+                // Update member's end date
+                member.EndDate = newPayment.ExpiryDate;
+
                 await _context.SaveChangesAsync();
 
                 return Json(new
@@ -139,7 +166,6 @@ namespace GymManagement.Controllers
             paymentVM.AvailableSubscriptions = await _context.Subscriptions.ToListAsync();
             return PartialView("_RenewalModalPartial", paymentVM);
         }
-
         public async Task<IActionResult> GetDetails(int id)
         {
             var payment = await _context.Payments
@@ -149,26 +175,7 @@ namespace GymManagement.Controllers
 
             if (payment == null) return NotFound();
 
-            var viewModel = new PaymentViewModel
-            {
-                Id = payment.Id,
-                MemberId = payment.MemberId,
-                MemberName = payment.Member.FullName,
-                SubscriptionId = payment.SubscriptionId,
-                SubscriptionName = payment.Subscription.PackageName,
-                SubscriptionPrice = payment.Subscription.Price,
-                SubscriptionDuration = payment.Subscription.DurationInMonths,
-                PaymentDate = payment.PaymentDate,
-                ExpiryDate = payment.ExpiryDate,
-                Amount = payment.Amount,
-                PaymentMethod = payment.PaymentMethod,
-                IsExpired = payment.IsExpired,
-                IsRenewal = payment.IsRenewal,
-                OriginalPaymentId = payment.OriginalPaymentId,
-                Notes = payment.Notes
-            };
-
-            return PartialView("_DetailsModalPartial", viewModel);
+            return PartialView("_DetailsModalPartial", payment);
         }
 
         [HttpPost]
@@ -183,5 +190,7 @@ namespace GymManagement.Controllers
 
             return Json(new { success = true, message = "Payment deleted successfully." });
         }
+
+        // Other actions remain unchanged...
     }
 }

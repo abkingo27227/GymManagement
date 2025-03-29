@@ -1,70 +1,87 @@
-﻿@model GymManagement.Models.PaymentViewModel
+﻿@model PaymentViewModel
 
-<div class="modal-header bg-primary text-white">
-    <h5 class="modal-title">Renew Subscription</h5>
-    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-        <span aria-hidden="true">&times;</span>
-    </button>
+<div class="modal fade" id="renewalModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Renew Subscription for @Model.MemberName</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="Renew" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Current Subscription</label>
+                        <input class="form-control" value="@Model.SubscriptionName" readonly>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Subscription Plan</label>
+                        <select asp-for="SubscriptionId" class="form-select"
+                                asp-items="@(new SelectList(Model.AvailableSubscriptions, "Id", "PackageName"))">
+                        </select>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Original Price</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input class="form-control" value="@Model.SubscriptionPrice" readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Discounted Price</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input asp-for="Amount" class="form-control"
+                                       value="@Model.SubscriptionPrice"
+                                       data-original-price="@Model.SubscriptionPrice">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Payment Method</label>
+                        <select asp-for="PaymentMethod" class="form-select">
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Notes</label>
+                        <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                    </div>
+
+                    <input type="hidden" asp-for="MemberId" />
+                    <input type="hidden" asp-for="OriginalPaymentId" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Confirm Renewal</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
-<form asp-action="Renew" method="post">
-    <div class="modal-body">
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-        <input type="hidden" asp-for="Id" />
-        <input type="hidden" asp-for="MemberId" />
-        <input type="hidden" asp-for="OriginalPaymentId" />
-        <input type="hidden" asp-for="IsRenewal" value="true" />
 
-        <div class="form-group">
-            <label asp-for="MemberName" class="control-label"></label>
-            <input asp-for="MemberName" class="form-control" readonly />
-        </div>
+<script>
+    $(document).ready(function() {
+        $('#SubscriptionId').change(function() {
+            const subId = $(this).val();
+            const originalPrice = $('option:selected', this).data('price');
+            $('#Amount').val(originalPrice).trigger('input');
+        });
 
-        <div class="form-group">
-            <label asp-for="SubscriptionId" class="control-label"></label>
-            <select asp-for="SubscriptionId" class="form-control" asp-items="@(new SelectList(Model.AvailableSubscriptions, "Id", "PackageName"))">
-                <option value="">-- Select Subscription --</option>
-            </select>
-            <span asp-validation-for="SubscriptionId" class="text-danger"></span>
-        </div>
-
-        <div class="form-group">
-            <label asp-for="PaymentDate" class="control-label"></label>
-            <input asp-for="PaymentDate" class="form-control" />
-            <span asp-validation-for="PaymentDate" class="text-danger"></span>
-        </div>
-
-        <div class="form-group">
-            <label asp-for="Amount" class="control-label"></label>
-            <input asp-for="Amount" class="form-control" />
-            <span asp-validation-for="Amount" class="text-danger"></span>
-        </div>
-
-        <div class="form-group">
-            <label asp-for="PaymentMethod" class="control-label"></label>
-            <select asp-for="PaymentMethod" class="form-control">
-                <option value="Cash">Cash</option>
-                <option value="Credit Card">Credit Card</option>
-                <option value="Bank Transfer">Bank Transfer</option>
-                <option value="Check">Check</option>
-                <option value="Other">Other</option>
-            </select>
-            <span asp-validation-for="PaymentMethod" class="text-danger"></span>
-        </div>
-
-        <div class="form-group">
-            <label asp-for="Notes" class="control-label"></label>
-            <textarea asp-for="Notes" class="form-control"></textarea>
-            <span asp-validation-for="Notes" class="text-danger"></span>
-        </div>
-    </div>
-    <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary">Renew</button>
-    </div>
-</form>
-
-@section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
-}
+        $('#Amount').on('input', function() {
+            const originalPrice = parseFloat($(this).data('original-price'));
+            const currentValue = parseFloat($(this).val()) || 0;
+            if (currentValue < originalPrice) {
+                $(this).addClass('is-invalid');
+            } else {
+                $(this).removeClass('is-invalid');
+            }
+        });
+    });
+</script>

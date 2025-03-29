@@ -32,5 +32,6 @@ namespace GymManagement.Models
         public int? OriginalPaymentId { get; set; }
         public string Notes { get; set; }
         public List<Subscription> AvailableSubscriptions { get; set; } = new List<Subscription>();
+        public List<Member> AvailableMembers { get; internal set; }
     }
 }

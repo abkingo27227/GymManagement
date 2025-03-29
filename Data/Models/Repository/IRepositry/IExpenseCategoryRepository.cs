@@ -10,8 +10,9 @@ namespace GymManagement.Models.Repository.IRepositry
     {
         Task<IEnumerable<ExpenseCategory>> GetActiveCategoriesAsync();
         Task<ExpenseCategory> GetByIdAsync(int id, params string[] includeProperties);
+        Task<IEnumerable<ExpenseCategory>> GetAllAsync();  // Already defined
 
-        // Add these methods to match the base repository
+        Task AddAsync(ExpenseCategory category);  // Add this line
         void Update(ExpenseCategory category);
         ExpenseCategory Get(Expression<Func<ExpenseCategory, bool>> filter);
         IEnumerable<ExpenseCategory> GetAll();

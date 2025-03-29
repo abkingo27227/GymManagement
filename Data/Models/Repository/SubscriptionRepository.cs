@@ -31,6 +31,12 @@ namespace GymManagement.Models.Repository
             return await query.ToListAsync();
         }
 
+        // New method implementation
+        public async Task<Subscription> GetAsync(int id)
+        {
+            return await _db.Subscriptions.FindAsync(id);
+        }
+
         public async Task<Subscription> GetFirstOrDefaultAsync(Func<Subscription, bool> predicate, string includeProperties = "")
         {
             IQueryable<Subscription> query = _db.Subscriptions;
@@ -43,10 +49,12 @@ namespace GymManagement.Models.Repository
             }
             return await Task.FromResult(query.FirstOrDefault(predicate));
         }
+
         public async Task<IEnumerable<Subscription>> GetAllAsync()
         {
             return await _db.Subscriptions.ToListAsync();
         }
+
         public async Task AddAsync(Subscription entity)
         {
             await _db.Subscriptions.AddAsync(entity);
@@ -61,6 +69,5 @@ namespace GymManagement.Models.Repository
         {
             _db.Subscriptions.Remove(entity);
         }
-
     }
 }
