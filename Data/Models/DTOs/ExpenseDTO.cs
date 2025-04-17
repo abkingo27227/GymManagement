@@ -16,8 +16,7 @@ namespace GymManagement.Models.DTOs
         public string RecurrenceInterval { get; set; }
         public int? RecurrenceFrequency { get; set; }
         public DateTime? RecurrenceEndDate { get; set; }
-        public ExpenseStatus Status { get; internal set; }
-
+      
 
     }
 }

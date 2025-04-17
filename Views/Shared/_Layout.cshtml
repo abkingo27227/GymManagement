@@ -154,12 +154,22 @@
         <!-- ========== Left Sidebar Start ========== -->
         <div class="leftside-menu">
             <!-- Brand Logo Light -->
-            <a href="@Url.Action("Index", "Home")" class="logo logo-light">
+           @*  <a href="@Url.Action("Index", "Home")" class="logo logo-light">
                 <span class="logo-lg">
                     <img src="~/img/Logo.png" alt="logo" />
                 </span>
                 <span class="logo-sm">
                     <img src="~/img/Logo.png" alt="small logo" />
+                    < /span>
+            </a> *@
+
+            <!-- Brand Logo Light -->
+            <a href="@Url.Action("Index", "Home")" class="logo logo-light">
+                <span class="logo-lg" style="font-weight: 700; font-size: 22px; color: #2A5CAA;">
+                    <span style="color: #FF6B35;">FIT</span>ZONE
+                </span>
+                <span class="logo-sm" style="font-weight: 700; font-size: 18px; color: #2A5CAA;">
+                    <span style="color: #FF6B35;">FZ</span>
                 </span>
             </a>
 
@@ -175,7 +185,6 @@
             <div class="button-close-fullsidebar">
                 <i class="ri-close-fill align-middle"></i>
             </div>
-
             <!-- Sidebar -->
             <div class="h-100" id="leftside-menu-container" data-simplebar>
                 <!--- Sidemenu -->
@@ -185,8 +194,7 @@
                     <!-- Dashboards (Visible to all roles) -->
                     <li class="side-nav-item">
                         <a href="@Url.Action("Index", "Home")" class="side-nav-link" style="text-decoration:none !important">
-                            <i class="uil-home-alt"></i>
-                            <span class="badge bg-success float-end"></span>
+                            <i class="uil-dashboard"></i>
                             <span>Dashboards</span>
                         </a>
                     </li>
@@ -196,8 +204,7 @@
                     {
                         <li class="side-nav-item">
                             <a href="@Url.Action("Index", "AccessType")" class="side-nav-link" style="text-decoration:none !important">
-                                <i class="ri-shield-keyhole-line"></i> <!-- Access control icon -->
-                                <span class="badge bg-success float-end"></span>
+                                <i class="uil-shield-check"></i>
                                 <span>Access Type</span>
                             </a>
                         </li>
@@ -208,8 +215,7 @@
                     {
                         <li class="side-nav-item">
                             <a href="@Url.Action("Index", "Subscription")" class="side-nav-link" style="text-decoration:none !important">
-                                <i class="ri-repeat-line"></i> <!-- Recurring event icon -->
-                                <span class="badge bg-success float-end"></span>
+                                <i class="uil-sync"></i>
                                 <span>Subscription</span>
                             </a>
                         </li>
@@ -220,20 +226,18 @@
                     {
                         <li class="side-nav-item">
                             <a href="@Url.Action("Index", "Member")" class="side-nav-link" style="text-decoration:none !important">
-                                <i class="ri-user-line"></i> <!-- User profile icon -->
-                                <span class="badge bg-success float-end"></span>
+                                <i class="uil-users-alt"></i>
                                 <span>Member</span>
                             </a>
                         </li>
                     }
 
-                    <!-- Trainer (Visible to Admin and Manager) -->
+                    <!-- Trainer (Visible to Admin, Manager, and Cashier) -->
                     @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Cashier"))
                     {
                         <li class="side-nav-item">
                             <a href="@Url.Action("Index", "Trainer")" class="side-nav-link" style="text-decoration:none !important">
-                                <i class="ri-run-line"></i> <!-- Fitness activity icon -->
-                                <span class="badge bg-success float-end"></span>
+                                <i class="uil-dumbbell"></i>
                                 <span>Trainer</span>
                             </a>
                         </li>
@@ -244,8 +248,7 @@
                     {
                         <li class="side-nav-item">
                             <a href="@Url.Action("Index", "Payment")" class="side-nav-link" style="text-decoration:none !important">
-                                <i class="ri-money-dollar-circle-line"></i> <!-- Currency icon -->
-                                <span class="badge bg-success float-end"></span>
+                                <i class="uil-invoice"></i>
                                 <span>Payment</span>
                             </a>
                         </li>
@@ -256,19 +259,18 @@
                     {
                         <li class="side-nav-item">
                             <a href="@Url.Action("Index", "GymClass")" class="side-nav-link" style="text-decoration:none !important">
-                                <i class="ri-list-check-2"></i> <!-- Schedule list icon -->
-                                <span class="badge bg-success float-end"></span>
+                                <i class="uil-schedule"></i>
                                 <span>Gym Class</span>
                             </a>
                         </li>
                     }
+
                     <!-- Expense (Visible to Accountant and Admin) -->
                     @if (User.IsInRole("Accountant") || User.IsInRole("Admin"))
                     {
                         <li class="side-nav-item">
                             <a href="@Url.Action("Index", "Expense")" class="side-nav-link" style="text-decoration:none !important">
-                                <i class="ri-money-dollar-circle-line"></i> <!-- Can use ri-wallet-line for expenses -->
-                                <span class="badge bg-success float-end"></span>
+                                <i class="uil-money-bill-stack"></i>
                                 <span>Expenses</span>
                             </a>
                         </li>
@@ -279,8 +281,7 @@
                     {
                         <li class="side-nav-item">
                             <a href="@Url.Action("Index", "ExpenseCategory")" class="side-nav-link" style="text-decoration:none !important">
-                                <i class="ri-list-check-2"></i> <!-- Categories/tags icon -->
-                                <span class="badge bg-success float-end"></span>
+                                <i class="uil-layer-group"></i>
                                 <span>Expense Categories</span>
                             </a>
                         </li>
@@ -291,83 +292,38 @@
                     {
                         <li class="side-nav-item">
                             <a href="@Url.Action("Index", "Attendance")" class="side-nav-link" style="text-decoration:none !important">
-                                <i class="ri-clipboard-line"></i> <!-- Checklist icon -->
-                                <span class="badge bg-success float-end"></span>
+                                <i class="uil-clipboard-notes"></i>
                                 <span>Attendance</span>
                             </a>
                         </li>
                     }
-                    <!-- Expenses Dropdown (Visible to Admin, Manager, and Staff) -->
-                   
+
                     <!-- Booking (Visible to Admin, Manager, and Member) -->
                     @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Member"))
                     {
                         <li class="side-nav-item">
                             <a href="@Url.Action("Index", "Booking")" class="side-nav-link" style="text-decoration:none !important">
-                                <i class="ri-calendar-check-line"></i> <!-- Calendar reservation icon -->
-                                <span class="badge bg-success float-end"></span>
+                                <i class="uil-calendar-alt"></i>
                                 <span>Booking</span>
                             </a>
                         </li>
                     }
-                    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+
+                    <!-- Reports (Visible to Admin, Manager, and Member) -->
+                    @if (User.IsInRole("Admin") || User.IsInRole("Manager") || User.IsInRole("Member"))
                     {
                         <li class="side-nav-item">
-                            <a data-bs-toggle="collapse" href="#reportsMenu" aria-expanded="false" aria-controls="reportsMenu" class="side-nav-link" style="text-decoration:none !important">
-                                <i class="ri-bar-chart-2-line"></i>
+                            <a href="@Url.Action("Index", "Reports")" class="side-nav-link" style="text-decoration:none !important">
+                                <i class="uil-chart-pie"></i>
                                 <span>Reports</span>
-                                <span class="menu-arrow"></span>
                             </a>
-                            <div class="collapse" id="reportsMenu">
-                                <ul class="side-nav-second-level">
-                                    <li>
-                                        <a href="@Url.Action("Index", "Reports")" style="text-decoration:none !important">
-                                            <i class="ri-dashboard-line"></i>
-                                            <span>Reports Dashboard</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="@Url.Action("FinancialSummary", "Reports")" style="text-decoration:none !important">
-                                            <i class="ri-wallet-3-line"></i>
-                                            <span>Financial Summary</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="@Url.Action("MembershipStats", "Reports")" style="text-decoration:none !important">
-                                            <i class="ri-user-line"></i>
-                                            <span>Membership Stats</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="@Url.Action("SubscriptionExpirations", "Reports")" style="text-decoration:none !important">
-                                            <i class="ri-calendar-event-line"></i>
-                                            <span>Subscription Expirations</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="@Url.Action("ExpenseSummary", "Reports")" style="text-decoration:none !important">
-                                            <i class="ri-money-dollar-circle-line"></i>
-                                            <span>Expense Reports</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="@Url.Action("ExpenseCategoryAnalysis", "Reports")" style="text-decoration:none !important">
-                                            <i class="ri-pie-chart-line"></i>
-                                            <span>Expense Analysis</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
                         </li>
                     }
-                    <!-- Additional sections (if needed) can go here -->
                 </ul>
                 <!--- End Sidemenu -->
 
                 <div class="clearfix"></div>
             </div>
-
-
         </div>
         <!-- ========== Left Sidebar End ========== -->
         <!-- ============================================================== -->
@@ -1285,7 +1241,7 @@
     }
 
  <!-- Add this in your layout file -->
-@* <script>
+<script>
     // Global inactivity timer
     (function () {
         let idleTimeout = 900000; // 15 minutes
@@ -1309,7 +1265,7 @@
         resetTimer();
     })();
 </script>
- *@
+
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
    
     @RenderSection("Styles", required: false)

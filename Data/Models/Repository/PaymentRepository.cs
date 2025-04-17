@@ -76,18 +76,48 @@ namespace GymManagement.Models.Repositry
             _context.Payments.Update(payment);
         }
 
+        // Methods for payment management
+        public async Task<IEnumerable<Payment>> GetPaymentsByMemberAsync(int memberId)
+        {
+            return await _context.Payments
+                .Where(p => p.MemberId == memberId)
+                .Include(p => p.Subscription)
+                .Include(p => p.Member)
+                .OrderByDescending(p => p.PaymentDate)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<Payment>> GetExpiredPaymentsAsync()
+        {
+            return await _context.Payments
+                .Where(p => p.ExpiryDate < DateTime.UtcNow && p.Status != PaymentStatus.Refunded)
+                .Include(p => p.Member)
+                .Include(p => p.Subscription)
+                .OrderBy(p => p.ExpiryDate)
+                .ToListAsync();
+        }
+
+        public async Task<Payment> GetLatestPaymentAsync(int memberId)
+        {
+            return await _context.Payments
+                .Where(p => p.MemberId == memberId)
+                .Include(p => p.Subscription)
+                .OrderByDescending(p => p.PaymentDate)
+                .FirstOrDefaultAsync();
+        }
+
         // Reporting methods implementation
         public async Task<decimal> GetTotalRevenueAsync(DateTime startDate, DateTime endDate)
         {
             return await _context.Payments
-                .Where(p => p.PaymentDate >= startDate && p.PaymentDate <= endDate)
+                .Where(p => p.PaymentDate >= startDate && p.PaymentDate <= endDate && p.Status == PaymentStatus.Paid)
                 .SumAsync(p => p.Amount);
         }
 
         public async Task<Dictionary<string, decimal>> GetRevenueBySubscriptionTypeAsync(DateTime startDate, DateTime endDate)
         {
             return await _context.Payments
-                .Where(p => p.PaymentDate >= startDate && p.PaymentDate <= endDate)
+                .Where(p => p.PaymentDate >= startDate && p.PaymentDate <= endDate && p.Status == PaymentStatus.Paid)
                 .Include(p => p.Subscription)
                 .GroupBy(p => p.Subscription.PackageName)
                 .Select(g => new { Type = g.Key, Total = g.Sum(p => p.Amount) })
@@ -100,11 +130,12 @@ namespace GymManagement.Models.Repositry
             var startDate = endDate.AddMonths(-months);
 
             return await _context.Payments
-                .Where(p => p.PaymentDate >= startDate && p.PaymentDate <= endDate)
+                .Where(p => p.PaymentDate >= startDate && p.PaymentDate <= endDate && p.Status == PaymentStatus.Paid)
                 .GroupBy(p => new { p.PaymentDate.Year, p.PaymentDate.Month })
                 .OrderBy(g => g.Key.Year)
                 .ThenBy(g => g.Key.Month)
-                .Select(g => new {
+                .Select(g => new
+                {
                     Period = $"{g.Key.Year}-{g.Key.Month:D2}",
                     Total = g.Sum(p => p.Amount)
                 })
@@ -114,7 +145,7 @@ namespace GymManagement.Models.Repositry
         public async Task<IEnumerable<Payment>> GetExpiringPaymentsAsync(DateTime startDate, DateTime endDate)
         {
             return await _context.Payments
-                .Where(p => p.ExpiryDate >= startDate && p.ExpiryDate <= endDate)
+                .Where(p => p.ExpiryDate >= startDate && p.ExpiryDate <= endDate && p.Status == PaymentStatus.Paid)
                 .Include(p => p.Member)
                 .Include(p => p.Subscription)
                 .OrderBy(p => p.ExpiryDate)
@@ -124,7 +155,7 @@ namespace GymManagement.Models.Repositry
         public async Task<Dictionary<string, int>> GetPaymentMethodDistributionAsync(DateTime startDate, DateTime endDate)
         {
             return await _context.Payments
-                .Where(p => p.PaymentDate >= startDate && p.PaymentDate <= endDate)
+                .Where(p => p.PaymentDate >= startDate && p.PaymentDate <= endDate && p.Status == PaymentStatus.Paid)
                 .GroupBy(p => p.PaymentMethod)
                 .Select(g => new { Method = g.Key, Count = g.Count() })
                 .ToDictionaryAsync(x => x.Method, x => x.Count);
@@ -134,8 +165,9 @@ namespace GymManagement.Models.Repositry
         {
             return await _context.Payments
                 .Where(p => p.PaymentDate >= startDate &&
-                           p.PaymentDate <= endDate &&
-                           p.IsRenewal)
+                            p.PaymentDate <= endDate &&
+                            p.IsRenewal &&
+                            p.Status == PaymentStatus.Paid)
                 .CountAsync();
         }
     }

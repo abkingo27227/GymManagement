@@ -1,0 +1,236 @@
+﻿@model IEnumerable<GymManagement.Models.Member>
+
+@{
+    ViewData["Title"] = "Expired Members";
+}
+
+<!-- Google Fonts Link for Poppins -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+<!-- Bootstrap 5 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- DataTables CSS -->
+<link href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+<!-- Toastr CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" />
+
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #f8f9fa;
+    }
+
+    .card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-header {
+        background-color: #335866;
+        color: white;
+        border-radius: 10px 10px 0 0 !important;
+        padding: 15px 20px;
+    }
+
+    h1 {
+        color: #335866;
+        font-weight: 600;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+
+    .btn-sm {
+        padding: 5px 10px;
+        border-radius: 6px;
+    }
+
+    .table th {
+        font-weight: 600;
+        color: #495057;
+        background-color: #f8f9fa;
+    }
+
+    .table td {
+        vertical-align: middle;
+    }
+
+    .status-expired {
+        color: #dc3545;
+    }
+
+    .member-actions {
+        white-space: nowrap;
+    }
+
+    .dataTables_length select,
+    .dataTables_filter input {
+        border-radius: 8px;
+        padding: 5px 10px;
+        border: 1px solid #ced4da;
+    }
+
+    .dataTables_info {
+        color: #6c757d;
+    }
+
+    .dataTables_paginate .paginate_button {
+        border-radius: 8px !important;
+        margin: 0 3px;
+        padding: 5px 10px;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-users me-2"></i>Expired Members</h1>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Payments
+        </a>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Expired Members List</h5>
+            <div class="d-flex">
+                <div class="input-group" style="width: 250px;">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" id="searchInput" class="form-control" placeholder="Search members...">
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="expiredMembersTable" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Subscription</th>
+                            <th>Last Expiry</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var member in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar me-3" style="width: 40px; height: 40px; background-color: #e9ecef; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-user text-muted"></i>
+                                        </div>
+                                        <div>
+                                            <strong>@member.FullName</strong>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@member.PhoneNumber</td>
+                                <td>@(member.Email ?? "No email")</td>
+                                <td>
+                                    @if (member.Subscription != null)
+                                    {
+                                        <div><strong>@member.Subscription.PackageName</strong></div>
+                                        <div class="text-muted small">@member.Subscription.DurationInMonths months</div>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning">No Subscription</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (member.SubscriptionExpiryDate.HasValue)
+                                    {
+                                        <span class="status-expired">@member.SubscriptionExpiryDate.Value.ToString("dd MMM yyyy")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">N/A</span>
+                                    }
+                                </td>
+                                <td class="member-actions">
+                                    @if (member.IsEligibleForRenewal())
+                                    {
+                                        <a asp-action="Renew" asp-route-memberId="@member.Id" class="btn btn-sm btn-outline-success" title="Renew">
+                                            <i class="fas fa-sync-alt"></i>
+                                        </a>
+                                    }
+                                    <button type="button" class="btn btn-sm btn-outline-info ms-1 viewMember" data-id="@member.Id" title="Details">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Member Modal -->
+<div class="modal fade" id="viewMemberModal" tabindex="-1" aria-labelledby="viewMemberModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title" id="viewMemberModalLabel">Member Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="viewMemberModalBody">
+                <!-- Member details will be loaded here via AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#expiredMembersTable').DataTable({
+                responsive: true,
+                dom: '<"top"lf>rt<"bottom"ip>',
+                language: {
+                    search: "_INPUT_",
+                    searchPlaceholder: "Search members...",
+                    lengthMenu: "Show _MENU_ members per page",
+                    info: "Showing _START_ to _END_ of _TOTAL_ members",
+                    infoEmpty: "No members found",
+                    infoFiltered: "(filtered from _MAX_ total members)"
+                },
+                columnDefs: [
+                    { orderable: false, targets: -1 }
+                ]
+            });
+
+            $('#searchInput').keyup(function () {
+                table.search($(this).val()).draw();
+            });
+
+            $(document).on("click", ".viewMember", function () {
+                var id = $(this).data("id");
+                $.get("/Member/Details/" + id, function (data) {
+                    $("#viewMemberModal .modal-body").html(data);
+                    $("#viewMemberModal").modal("show");
+                });
+            });
+        });
+    </script>
+}

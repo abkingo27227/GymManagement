@@ -136,5 +136,25 @@ namespace GymManagement.Controllers
             TempData["success"] = "Gym class deleted successfully!";
             return RedirectToAction(nameof(Index));
         }
+
+        // GET: GymClass/DetailsPartial/5
+        public async Task<IActionResult> DetailsPartial(int? id)
+        {
+            if (id == null || id == 0)
+            {
+                return NotFound();
+            }
+
+            var gymClass = await _context.GymClasses
+                .Include(g => g.Trainer)
+                .FirstOrDefaultAsync(g => g.Id == id);
+
+            if (gymClass == null)
+            {
+                return NotFound();
+            }
+
+            return PartialView("_GymClassDetailsPartial", gymClass);
+        }
     }
 }

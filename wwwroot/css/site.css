@@ -166,3 +166,215 @@ body {
         font-size: 1.2rem !important; /* Increase checkbox label size */
     }
 }
+
+/* Small Devices (Tablets, 576px and up) */
+@media (min-width: 576px) and (max-width: 767.98px) {
+    .container-fluid {
+        padding: 20px 15px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .header-section {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .btn-warning {
+        padding: 8px 15px;
+        font-size: 14px;
+    }
+
+    .card-header {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 15px;
+    }
+
+        .card-header h5 {
+            font-size: 16px;
+        }
+
+    .input-group {
+        max-width: 250px;
+    }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    .status-filter-buttons {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+        .status-filter-buttons .btn {
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+
+    .table th,
+    .table td {
+        font-size: 13px;
+        padding: 10px;
+    }
+
+    .avatar-initials {
+        width: 32px;
+        height: 32px;
+        font-size: 13px;
+    }
+
+    .btn-sm {
+        padding: 5px 10px;
+        font-size: 13px;
+    }
+
+    .dataTables_length select,
+    .dataTables_filter input {
+        font-size: 13px;
+        padding: 6px 10px;
+    }
+
+    .dataTables_info {
+        font-size: 13px;
+    }
+
+    .dataTables_paginate .paginate_button {
+        padding: 6px 10px;
+        font-size: 13px;
+    }
+
+    .modal-dialog {
+        max-width: 90%;
+        margin: 20px auto;
+    }
+}
+
+/* Responsive Table */
+@media (max-width: 768px) {
+    .table thead {
+        display: none;
+    }
+
+    .table,
+    .table tbody,
+    .table tr,
+    .table td {
+        display: block;
+        width: 100%;
+    }
+
+        .table tr {
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .table td {
+            text-align: right;
+            padding-left: 50%;
+            position: relative;
+        }
+
+            .table td::before {
+                content: attr(data-label);
+                position: absolute;
+                left: 10px;
+                width: 50%;
+                padding-right: 10px;
+                text-align: left;
+                font-weight: bold;
+                color: #335866;
+            }
+
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* Ensure text doesn't overflow on small screens */
+    .description-text {
+        max-width: 100%;
+        white-space: normal;
+        text-overflow: clip;
+    }
+}
+
+/* Medium Devices (Tablets/Laptops, 768px and up) */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .container-fluid {
+        padding: 25px 20px;
+    }
+
+    h1 {
+        font-size: 26px;
+    }
+
+    .card-header {
+        padding: 15px 20px;
+    }
+
+        .card-header h5 {
+            font-size: 17px;
+        }
+
+    .input-group {
+        max-width: 280px;
+    }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    .status-filter-buttons .btn {
+        padding: 8px 14px;
+        font-size: 14px;
+    }
+
+    .table th,
+    .table td {
+        font-size: 13px;
+        padding: 12px;
+    }
+
+    .avatar-initials {
+        width: 34px;
+        height: 34px;
+        font-size: 13px;
+    }
+
+    .modal-dialog {
+        max-width: 80%;
+    }
+}
+
+/* Large Devices (Desktops, 992px and up) */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .container-fluid {
+        padding: 30px 25px;
+    }
+
+    .table th,
+    .table td {
+        font-size: 14px;
+        padding: 14px;
+    }
+
+    .modal-dialog {
+        max-width: 700px;
+    }
+}
+
+/* Extra Large Devices (Large Desktops, 1200px and up) */
+@media (min-width: 1200px) {
+    .modal-dialog {
+        max-width: 800px;
+    }
+}

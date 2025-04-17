@@ -1,37 +1,34 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿//using System.ComponentModel.DataAnnotations;
 
-namespace GymManagement.Models
-{
-    public class PaymentViewModel
-    {
-        public int Id { get; set; }
-        public int MemberId { get; set; }
-        public string MemberName { get; set; }
-        public int SubscriptionId { get; set; }
-        public string SubscriptionName { get; set; }
-        public decimal SubscriptionPrice { get; set; }
-        public int SubscriptionDuration { get; set; }
+//namespace GymManagement.Controllers
+//{
+//    public class PaymentViewModel
+//    {
+//        public int MemberId { get; set; }
 
-        [DataType(DataType.Date)]
-        public DateTime PaymentDate { get; set; } = DateTime.UtcNow;
+//        [Required(ErrorMessage = "Member name is required")]
+//        public string MemberName { get; set; }
 
-        [DataType(DataType.Date)]
-        public DateTime ExpiryDate { get; set; }
+//        [Required(ErrorMessage = "Subscription is required")]
+//        [Display(Name = "Subscription Plan")]
+//        public int SubscriptionId { get; set; }
 
-        [Range(0.01, double.MaxValue)]
-        public decimal Amount { get; set; }
+//        [Required(ErrorMessage = "Amount is required")]
+//        [Range(1, 10000, ErrorMessage = "Amount must be between $1 and $10,000")]
+//        [DataType(DataType.Currency)]
+//        public decimal Amount { get; set; }
 
-        [Required]
-        [StringLength(50)]
-        public string PaymentMethod { get; set; }
+//        [Required(ErrorMessage = "Duration is required")]
+//        [Range(1, 24, ErrorMessage = "Duration must be between 1 and 24 months")]
+//        [Display(Name = "Duration (months)")]
+//        public int DurationInMonths { get; set; }
 
-        public bool IsExpired { get; set; }
-        public bool IsRenewal { get; set; }
-        public int? OriginalPaymentId { get; set; }
-        public string Notes { get; set; }
-        public List<Subscription> AvailableSubscriptions { get; set; } = new List<Subscription>();
-        public List<Member> AvailableMembers { get; internal set; }
-    }
-}
+//        [Required(ErrorMessage = "Payment method is required")]
+//        [Display(Name = "Payment Method")]
+//        public string PaymentMethod { get; set; }
+
+//        [StringLength(200, ErrorMessage = "Notes cannot exceed 200 characters")]
+//        [DataType(DataType.MultilineText)]
+//        public string Notes { get; set; }
+//    }
+//}

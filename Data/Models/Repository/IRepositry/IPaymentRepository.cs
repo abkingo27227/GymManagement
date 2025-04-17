@@ -22,6 +22,11 @@ namespace GymManagement.Models.Repository.IRepositry
         Task SaveAsync();
         void Update(Payment payment);
 
+        // Methods for payment management
+        Task<IEnumerable<Payment>> GetPaymentsByMemberAsync(int memberId);
+        Task<IEnumerable<Payment>> GetExpiredPaymentsAsync();
+        Task<Payment> GetLatestPaymentAsync(int memberId);
+
         // Reporting methods
         Task<decimal> GetTotalRevenueAsync(DateTime startDate, DateTime endDate);
         Task<Dictionary<string, decimal>> GetRevenueBySubscriptionTypeAsync(DateTime startDate, DateTime endDate);

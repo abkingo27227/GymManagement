@@ -1,0 +1,152 @@
+﻿@model GymManagement.Models.ExpenseCategory
+
+<!-- Google Fonts Link for Inter -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Include Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    :root {
+        --primary-color: #1e3a8a; /* Deep blue */
+        --secondary-color: #64748b; /* Slate gray */
+        --accent-color: #10b981; /* Emerald green */
+        --background-color: #f0f2f5; /* Light gray */
+        --card-bg: #ffffff; /* White */
+        --shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+        --neumorphic-shadow: 6px 6px 12px rgba(0, 0, 0, 0.08), -6px -6px 12px rgba(255, 255, 255, 0.7);
+    }
+
+    #upsertModal .modal-content {
+        background: var(--card-bg);
+        border-radius: 16px;
+        box-shadow: var(--neumorphic-shadow);
+    }
+
+    #upsertModal .modal-title {
+        color: var(--primary-color);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 1.25rem;
+    }
+
+    #upsertModal .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: none;
+        border-radius: 8px;
+        background: #f3f4f6;
+        box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.05), inset -2px -2px 5px rgba(255, 255, 255, 0.7);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+        #upsertModal .form-control:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.2);
+            background: #ffffff;
+        }
+
+    #upsertModal .form-label {
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    #upsertModal .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    #upsertModal .btn-primary {
+        background: linear-gradient(45deg, var(--primary-color), #3b82f6);
+        color: white;
+    }
+
+        #upsertModal .btn-primary:hover {
+            background: linear-gradient(45deg, #3b82f6, var(--primary-color));
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+    #upsertModal .btn-secondary {
+        background: var(--secondary-color);
+        color: white;
+    }
+
+        #upsertModal .btn-secondary:hover {
+            background: #4b5563;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+    #upsertModal .form-check-input {
+        width: 1.25rem;
+        height: 1.25rem;
+        cursor: pointer;
+        accent-color: var(--accent-color);
+        margin-right: 0.5rem;
+    }
+
+    #upsertModal .text-danger {
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+</style>
+
+<div class="modal-header">
+    <h5 class="modal-title" id="upsertModalLabel">@(Model.Id == 0 ? "Create Category" : "Edit Category")</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+<div class="modal-body">
+    <form id="upsertForm" asp-action="Upsert" method="post" class="needs-validation" novalidate>
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-group mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" required />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="form-group mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label">Active</label>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">@(Model.Id == 0 ? "Create" : "Update")</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Client-side validation for Bootstrap
+    (function () {
+        'use strict';
+        var form = document.getElementById('upsertForm');
+        form.addEventListener('submit', function (event) {
+            if (form.checkValidity() === false) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    })();
+</script>

@@ -1,6 +1,8 @@
-﻿using GymManagement.Models.Repositry;
+﻿using GymManagement.Models;
+using GymManagement.Models.Repositry;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 
@@ -8,16 +10,20 @@ namespace GymManagement.Models.Repository.IRepositry
 {
     public interface IExpenseRepository : IRepository<Expense>
     {
-        Task<IEnumerable<Expense>> GetExpensesByDateRangeAsync(DateTime startDate, DateTime endDate);
-        Task<IEnumerable<Expense>> GetExpensesByCategoryAsync(int categoryId);
-        Task<decimal> GetTotalExpensesByDateRangeAsync(DateTime startDate, DateTime endDate);
-        Task ApproveExpenseAsync(int expenseId, string approvedBy);
-        Task<Expense> GetAsync(int id, string includeProperties);
         Task<IEnumerable<Expense>> GetAllAsync(
             string includeProperties = "",
-            Expression<Func<Expense, bool>> filter = null);
-        Task AddAsync(Expense expense);
-        void Update(Expense expense);
+            Expression<Func<Expense, bool>> filter = null,
+            Func<IQueryable<Expense>, IOrderedQueryable<Expense>> orderBy = null);
+
+        Task<Expense> GetFirstOrDefaultAsync(
+            Expression<Func<Expense, bool>> filter = null,
+            string includeProperties = "");
+
         Task<Expense> GetAsync(int id);
+        Task<Expense> GetAsync(int id, string includeProperties);
+        Task AddAsync(Expense entity);
+        void Update(Expense entity);
+        void Remove(Expense entity);
+        Task SaveAsync();  // Added this method
     }
 }

@@ -37,7 +37,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<IAccessTypeRepository, AccessTypeRepository>();
 builder.Services.AddScoped<IExpenseCategoryRepository, ExpenseCategoryRepository>();
 builder.Services.AddScoped<IExpenseRepository, ExpenseRepository>();
-builder.Services.AddScoped<ExpenseReportService>(); 
+//builder.Services.AddScoped<ExpenseReportService>(); 
 builder.Services.AddScoped<IAttendanceRepository, AttendanceRepository>();
 builder.Services.AddScoped<IMemberRepository, MemberRepository>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
@@ -56,7 +56,8 @@ builder.Services.AddAuthorization(options =>
 });
 // Register UnitOfWork.
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-
+// In Program.cs (or ConfigureServices in Startup.cs)
+builder.Services.AddHostedService<PaymentStatusService>();
 // Register the IEmailSender implementation.
 builder.Services.AddTransient<IEmailSender, EmailSender>();
 

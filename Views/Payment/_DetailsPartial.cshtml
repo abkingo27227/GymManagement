@@ -1,0 +1,133 @@
+﻿@* @model Payment
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="fas fa-credit-card me-2"></i>Payment Information</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Payment ID:</dt>
+                        <dd class="col-sm-8">@Model.Id</dd>
+
+                        <dt class="col-sm-4">Payment Date:</dt>
+                        <dd class="col-sm-8">@Model.PaymentDate.ToString("dd MMM yyyy HH:mm")</dd>
+
+                        <dt class="col-sm-4">Expiry Date:</dt>
+                        <dd class="col-sm-8">
+                            @Model.ExpiryDate.ToString("dd MMM yyyy HH:mm")
+                            @if (!Model.IsActive)
+                            {
+                                <span class="badge bg-danger ms-2">Expired</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Duration:</dt>
+                        <dd class="col-sm-8">@Model.DurationInMonths month(s)</dd>
+
+                        <dt class="col-sm-4">Amount:</dt>
+                        <dd class="col-sm-8">@Model.Amount.ToString("C")</dd>
+
+                        <dt class="col-sm-4">Payment Method:</dt>
+                        <dd class="col-sm-8">@Model.PaymentMethod</dd>
+
+                        <dt class="col-sm-4">Status:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge @(Model.Status == PaymentStatus.Paid ? "bg-success" :
+                                Model.Status == PaymentStatus.Pending ? "bg-warning" : "bg-danger")">
+                                @Model.Status
+                            </span>
+                        </dd>
+
+                        @if (Model.IsRenewal && Model.OriginalPayment != null)
+                        {
+                            <dt class="col-sm-4">Renewed From:</dt>
+                            <dd class="col-sm-8">
+                                <a href="#" class="text-primary view-original-payment" data-id="@Model.OriginalPayment.Id">
+                                    Payment #@Model.OriginalPayment.Id
+                                </a>
+                            </dd>
+                        }
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="fas fa-user me-2"></i>Member Information</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Member ID:</dt>
+                        <dd class="col-sm-8">@Model.MemberId</dd>
+
+                        <dt class="col-sm-4">Name:</dt>
+                        <dd class="col-sm-8">@Model.Member?.FullName</dd>
+
+                        <dt class="col-sm-4">Email:</dt>
+                        <dd class="col-sm-8">@Model.Member?.Email</dd>
+
+                        <dt class="col-sm-4">Phone:</dt>
+                        <dd class="col-sm-8">@Model.Member?.PhoneNumber</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="fas fa-dumbbell me-2"></i>Subscription Details</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Subscription ID:</dt>
+                        <dd class="col-sm-8">@Model.SubscriptionId</dd>
+
+                        <dt class="col-sm-4">Package Name:</dt>
+                        <dd class="col-sm-8">@Model.Subscription?.PackageName</dd>
+
+                        <dt class="col-sm-4">Description:</dt>
+                        <dd class="col-sm-8">@Model.Subscription?.Description</dd>
+
+                        <dt class="col-sm-4">Price:</dt>
+                        <dd class="col-sm-8">@Model.Subscription?.Price.ToString("C")</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.Notes))
+    {
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5><i class="fas fa-sticky-note me-2"></i>Additional Notes</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-0">@Model.Notes</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    $(document).ready(function () {
+        // View original payment link
+        $(document).on("click", ".view-original-payment", function (e) {
+            e.preventDefault();
+            var paymentId = $(this).data("id");
+            $("#viewPaymentModal").modal("hide");
+            $.get("/Payment/Details/" + paymentId, function (data) {
+                $("#viewPaymentModalBody").html(data);
+                $("#viewPaymentModal").modal("show");
+            });
+        });
+    });
+</script> *@

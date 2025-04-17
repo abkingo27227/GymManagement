@@ -36,13 +36,13 @@ namespace GymManagement.Controllers
                         m.PhoneNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase));
                 }
 
-                // Auto-update member status
-                foreach (var member in members.Where(m => m.EndDate.HasValue))
+                foreach (var member in members)
                 {
-                    bool shouldBeActive = member.EndDate > DateTime.UtcNow;
-                    if (member.IsActive != shouldBeActive)
+                    var latestPayment = member.Payments?.OrderByDescending(p => p.ExpiryDate).FirstOrDefault();
+                    if (latestPayment != null)
                     {
-                        member.IsActive = shouldBeActive;
+                        member.EndDate = latestPayment.ExpiryDate;
+                        member.IsActive = member.EndDate > DateTime.UtcNow;
                         _unitOfWork.Member.Update(member);
                     }
                 }
@@ -82,7 +82,6 @@ namespace GymManagement.Controllers
         {
             try
             {
-                // Custom validation for discount fields
                 if (member.HasDiscount &&
                     member.DiscountPercentage == 0 &&
                     member.DiscountAmount == 0)
@@ -97,12 +96,10 @@ namespace GymManagement.Controllers
 
                     if (member.Id != 0)
                     {
-                        // Get tracked entity from database
                         existingMember = await _unitOfWork.Member.GetAsync(member.Id);
                         if (existingMember == null) return NotFound();
                         originalSubscriptionId = existingMember.SubscriptionId;
 
-                        // Update tracked entity's properties from input model
                         existingMember.FullName = member.FullName;
                         existingMember.Gender = member.Gender;
                         existingMember.Email = member.Email;
@@ -118,7 +115,6 @@ namespace GymManagement.Controllers
                         existingMember.DiscountEndDate = member.DiscountEndDate;
                         existingMember.DiscountReason = member.DiscountReason;
 
-                        // Handle trainer selection
                         if (noTrainer)
                         {
                             existingMember.TrainerId = null;
@@ -130,34 +126,21 @@ namespace GymManagement.Controllers
                             existingMember.NoTrainer = false;
                         }
 
-                        // Update the tracked entity
                         _unitOfWork.Member.Update(existingMember);
+                        member = existingMember;
                     }
                     else
                     {
-                        // Handle new member creation
                         member.JoinDate = DateTime.UtcNow;
-
-                        if (noTrainer)
-                        {
-                            member.TrainerId = null;
-                            member.NoTrainer = true;
-                        }
-                        else
-                        {
-                            member.NoTrainer = false;
-                        }
-
+                        member.NoTrainer = noTrainer;
                         await _unitOfWork.Member.AddAsync(member);
                     }
 
                     await _unitOfWork.SaveAsync();
 
-                    // Handle subscription and payments
-                    var currentSubscriptionId = member.Id != 0 ? existingMember?.SubscriptionId : member.SubscriptionId;
-                    if (currentSubscriptionId.HasValue)
+                    if (member.SubscriptionId.HasValue)
                     {
-                        var subscription = await _unitOfWork.Subscription.GetAsync(currentSubscriptionId.Value);
+                        var subscription = await _unitOfWork.Subscription.GetAsync(member.SubscriptionId.Value);
                         if (subscription == null)
                         {
                             ModelState.AddModelError("SubscriptionId", "Invalid subscription selected");
@@ -165,13 +148,12 @@ namespace GymManagement.Controllers
                             return PartialView("_Upsert", member);
                         }
 
-                        var subscriptionChanged = originalSubscriptionId != currentSubscriptionId;
+                        var subscriptionChanged = originalSubscriptionId != member.SubscriptionId;
                         if (subscriptionChanged || member.Id == 0)
                         {
-                            var currentMember = member.Id != 0 ? existingMember : member;
                             var payment = member.Id == 0
-                                ? currentMember.CreateInitialPayment()
-                                : currentMember.CreateRenewalPayment();
+                                ? member.CreateInitialPayment()
+                                : member.CreateRenewalPayment();
 
                             if (payment == null)
                             {
@@ -238,16 +220,24 @@ namespace GymManagement.Controllers
                     "Id",
                     "FullName");
 
+                var subscriptions = await _unitOfWork.Subscription.GetAllAsync();
                 ViewBag.Subscriptions = new SelectList(
-                    await _unitOfWork.Subscription.GetAllAsync(),
+                    subscriptions.Select(s => new {
+                        s.Id,
+                        DisplayText = $"{s.PackageName} (${s.Price:0.00})",
+                        s.Price
+                    }),
                     "Id",
-                    "PackageName");
+                    "DisplayText");
+
+                ViewBag.SubscriptionPrices = subscriptions.ToDictionary(s => s.Id.ToString(), s => s.Price);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error loading dropdown data");
                 ViewBag.Trainers = new SelectList(Enumerable.Empty<SelectListItem>());
                 ViewBag.Subscriptions = new SelectList(Enumerable.Empty<SelectListItem>());
+                ViewBag.SubscriptionPrices = new Dictionary<string, decimal>();
             }
         }
 
@@ -283,6 +273,7 @@ namespace GymManagement.Controllers
                 });
             }
         }
+
         public async Task<IActionResult> Delete(int id)
         {
             try
@@ -317,8 +308,12 @@ namespace GymManagement.Controllers
                 _unitOfWork.Member.Remove(member);
                 await _unitOfWork.SaveAsync();
 
-                // Instead of returning Json with redirect URL, redirect to the index page directly
-                return RedirectToAction("Index"); // Redirects to the Index page
+                return Json(new
+                {
+                    success = true,
+                    message = "Member deleted successfully!",
+                    redirectUrl = Url.Action("Index", "Member")
+                });
             }
             catch (Exception ex)
             {
@@ -337,16 +332,17 @@ namespace GymManagement.Controllers
             {
                 var member = await _unitOfWork.Member.GetFirstOrDefaultAsync(
                     m => m.Id == id,
-                    includeProperties: "Trainer,Subscription,Payments");
+                    includeProperties: "Trainer,Subscription,Payments,Payments.Subscription");
 
-                if (member == null) return NotFound();
+                if (member == null)
+                    return NotFound();
 
-                return View(member);
+                return PartialView("_MemberDetailsPartial", member);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error loading member details");
-                TempData["error"] = "Error loading member details";
+                TempData["error"] = "Error loading member details.";
                 return RedirectToAction("Index");
             }
         }

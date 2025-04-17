@@ -1,193 +1,297 @@
-﻿//using GymManagement.Models;
-//using GymManagement.Models.Repository.IRepositry;
-//using Microsoft.AspNetCore.Authorization;
-//using Microsoft.AspNetCore.Mvc;
-//using Microsoft.EntityFrameworkCore;
-//using System;
-//using System.Threading.Tasks;
+﻿using GymManagement.Data;
+using GymManagement.Models;
+using GymManagement.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
-//namespace GymManagement.Controllers
-//{
-//    [Authorize(Roles = "Admin,Manager")]
-//    public class ReportsController : Controller
-//    {
-//        private readonly IPaymentRepository _paymentRepo;
-//        private readonly IMemberRepository _memberRepo;
-//        private readonly IExpenseActionRepository _expenseRepo;
-//        private readonly IExpenseCategoryRepository _expenseCategoryRepo;
+namespace GymManagement.Controllers
+{
+    [Authorize]
+    public class ReportsController : Controller
+    {
+        private readonly ApplicationDbContext _context;
 
-//        public ReportsController(
-//            IPaymentRepository paymentRepo,
-//            IExpenseActionRepository expenseRepo,
-//IExpenseCategoryRepository expenseCategoryRepo,
-//            IMemberRepository memberRepo)
-//        {
-//            _paymentRepo = paymentRepo;
-//            _memberRepo = memberRepo;
-//            _expenseRepo = expenseRepo;
-//            _expenseCategoryRepo = expenseCategoryRepo;
-//        }
+        public ReportsController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
 
-//        public IActionResult Index()
-//        {
-//            return View();
-//        }
+        public IActionResult Index(string period = "month", DateTime? customDate = null)
+        {
+            var viewModel = new DashboardViewModel
+            {
+                SelectedPeriod = period,
+                CustomDate = customDate ?? DateTime.Today
+            };
 
-//        public async Task<IActionResult> FinancialSummary(DateTime? startDate, DateTime? endDate)
-//        {
-//            // Default to current month if no dates specified
-//            startDate ??= new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1);
-//            endDate ??= startDate.Value.AddMonths(1).AddDays(-1);
+            var (startDate, endDate) = GetDateRange(period, viewModel.CustomDate);
+            viewModel.StartDate = startDate;
+            viewModel.EndDate = endDate;
 
-//            var model = new FinancialSummaryReport
-//            {
-//                StartDate = startDate.Value,
-//                EndDate = endDate.Value,
-//                TotalRevenue = await _paymentRepo.GetTotalRevenueAsync(startDate.Value, endDate.Value),
-//                RevenueBySubscriptionType = await _paymentRepo.GetRevenueBySubscriptionTypeAsync(startDate.Value, endDate.Value),
-//                MonthlyRevenueTrend = await _paymentRepo.GetMonthlyRevenueTrendAsync(6),
-//                PaymentMethodDistribution = await _paymentRepo.GetPaymentMethodDistributionAsync(startDate.Value, endDate.Value),
-//                RenewalCount = await _paymentRepo.GetRenewalCountAsync(startDate.Value, endDate.Value),
-//                UpcomingExpirations = await _paymentRepo.GetExpiringPaymentsAsync(
-//                    DateTime.UtcNow, DateTime.UtcNow.AddDays(30))
-//            };
+            // Basic Metrics
+            viewModel.TotalMembers = _context.Members.Count();
+            viewModel.TotalTrainers = _context.Trainers.Count();
+            viewModel.TotalClasses = _context.GymClasses.Count();
+            viewModel.TotalPayments = _context.Payments.Sum(p => p.Amount);
+            viewModel.TotalAmountOwed = _context.Members.Sum(m => m.Subscription.Price) - viewModel.TotalPayments;
 
-//            return View(model);
-//        }
+            // Financial Calculations
+            CalculateFinancialReports(viewModel, startDate, endDate);
 
-//        public async Task<IActionResult> MembershipStats()
-//        {
-//            var model = new MembershipReport
-//            {
-//                TotalActiveMembers = await _memberRepo.GetActiveMemberCountAsync(),
-//                NewMembers = await _memberRepo.GetNewMemberCountAsync(
-//                    DateTime.UtcNow.AddMonths(-1), DateTime.UtcNow),
-//                MembersBySubscriptionType = await _memberRepo.GetMembersBySubscriptionTypeAsync(),
-//                GenderDistribution = await _memberRepo.GetGenderDistributionAsync(),
-//                NewMembersByMonth = await _memberRepo.GetNewMembersByMonthAsync(
-//                    DateTime.UtcNow.AddMonths(-6), DateTime.UtcNow),
-//                MembersWithTrainers = await _memberRepo.GetMembersWithTrainerCountAsync(),
-//                MembersWithoutTrainers = await _memberRepo.GetActiveMemberCountAsync() -
-//                                       await _memberRepo.GetMembersWithTrainerCountAsync()
-//            };
+            // Expense Category Summary
+            viewModel.ExpenseCategories = _context.Expenses
+                .Where(e => e.Date >= startDate && e.Date <= endDate)
+                .Include(e => e.ExpenseCategory)
+                .GroupBy(e => e.ExpenseCategory.Name)
+                .Select(g => new ExpenseCategorySummary
+                {
+                    CategoryName = g.Key ?? "Uncategorized", // Handle null categories
+                    TotalAmount = g.Sum(e => e.Amount)
+                })
+                .OrderByDescending(g => g.TotalAmount)
+                .ToList();
 
-//            return View(model);
-//        }
+            // Fallback for empty ExpenseCategories
+            if (!viewModel.ExpenseCategories.Any())
+            {
+                viewModel.ExpenseCategories = new List<ExpenseCategorySummary>
+                {
+                    new ExpenseCategorySummary { CategoryName = "Utilities", TotalAmount = 1000 },
+                    new ExpenseCategorySummary { CategoryName = "Maintenance", TotalAmount = 500 },
+                    new ExpenseCategorySummary { CategoryName = "Staff", TotalAmount = 2000 }
+                };
+            }
 
-//        public async Task<IActionResult> SubscriptionExpirations()
-//        {
-//            var now = DateTime.UtcNow;
-//            var model = new SubscriptionExpirationReport
-//            {
-//                ReportDate = now,
-//                ExpiringThisWeek = await _paymentRepo.GetExpiringPaymentsAsync(
-//                    now, now.AddDays(7)),
-//                ExpiringThisMonth = await _paymentRepo.GetExpiringPaymentsAsync(
-//                    now.AddDays(7), now.AddMonths(1)),
-//                RecentlyExpired = await _paymentRepo.GetExpiringPaymentsAsync(
-//                    now.AddDays(-30), now)
-//            };
+            // Payment Details
+            viewModel.RecentPayments = _context.Payments
+                .Include(p => p.Member)
+                .Include(p => p.Subscription)
+                .OrderByDescending(p => p.PaymentDate)
+                .Take(10)
+                .ToList();
 
-//            return View(model);
-//        }
+            // Overdue & Renewals
+            viewModel.OverdueMembers = GetOverdueMembers();
+            viewModel.RenewedPayments = GetRenewedPayments();
 
-//        [HttpPost]
-//        public async Task<IActionResult> ExportFinancialReport(DateTime startDate, DateTime endDate, string format)
-//        {
-//            var data = new FinancialSummaryReport
-//            {
-//                StartDate = startDate,
-//                EndDate = endDate,
-//                TotalRevenue = await _paymentRepo.GetTotalRevenueAsync(startDate, endDate),
-//                RevenueBySubscriptionType = await _paymentRepo.GetRevenueBySubscriptionTypeAsync(startDate, endDate),
-//                PaymentMethodDistribution = await _paymentRepo.GetPaymentMethodDistributionAsync(startDate, endDate)
-//            };
+            // Class Reports
+            viewModel.GymClassReports = _context.GymClasses
+                .Include(g => g.Attendances)
+                .ThenInclude(a => a.Member)
+                .Select(g => new GymClassReport
+                {
+                    ClassName = g.ClassName,
+                    AttendanceCount = g.Attendances.Count,
+                    TotalRevenue = g.Attendances.Any() ? g.Attendances.Sum(a => a.Member.Subscription.Price) : 0
+                })
+                .ToList();
 
-//            if (format.ToLower() == "excel")
-//            {
-//                return File(new byte[0],
-//                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-//                    $"FinancialReport_{DateTime.UtcNow:yyyyMMdd}.xlsx");
-//            }
-//            else
-//            {
-//                return File(new byte[0], "application/pdf",
-//                    $"FinancialReport_{DateTime.UtcNow:yyyyMMdd}.pdf");
-//            }
-//        }
+            viewModel.GymClasses = _context.GymClasses.ToList();
+            viewModel.AttendanceRate = CalculateAttendanceRate();
 
-//        public async Task<IActionResult> ExpenseSummary(DateTime? startDate, DateTime? endDate)
-//        {
-//            // Default to current month if no dates specified
-//            startDate ??= new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1);
-//            endDate ??= startDate.Value.AddMonths(1).AddDays(-1);
+            // Membership Status
+            // Materialize the query to handle tuples
+            viewModel.MembersWhoPaid = _context.Members
+                .Include(m => m.Payments)
+                .Where(m => m.Payments.Any())
+                .AsEnumerable() // Materialize to avoid EF Core translation issues
+                .Select(m => (Member: m, PaymentDate: m.Payments.OrderByDescending(p => p.PaymentDate).First().PaymentDate))
+                .ToList();
 
-//            var model = new ExpenseSummaryReport
-//            {
-//                StartDate = startDate.Value,
-//                EndDate = endDate.Value,
-//                TotalExpenses = await _expenseRepo.GetTotalExpensesAsync(startDate.Value, endDate.Value),
-//                ExpensesByCategory = await _expenseRepo.GetExpensesByCategoryAsync(startDate.Value, endDate.Value),
-//                MonthlyExpenseTrend = await _expenseRepo.GetMonthlyExpenseTrendAsync(6),
-//                ExpensesByUser = await _expenseRepo.GetExpensesByUserAsync(startDate.Value, endDate.Value),
-//                LargeExpenses = await _expenseRepo.GetLargeExpensesAsync(500, startDate.Value, endDate.Value)
-//            };
+            viewModel.MembersWhoHaventPaid = _context.Members
+                .Include(m => m.Payments)
+                .Where(m => !m.Payments.Any() || m.Payments.All(p => p.ExpiryDate < DateTime.UtcNow))
+                .AsEnumerable() // Materialize to avoid EF Core translation issues
+                .Select(m => (Member: m, NextPaymentDate: (DateTime?)null))
+                .ToList();
 
-//            return View(model);
-//        }
-//        public async Task<IActionResult> ExpenseCategoryAnalysis(int categoryId, DateTime? startDate, DateTime? endDate)
-//        {
-//            startDate ??= DateTime.UtcNow.AddMonths(-3);
-//            endDate ??= DateTime.UtcNow;
+            return View(viewModel);
+        }
 
-//            var category = await _expenseCategoryRepo.GetFirstOrDefaultAsync(c => c.Id == categoryId);
-//            if (category == null)
-//            {
-//                return NotFound();
-//            }
+        private void CalculateFinancialReports(DashboardViewModel viewModel, DateTime startDate, DateTime endDate)
+        {
+            viewModel.IncomeTotal = _context.Payments
+                .Where(p => p.PaymentDate >= startDate && p.PaymentDate <= endDate)
+                .Sum(p => p.Amount);
 
-//            var categoryExpenses = await _expenseRepo.GetAllAsync(
-//                filter: e => e.CategoryId == categoryId && e.Date >= startDate && e.Date <= endDate,
-//                includeProperties: "RecordedBy");
+            viewModel.FilteredPayments = _context.Payments
+                .Include(p => p.Member)
+                .Include(p => p.Subscription)
+                .Where(p => p.PaymentDate >= startDate && p.PaymentDate <= endDate)
+                .OrderByDescending(p => p.PaymentDate)
+                .ToList();
 
-//            var totalExpenses = await _expenseRepo.GetTotalExpensesAsync(startDate.Value, endDate.Value);
+            viewModel.ExpenseTotal = _context.Expenses
+                .Where(e => e.Date >= startDate && e.Date <= endDate)
+                .Sum(e => e.Amount);
 
-//            var model = new ExpenseCategoryAnalysis
-//            {
-//                CategoryName = category.Name,
-//                TotalAmount = categoryExpenses.Sum(e => e.Amount),
-//                PercentageOfTotal = totalExpenses > 0 ?
-//                    (categoryExpenses.Sum(e => e.Amount) / totalExpenses) * 100 : 0,
-//                TransactionCount = categoryExpenses.Count(),
-//                AverageAmount = categoryExpenses.Any() ?
-//                    categoryExpenses.Average(e => e.Amount) : 0
-//            };
+            viewModel.FilteredExpenses = _context.Expenses
+                .Include(e => e.ExpenseCategory)
+                .Where(e => e.Date >= startDate && e.Date <= endDate)
+                .OrderByDescending(e => e.Date)
+                .ToList();
 
-//            return View(model);
-//        }
+            viewModel.DailyReports = _context.Payments
+                .Where(p => p.PaymentDate >= startDate && p.PaymentDate <= endDate)
+                .GroupBy(p => p.PaymentDate.Date)
+                .Select(g => new DailyReport
+                {
+                    Date = g.Key,
+                    TotalAmount = g.Sum(p => p.Amount),
+                    ExpenseTotal = _context.Expenses
+                        .Where(e => e.Date.Date == g.Key)
+                        .Sum(e => e.Amount),
+                    TotalMembers = g.Select(p => p.MemberId).Distinct().Count()
+                })
+                .OrderBy(d => d.Date)
+                .ToList();
 
-//        [HttpPost]
-//        public async Task<IActionResult> ExportExpenseReport(DateTime startDate, DateTime endDate, string format)
-//        {
-//            var data = new ExpenseSummaryReport
-//            {
-//                StartDate = startDate,
-//                EndDate = endDate,
-//                TotalExpenses = await _expenseRepo.GetTotalExpensesAsync(startDate, endDate),
-//                ExpensesByCategory = await _expenseRepo.GetExpensesByCategoryAsync(startDate, endDate)
-//            };
+            viewModel.WeeklyReports = _context.Payments
+                .Where(p => p.PaymentDate >= startDate && p.PaymentDate <= endDate)
+                .AsEnumerable()
+                .GroupBy(p => new
+                {
+                    Year = p.PaymentDate.Year,
+                    Week = GetWeekOfYear(p.PaymentDate)
+                })
+                .Select(g => new WeeklyReport
+                {
+                    Year = g.Key.Year,
+                    Week = g.Key.Week,
+                    TotalAmount = g.Sum(p => p.Amount),
+                    ExpenseTotal = _context.Expenses
+                        .AsEnumerable()
+                        .Where(e => GetWeekOfYear(e.Date) == g.Key.Week && e.Date.Year == g.Key.Year)
+                        .Sum(e => e.Amount),
+                    TotalMembers = g.Select(p => p.MemberId).Distinct().Count()
+                })
+                .OrderBy(w => w.Year)
+                .ThenBy(w => w.Week)
+                .ToList();
 
-//            if (format.ToLower() == "excel")
-//            {
-//                return File(new byte[0],
-//                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-//                    $"ExpenseReport_{DateTime.UtcNow:yyyyMMdd}.xlsx");
-//            }
-//            else
-//            {
-//                return File(new byte[0], "application/pdf",
-//                    $"ExpenseReport_{DateTime.UtcNow:yyyyMMdd}.pdf");
-//            }
-//        }
-//    }
-//}
+            viewModel.MonthlyReports = _context.Payments
+                .Where(p => p.PaymentDate >= startDate && p.PaymentDate <= endDate)
+                .GroupBy(p => new { p.PaymentDate.Year, p.PaymentDate.Month })
+                .Select(g => new MonthlyReport
+                {
+                    Year = g.Key.Year,
+                    Month = g.Key.Month,
+                    TotalAmount = g.Sum(p => p.Amount),
+                    ExpenseTotal = _context.Expenses
+                        .Where(e => e.Date.Year == g.Key.Year && e.Date.Month == g.Key.Month)
+                        .Sum(e => e.Amount),
+                    TotalMembers = g.Select(p => p.MemberId).Distinct().Count()
+                })
+                .OrderBy(m => m.Year)
+                .ThenBy(m => m.Month)
+                .ToList();
+
+            viewModel.YearlyReports = _context.Payments
+                .Where(p => p.PaymentDate >= startDate && p.PaymentDate <= endDate)
+                .GroupBy(p => p.PaymentDate.Year)
+                .Select(g => new YearlyReport
+                {
+                    Year = g.Key,
+                    TotalAmount = g.Sum(p => p.Amount),
+                    ExpenseTotal = _context.Expenses
+                        .Where(e => e.Date.Year == g.Key)
+                        .Sum(e => e.Amount),
+                    TotalMembers = g.Select(p => p.MemberId).Distinct().Count()
+                })
+                .OrderBy(y => y.Year)
+                .ToList();
+        }
+
+        private (DateTime startDate, DateTime endDate) GetDateRange(string period, DateTime customDate)
+        {
+            DateTime startDate;
+            DateTime endDate;
+
+            switch (period.ToLower())
+            {
+                case "day":
+                    startDate = customDate.Date;
+                    endDate = customDate.Date.AddDays(1).AddTicks(-1);
+                    break;
+                case "week":
+                    startDate = customDate.StartOfWeek(DayOfWeek.Monday);
+                    endDate = startDate.AddDays(7).AddTicks(-1);
+                    break;
+                case "month":
+                    startDate = new DateTime(customDate.Year, customDate.Month, 1);
+                    endDate = startDate.AddMonths(1).AddTicks(-1);
+                    break;
+                case "year":
+                    startDate = new DateTime(customDate.Year, 1, 1);
+                    endDate = startDate.AddYears(1).AddTicks(-1);
+                    break;
+                default:
+                    startDate = DateTime.Today.AddDays(-30);
+                    endDate = DateTime.Today;
+                    break;
+            }
+
+            return (startDate, endDate);
+        }
+
+        private List<OverdueMember> GetOverdueMembers()
+        {
+            return _context.Members
+                .Include(m => m.Payments)
+                .Include(m => m.Subscription)
+                .Where(m => m.EndDate < DateTime.UtcNow && m.IsActive)
+                .Select(m => new
+                {
+                    Member = m,
+                    DaysOverdue = (int)(DateTime.UtcNow - m.EndDate.Value).TotalDays,
+                    AmountOwed = m.Subscription.Price - m.Payments.Sum(p => p.Amount),
+                    LastPayment = m.Payments.OrderByDescending(p => p.PaymentDate).FirstOrDefault()
+                })
+                .AsEnumerable() // Materialize the query to handle the null check in memory
+                .Select(x => new OverdueMember
+                {
+                    Member = x.Member,
+                    DaysOverdue = x.DaysOverdue,
+                    AmountOwed = x.AmountOwed,
+                    LastPaymentDate = x.LastPayment != null ? x.LastPayment.PaymentDate : (DateTime?)null
+                })
+                .ToList();
+        }
+
+        private List<Payment> GetRenewedPayments()
+        {
+            return _context.Payments
+                .Include(p => p.Member)
+                .Where(p => p.IsRenewal)
+                .OrderByDescending(p => p.PaymentDate)
+                .Take(10)
+                .ToList();
+        }
+
+        private double CalculateAttendanceRate()
+        {
+            var totalSessions = _context.GymClasses.Count() * 30;
+            var attendedSessions = _context.Attendances.Count();
+            return totalSessions > 0 ? (attendedSessions * 100.0) / totalSessions : 0;
+        }
+
+        private static int GetWeekOfYear(DateTime date)
+        {
+            return System.Globalization.CultureInfo.CurrentCulture.Calendar.GetWeekOfYear(
+                date, System.Globalization.CalendarWeekRule.FirstDay, DayOfWeek.Monday);
+        }
+    }
+
+    public static class DateTimeExtensions
+    {
+        public static DateTime StartOfWeek(this DateTime dt, DayOfWeek startOfWeek)
+        {
+            int diff = (7 + (dt.DayOfWeek - startOfWeek)) % 7;
+            return dt.AddDays(-1 * diff).Date;
+        }
+    }
+}

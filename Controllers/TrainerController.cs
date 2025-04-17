@@ -7,6 +7,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore; // Added for Include/ThenInclude
 
 namespace GymManagement.Controllers
 {
@@ -23,48 +24,42 @@ namespace GymManagement.Controllers
 
         public IActionResult Dashboard() => View();
 
-        public IActionResult Index(string searchString)
+        public async Task<IActionResult> Index(string searchString)
         {
-            // Get all trainers from the database
-            var trainers = _unitOfWork.Trainer.GetAll().AsQueryable();
+            var trainers = await _unitOfWork.Trainer.GetAllAsync();
 
-            // Check if search string is not empty or null
             if (!string.IsNullOrEmpty(searchString))
             {
                 trainers = trainers.Where(t =>
-                    (t.FullName != null && t.FullName.Contains(searchString, StringComparison.OrdinalIgnoreCase)) ||  // Full Name search
-                    (t.Email != null && t.Email.Contains(searchString, StringComparison.OrdinalIgnoreCase)) ||  // Email search
-                    (t.PhoneNumber != null && t.PhoneNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase)) ||  // Phone search
-                    (t.Specialization != null && t.Specialization.Contains(searchString, StringComparison.OrdinalIgnoreCase))  // Specialization search
-                );
+                    (t.FullName != null && t.FullName.Contains(searchString, StringComparison.OrdinalIgnoreCase)) ||
+                    (t.Email != null && t.Email.Contains(searchString, StringComparison.OrdinalIgnoreCase)) ||
+                    (t.PhoneNumber != null && t.PhoneNumber.Contains(searchString, StringComparison.OrdinalIgnoreCase)) ||
+                    (t.Specialization != null && t.Specialization.Contains(searchString, StringComparison.OrdinalIgnoreCase)));
             }
 
-            // Store the current search string in the ViewData
             ViewData["CurrentFilter"] = searchString;
-
-            // Return the filtered list of trainers to the view
             return View(trainers.ToList());
         }
 
-        public IActionResult Upsert(int? id)
+        public async Task<IActionResult> Upsert(int? id)
         {
             Trainer trainer = new Trainer();
 
             if (id == null || id == 0)
             {
-                return PartialView("_Upsert", trainer); // Use _Upsert for both Create and Edit
+                return PartialView("_Upsert", trainer);
             }
             else
             {
-                trainer = _unitOfWork.Trainer.Get(u => u.Id == id);
+                trainer = await _unitOfWork.Trainer.GetFirstOrDefaultAsync(u => u.Id == id);
                 if (trainer == null) return NotFound();
-                return PartialView("_Upsert", trainer); // Use _Upsert for both Create and Edit
+                return PartialView("_Upsert", trainer);
             }
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Upsert(Trainer trainer, IFormFile? file)
+        public async Task<IActionResult> Upsert(Trainer trainer, IFormFile? file)
         {
             if (ModelState.IsValid)
             {
@@ -100,10 +95,8 @@ namespace GymManagement.Controllers
                     {
                         using (var fileStream = new FileStream(Path.Combine(trainerPath, fileName), FileMode.Create))
                         {
-                            file.CopyTo(fileStream);
+                            await file.CopyToAsync(fileStream);
                         }
-
-                        // Save the path with forward slashes
                         trainer.ProfileImagePath = $"images/Trainer/{fileName}";
                     }
                     catch (Exception ex)
@@ -115,7 +108,7 @@ namespace GymManagement.Controllers
 
                 if (trainer.Id == 0)
                 {
-                    _unitOfWork.Trainer.Add(trainer);
+                    await _unitOfWork.Trainer.AddAsync(trainer);
                     TempData["success"] = "Trainer created successfully!";
                 }
                 else
@@ -124,7 +117,7 @@ namespace GymManagement.Controllers
                     TempData["success"] = "Trainer updated successfully!";
                 }
 
-                _unitOfWork.Save();
+                await _unitOfWork.SaveAsync();
 
                 if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
                 {
@@ -141,11 +134,12 @@ namespace GymManagement.Controllers
 
             return View(trainer);
         }
-        public IActionResult Delete(int? id)
+
+        public async Task<IActionResult> Delete(int? id)
         {
             if (id == null || id == 0) return NotFound();
 
-            var trainer = _unitOfWork.Trainer.Get(u => u.Id == id);
+            var trainer = await _unitOfWork.Trainer.GetFirstOrDefaultAsync(u => u.Id == id);
             if (trainer == null) return NotFound();
 
             return PartialView("_DeletePartial", trainer);
@@ -153,9 +147,9 @@ namespace GymManagement.Controllers
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public IActionResult DeleteConfirmed(int? id)
+        public async Task<IActionResult> DeleteConfirmed(int? id)
         {
-            var trainer = _unitOfWork.Trainer.Get(u => u.Id == id);
+            var trainer = await _unitOfWork.Trainer.GetFirstOrDefaultAsync(u => u.Id == id);
             if (trainer == null) return NotFound();
 
             if (!string.IsNullOrEmpty(trainer.ProfileImagePath))
@@ -178,7 +172,7 @@ namespace GymManagement.Controllers
             }
 
             _unitOfWork.Trainer.Remove(trainer);
-            _unitOfWork.Save();
+            await _unitOfWork.SaveAsync();
             TempData["success"] = "Trainer deleted successfully!";
 
             if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
@@ -187,6 +181,20 @@ namespace GymManagement.Controllers
             }
 
             return RedirectToAction(nameof(Index));
+        }
+
+        public async Task<IActionResult> DetailsPartial(int? id)
+        {
+            if (id == null || id == 0) return NotFound();
+
+            var trainer = await _unitOfWork.Trainer.GetFirstOrDefaultAsync(
+                u => u.Id == id,
+                includeProperties: "Members.Subscription"
+            );
+
+            if (trainer == null) return NotFound();
+
+            return PartialView("_TrainerDetailsPartial", trainer);
         }
     }
 }

@@ -16,8 +16,9 @@ namespace GymManagement.Controllers
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<IActionResult> Index(string searchString)
+        public async Task<IActionResult> Index(string searchString, int page = 1)
         {
+            int pageSize = 10;
             var subscriptions = await _unitOfWork.Subscription.GetAllAsync();
             var allAccessTypes = await _unitOfWork.AccessType.GetAllAsync();
 
@@ -35,7 +36,14 @@ namespace GymManagement.Controllers
                     .ToList();
             }
 
+            var totalItems = subscriptions.Count();
+            var totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
+            subscriptions = subscriptions.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+
             ViewData["CurrentFilter"] = searchString;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.CurrentPage = page;
+
             return View(subscriptions);
         }
 
@@ -145,14 +153,22 @@ namespace GymManagement.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        public async Task<IActionResult> Details(int id)
+        [HttpGet]
+        public async Task<IActionResult> DetailsPartial(int id)
         {
             var subscription = await _unitOfWork.Subscription.GetFirstOrDefaultAsync(s => s.Id == id);
             if (subscription == null)
             {
                 return NotFound();
             }
-            return View(subscription);
+
+            subscription.AccessTypes = (await _unitOfWork.AccessType.GetAllAsync())
+                .Where(a => subscription.SelectedAccessTypeIds.Contains(a.Id))
+                .ToList();
+
+            ViewBag.MemberCount = subscription.Members?.Count ?? 0;
+
+            return PartialView("_DetailsPartial", subscription);
         }
     }
 }

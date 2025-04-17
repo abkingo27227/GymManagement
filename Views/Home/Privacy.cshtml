@@ -1,6 +1,72 @@
-﻿@{
+﻿@* @{
     ViewData["Title"] = "Privacy Policy";
 }
 <h1>@ViewData["Title"]</h1>
 
 <p>Use this page to detail your site's privacy policy.</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partnership Logos</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="partnership-logos">
+        <a href="https://partner1.com" target="_blank" class="logo">
+            <img src="logo1.png" alt="Partner 1 Logo">
+        </a>
+        <a href="https://partner2.com" target="_blank" class="logo">
+            <img src="logo2.png" alt="Partner 2 Logo">
+        </a>
+        <a href="https://partner3.com" target="_blank" class="logo">
+            <img src="logo3.png" alt="Partner 3 Logo">
+        </a>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>  
+<style>body {  
+    font-family: Arial, sans-serif;  
+    margin: 0;  
+    padding: 0;  
+}  
+
+.partnership-logos {  
+    display: flex;  
+    justify-content: center;  
+    align-items: center;  
+    flex-wrap: wrap;  
+    padding: 20px;  
+    background-color: #f4f4f4;  
+}  
+
+.logo {  
+    margin: 10px;  
+    transition: transform 0.3s ease;  
+}  
+
+.logo img {  
+    max-width: 150px; /* Adjust based on your logo size */  
+    width: 100%; /* For responsive scaling */  
+    height: auto;  
+}  
+
+.logo:hover {  
+    transform: scale(1.05); /* Slightly enlarge on hover */  
+}  
+
+/* Media query for smaller screens */  
+@@media (max-width: 600px) {  
+    .logo img {  
+        max-width: 100px; /* Smaller logos on small screens */  
+    }  
+}  </style>
+<script>
+    document.querySelectorAll('.logo').forEach(logo => {
+        logo.addEventListener('click', function () {
+            console.log(`Clicked on logo for: ${this.querySelector('img').alt}`);
+        });
+    });</script> *@

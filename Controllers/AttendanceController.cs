@@ -156,5 +156,24 @@ namespace GymManagement.Controllers
                 "ClassName",
                 selectedGymClassId);
         }
+        public async Task<IActionResult> Details(int id)
+        {
+            try
+            {
+                var attendance = await _unitOfWork.Attendance.GetFirstOrDefaultAsync(
+                    a => a.Id == id,
+                    includeProperties: "Member,GymClass");
+
+                if (attendance == null)
+                    return NotFound();
+
+                return PartialView("_AttendanceDetailsPartial", attendance);
+            }
+            catch (Exception ex)
+            {
+                TempData["error"] = "Error loading attendance details.";
+                return RedirectToAction("Index");
+            }
+        }
     }
 }

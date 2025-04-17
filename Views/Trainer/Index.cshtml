@@ -1,324 +1,385 @@
-﻿@model IEnumerable<GymManagement.Models.Trainer>
+﻿
+@model IEnumerable<GymManagement.Models.Trainer>
+@using GymManagement.Models
 
 @{
-    ViewData["Title"] = "Trainers List";
+    ViewData["Title"] = "Trainers";
 }
 
-<!-- Include Font Awesome for icons -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
-
-<!-- Bootstrap 5 CSS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
-<link href="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" rel="stylesheet" />
-
+<!-- CSS Imports -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 <style>
-    /* General Styles */
+    :root {
+        --primary-color: #335866;
+        --secondary-color: #6c757d;
+        --success-color: #28a745;
+        --danger-color: #dc3545;
+        --warning-color: #ffc107;
+        --info-color: #17a2b8;
+    }
+
     body {
         font-family: 'Poppins', sans-serif;
-        background-color: #f4f4f4;
+        background-color: #f8f9fa;
         color: #333;
     }
 
-    h2 {
-        text-align: center;
-        color: #007bff;
-        margin-bottom: 30px;
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .page-title {
+        color: var(--primary-color);
         font-weight: 600;
+        margin: 0;
+    }
+
+    .table-container {
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        padding: 1.5rem;
+        animation: fadeInUp 0.5s ease-in;
     }
 
     .table {
         width: 100%;
-        border-collapse: separate;
-        border-spacing: 0 10px;
-        margin-bottom: 20px;
+        margin-bottom: 1rem;
     }
 
-        .table th,
-        .table td {
-            padding: 15px;
-            text-align: left;
-            background-color: #fff;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        .table th {
-            background-color: #335866;
-            color: black;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .table tr:hover td {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-    .btn {
-        padding: 8px 12px;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
+    .table th {
+        background: linear-gradient(45deg, var(--primary-color), #4a7b8c);
         color: white;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        transition: background-color 0.3s ease, transform 0.2s ease;
-    }
-
-    .btn-success {
-        background-color: #28a745;
-    }
-
-        .btn-success:hover {
-            background-color: #218838;
-        }
-
-    .btn-warning {
-        background-color: #ffc107;
-    }
-
-        .btn-warning:hover {
-            background-color: #e0a800;
-        }
-
-    .btn-danger {
-        background-color: #dc3545;
-    }
-
-        .btn-danger:hover {
-            background-color: #c82333;
-        }
-
-    .btn-info {
-        background-color: #17a2b8;
-    }
-
-        .btn-info:hover {
-            background-color: #138496;
-        }
-
-    .btn i {
-        font-size: 16px;
-    }
-
-    /* Badge styles for Employment Mode */
-    .badge {
-        padding: 6px 10px;
-        border-radius: 4px;
-        font-size: 14px;
         font-weight: 500;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
     }
 
-    .bg-primary {
-        background-color: #007bff;
+    .table td, .table th {
+        padding: 1rem;
+        vertical-align: middle;
     }
 
-    .bg-secondary {
-        background-color: #6c757d;
+    .table-hover tbody tr:hover {
+        background-color: rgba(0, 0, 0, 0.02);
+        transform: translateY(-2px);
+        transition: transform 0.3s ease, background-color 0.3s ease;
     }
 
-    /* Responsive Table */
+    .badge {
+        font-size: 0.8rem;
+        font-weight: 500;
+        padding: 0.35em 0.65em;
+        transition: transform 0.3s ease;
+    }
+
+    .badge:hover {
+        transform: scale(1.1);
+    }
+
+    .action-buttons .btn {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.875rem;
+        margin-right: 0.5rem;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .action-buttons .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .search-container {
+        margin-bottom: 1.5rem;
+        animation: fadeIn 0.5s ease-in;
+    }
+
+    .total-summary {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        animation: fadeInUp 0.5s ease-in 0.2s;
+    }
+
+    .summary-card {
+        background: white;
+        border-radius: 8px;
+        padding: 1rem;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        margin-bottom: 1rem;
+        flex: 1;
+        min-width: 200px;
+        margin-right: 1rem;
+        transition: transform 0.3s ease;
+    }
+
+    .summary-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .summary-card:last-child {
+        margin-right: 0;
+    }
+
+    .summary-title {
+        font-size: 0.9rem;
+        color: var(--secondary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .summary-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    .btn-primary {
+        background: linear-gradient(45deg, var(--primary-color), #4a7b8c);
+        border: none;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(45deg, #4a7b8c, var(--primary-color));
+    }
+
+    .empty-state {
+        padding: 3rem;
+        text-align: center;
+        animation: fadeIn 0.5s ease-in;
+    }
+
+    /* DataTables Styling */
+    .dataTables_wrapper .dataTables_filter {
+        display: none; /* Hide default DataTables search */
+    }
+
+    .dataTables_wrapper .dataTables_length {
+        margin-bottom: 1rem;
+    }
+
+    .dataTables_wrapper .dataTables_paginate {
+        margin-top: 1rem;
+    }
+
+    .dataTables_wrapper .dataTables_info {
+        margin-top: 1rem;
+        color: var(--secondary-color);
+    }
+
     @@media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .summary-card {
+            margin-right: 0;
+            margin-bottom: 1rem;
+            width: 100%;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
         .table thead {
             display: none;
         }
 
-        .table,
-        .table tbody,
-        .table tr,
-        .table td {
+        .table tr {
+            margin-bottom: 1rem;
             display: block;
-            width: 100%;
+            border-bottom: 1px solid #dee2e6;
         }
 
-            .table tr {
-                margin-bottom: 15px;
-                border: 1px solid #ddd;
-                border-radius: 8px;
-                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            }
-
-            .table td {
-                text-align: right;
-                padding-left: 50%;
-                position: relative;
-            }
-
-                .table td::before {
-                    content: attr(data-label);
-                    position: absolute;
-                    left: 10px;
-                    width: 50%;
-                    padding-right: 10px;
-                    text-align: left;
-                    font-weight: bold;
-                    color: #335866;
-                }
-
-        .btn {
-            width: 100%;
-            justify-content: center;
-        }
-    }
-
-    /* Search Bar Styling */
-    .search-bar {
-        display: flex;
-        justify-content: flex-end;
-        margin-bottom: 20px;
-    }
-
-    .input-group {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        width: 100%;
-        max-width: 600px;
-    }
-
-        .input-group .form-control {
-            flex: 1;
-            min-width: 200px;
-            border-radius: 8px;
-            border: 1px solid #ced4da;
-            padding: 0.5rem;
-        }
-
-    .input-group-append {
-        display: flex;
-        gap: 0.5rem;
-    }
-
-        .input-group-append .btn {
-            border-radius: 8px;
-            padding: 0.5rem 1rem;
-            white-space: nowrap;
-        }
-
-    /* Responsive Adjustments */
-    @@media (max-width: 768px) {
-        .search-bar {
-            justify-content: center;
-        }
-
-        .input-group {
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-            .input-group .form-control {
-                width: 100%;
-                margin-right: 0;
-            }
-
-        .input-group-append {
-            width: 100%;
+        .table td {
+            display: flex;
             justify-content: space-between;
+            align-items: center;
+            text-align: right;
+            padding: 0.5rem 1rem;
         }
 
-            .input-group-append .btn {
-                width: 48%;
-            }
+        .table td::before {
+            content: attr(data-label);
+            font-weight: 600;
+            width: 120px;
+            color: var(--primary-color);
+            text-align: left;
+        }
+
+        .action-buttons {
+            justify-content: flex-end;
+        }
     }
 
-    /* Modal Styling */
-    .modal-content {
-        border-radius: 10px;
+    /* Animations */
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
 
-    .modal-header {
-        background-color: #335866;
-        color: white;
-        border-top-left-radius: 10px;
-        border-top-right-radius: 10px;
+    @@keyframes glow {
+        0% { box-shadow: 0 0 5px rgba(0, 123, 255, 0.3); }
+        50% { box-shadow: 0 0 20px rgba(0, 123, 255, 0.5); }
+        100% { box-shadow: 0 0 5px rgba(0, 123, 255, 0.3); }
     }
 
-    .modal-title {
-        font-weight: 500;
+    .table-container, .summary-card {
+        animation: fadeInUp 0.5s ease-in;
     }
 
-    .modal-body {
-        padding: 20px;
-    }
-
-    .modal-footer {
-        border-top: none;
+    .btn-primary, .summary-card:hover {
+        animation: glow 2s infinite;
     }
 </style>
-<h2>Trainers List</h2>
 
-<!-- Search Bar -->
-<div class="search-bar">
-    <form asp-action="Index" method="get" class="w-100">
-        <div class="input-group">
-            <input type="text" name="searchString" class="form-control" placeholder="Search by name, email, or phone..."
-                   value="@ViewData["CurrentFilter"]" />
-            <div class="input-group-append">
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-search"></i> Search
-                </button>
-                <a asp-action="Index" class="btn btn-secondary reset-button">
-                    <i class="fas fa-sync"></i> Reset
-                </a>
-            </div>
+<div class="container-fluid">
+    <div class="page-header animate__animated animate__fadeIn">
+        <h1 class="page-title">
+            <i class="fas fa-chalkboard-teacher me-2"></i>@ViewData["Title"] Management
+        </h1>
+        <button type="button" class="btn btn-primary animate__animated animate__bounceIn" id="btnAddTrainer">
+            <i class="fas fa-plus me-2"></i>Add New Trainer
+        </button>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="total-summary animate__animated animate__fadeInUp animate__delay-1s">
+        <div class="summary-card">
+            <div class="summary-title">Total Trainers</div>
+            <div class="summary-value">@Model.Count()</div>
         </div>
-    </form>
+        <div class="summary-card">
+            <div class="summary-title">Full-Time Trainers</div>
+            <div class="summary-value">@Model.Count(t => t.EmploymentMode == EmploymentMode.FullTime)</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-title">Average Salary</div>
+            <div class="summary-value">@(Model.Any() ? Model.Average(t => t.Salary).ToString("C") : "$0.00")</div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="search-container animate__animated animate__fadeIn animate__delay-2s">
+        <form asp-action="Index" method="get" class="row g-3">
+            <div class="col-md-6">
+                <div class="input-group" style="max-width: 400px;">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" name="searchString" id="searchInput" class="form-control" placeholder="Search by name, expertise, or phone..." value="@ViewData["CurrentFilter"]" />
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Search</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary"><i class="fas fa-sync-alt"></i> Reset</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Trainers Table -->
+    <div class="table-container animate__animated animate__fadeInUp animate__delay-3s">
+        <div class="table-responsive">
+            @if (Model.Any())
+            {
+                <table class="table table-hover" id="trainersTable" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Full Name</th>
+                            <th>Expertise</th>
+                            <th>Specialization</th>
+                            <th>Salary</th>
+                            <th>Phone</th>
+                            <th>Employment Mode</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var trainer in Model)
+                        {
+                            <tr class="animate__animated animate__fadeIn">
+                                <td data-label="#">@trainer.Id</td>
+                                <td data-label="Full Name">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar me-3" style="width: 40px; height: 40px; background-color: #e9ecef; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-user text-muted"></i>
+                                        </div>
+                                        <strong>@trainer.FullName</strong>
+                                    </div>
+                                </td>
+                                <td data-label="Expertise">
+                                    <span class="badge bg-info">@trainer.Expertise</span>
+                                </td>
+                                <td data-label="Specialization">
+                                    <span class="badge bg-success">@trainer.Specialization</span>
+                                </td>
+                                <td data-label="Salary">@trainer.Salary.ToString("C")</td>
+                                <td data-label="Phone">
+                                    <span class="badge bg-secondary">@trainer.PhoneNumber</span>
+                                </td>
+                                <td data-label="Employment Mode">
+                                    <span class="badge @(trainer.EmploymentMode == EmploymentMode.FullTime ? "bg-primary" : "bg-warning")">
+                                        @(trainer.EmploymentMode.ToString().Replace("FullTime", "Full-Time").Replace("PartTime", "Part-Time"))
+                                    </span>
+                                </td>
+                                <td data-label="Actions" class="action-buttons">
+                                    <button type="button" class="btn btn-sm btn-info viewTrainer" data-id="@trainer.Id" title="View">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-warning editTrainer" data-id="@trainer.Id" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-danger deleteTrainer" data-id="@trainer.Id" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-chalkboard-teacher fa-3x text-muted mb-3"></i>
+                    <h4>No Trainers</h4>
+                    <p class="text-muted">Add your first trainer to get started</p>
+                    <button type="button" class="btn btn-primary mt-2" id="btnAddTrainerEmpty">
+                        <i class="fas fa-plus me-1"></i> Add Trainer
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
 </div>
-
-<!-- Add Trainer Button -->
-<button type="button" class="btn btn-success mb-3" id="btnAddTrainer">
-    <i class="fas fa-plus"></i> Add Trainer
-</button>
-
-<!-- Trainers Table -->
-<table class="table">
-    <thead>
-        <tr>
-            <th>#</th>
-            <th>Full Name</th>
-            <th>Expertise</th>
-            <th>Specialization</th>
-            <th>Salary</th>
-            <th>Phone</th>
-            <th>Employment Mode</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var trainer in Model)
-        {
-            <tr>
-                <td data-label="#">@trainer.Id</td>
-                <td data-label="Full Name">@trainer.FullName</td>
-                <td data-label="Expertise">@trainer.Expertise</td>
-                <td data-label="Specialization">@trainer.Specialization</td>
-                <td data-label="Salary">@trainer.Salary.ToString("C")</td>
-                <td data-label="Phone">@trainer.PhoneNumber</td>
-                <td data-label="Employment Mode">@trainer.EmploymentMode</td>
-                <td data-label="Actions">
-                    <button type="button" class="btn btn-warning btn-sm editTrainer" data-id="@trainer.Id">
-                        <i class="fas fa-edit"></i>
-                    </button>
-                    <button type="button" class="btn btn-danger btn-sm deleteTrainer" data-id="@trainer.Id">
-                        <i class="fas fa-trash"></i>
-                    </button>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
 
 <!-- Upsert Modal -->
 <div class="modal fade" id="trainerModal" tabindex="-1" aria-labelledby="trainerModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="upsertModalLabel">Add/Edit Trainer</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="trainerModalLabel">Add/Edit Trainer</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body" id="upsertModalBody">
                 <!-- Upsert form will be loaded here via AJAX -->
@@ -331,9 +392,9 @@
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="deleteModalLabel">Delete Trainer</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel">Confirm Deletion</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body" id="deleteModalBody">
                 <!-- Delete confirmation will be loaded here via AJAX -->
@@ -342,67 +403,174 @@
     </div>
 </div>
 
+<!-- View Trainer Modal -->
+<div class="modal fade" id="viewTrainerModal" tabindex="-1" aria-labelledby="viewTrainerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title" id="viewTrainerModalLabel">Trainer Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="viewTrainerModalBody">
+                <!-- Trainer details will be loaded here via AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
+
     <script>
         $(document).ready(function () {
-            // Open modal for Create (Add Trainer)
-            $("#btnAddTrainer").click(function () {
-                $.get("/Trainer/Upsert", function (data) {
-                    $("#trainerModal .modal-body").html(data);
-                    $("#trainerModal").modal("show");
-                });
+            // Handle toast messages
+            @if (TempData["success"] != null)
+            {
+                <text>toastr.success('@TempData["success"]', '', { progressBar: true, timeOut: 3000 });</text>
+            }
+            @if (TempData["error"] != null)
+            {
+                <text>toastr.error('@TempData["error"]', '', { progressBar: true, timeOut: 3000 });</text>
+            }
+
+            // Initialize DataTable
+            var table = $('#trainersTable').DataTable({
+                responsive: true,
+                dom: '<"top"lf>rt<"bottom"ip>',
+                language: {
+                    search: "_INPUT_",
+                    searchPlaceholder: "Search trainers...",
+                    lengthMenu: "Show _MENU_ trainers per page",
+                    info: "Showing _START_ to _END_ of _TOTAL_ trainers",
+                    infoEmpty: "No trainers found",
+                    infoFiltered: "(filtered from _MAX_ total trainers)"
+                },
+                columnDefs: [
+                    { orderable: false, targets: -1 } // Disable sorting for actions column
+                ]
             });
 
-            // Open modal for Edit (Edit Trainer)
-            $(".editTrainer").click(function () {
-                var id = $(this).data("id");
-                $.get("/Trainer/Upsert/" + id, function (data) {
-                    $("#trainerModal .modal-body").html(data);
-                    $("#trainerModal").modal("show");
-                });
+            // Custom search input
+            $('#searchInput').keyup(function () {
+                table.search($(this).val()).draw();
             });
 
-            // Open modal for Delete (Delete Trainer)
-            $(".deleteTrainer").click(function () {
-                var id = $(this).data("id");
-                $.get("/Trainer/Delete/" + id, function (data) {
-                    $("#deleteModal .modal-body").html(data);
-                    $("#deleteModal").modal("show");
-                });
-            });
-
-            // Submit form inside modal (for upsert)
-            $(document).on("submit", "#trainerForm", function (e) {
-                e.preventDefault();
-                var form = $(this);
+            // Add Trainer buttons
+            $('#btnAddTrainer, #btnAddTrainerEmpty').click(function () {
                 $.ajax({
-                    url: form.attr("action"),
-                    type: "POST",
-                    data: form.serialize(),
-                    success: function (response) {
-                        if (response.success) {
-                            location.reload(); // Refresh page on success
-                        } else {
-                            $("#trainerModal .modal-body").html(response); // Reload modal with errors
-                        }
+                    url: '/Trainer/Upsert',
+                    type: 'GET',
+                    success: function (data) {
+                        $('#upsertModalBody').html(data);
+                        $('#trainerModal').modal('show');
+                    },
+                    error: function () {
+                        toastr.error('Error loading the form.');
                     }
                 });
             });
 
-            // Submit form inside modal (for delete)
-            $(document).on("submit", "#deleteTrainerForm", function (e) {
+            // Edit Trainer
+            $(document).on('click', '.editTrainer', function () {
+                var id = $(this).data('id');
+                $.ajax({
+                    url: `/Trainer/Upsert/${id}`,
+                    type: 'GET',
+                    success: function (data) {
+                        $('#upsertModalBody').html(data);
+                        $('#trainerModal').modal('show');
+                    },
+                    error: function () {
+                        toastr.error('Error loading the form.');
+                    }
+                });
+            });
+
+            // Delete Trainer
+            $(document).on('click', '.deleteTrainer', function () {
+                var id = $(this).data('id');
+                $.ajax({
+                    url: `/Trainer/Delete/${id}`,
+                    type: 'GET',
+                    success: function (data) {
+                        $('#deleteModalBody').html(data);
+                        $('#deleteModal').modal('show');
+                    },
+                    error: function () {
+                        toastr.error('Error loading delete confirmation.');
+                    }
+                });
+            });
+
+            // View Trainer
+            $(document).on('click', '.viewTrainer', function () {
+                var id = $(this).data('id');
+                $.ajax({
+                    url: `/Trainer/DetailsPartial/${id}`,
+                    type: 'GET',
+                    success: function (data) {
+                        $('#viewTrainerModalBody').html(data);
+                        $('#viewTrainerModal').modal('show');
+                    },
+                    error: function () {
+                        toastr.error('Error loading trainer details.');
+                    }
+                });
+            });
+
+            // Handle form submissions (Upsert)
+            $(document).on('submit', '#trainerForm', function (e) {
+                e.preventDefault();
+                var form = $(this);
+                var formData = new FormData(form[0]); // Support file uploads
+                $.ajax({
+                    url: form.attr('action'),
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (response) {
+                        if (response.success) {
+                            $('#trainerModal').modal('hide');
+                            toastr.success('Trainer saved successfully!');
+                            setTimeout(function () {
+                                location.reload();
+                            }, 1500);
+                        } else {
+                            $('#upsertModalBody').html(response);
+                        }
+                    },
+                    error: function () {
+                        toastr.error('Error saving the trainer.');
+                    }
+                });
+            });
+
+            // Handle form submissions (Delete)
+            $(document).on('submit', '#deleteTrainerForm', function (e) {
                 e.preventDefault();
                 var form = $(this);
                 $.ajax({
-                    url: form.attr("action"),
-                    type: "POST",
+                    url: form.attr('action'),
+                    type: 'POST',
                     data: form.serialize(),
                     success: function (response) {
                         if (response.success) {
-                            location.reload(); // Refresh page on success
+                            $('#deleteModal').modal('hide');
+                            toastr.success('Trainer deleted successfully!');
+                            setTimeout(function () {
+                                location.reload();
+                            }, 1500);
                         } else {
-                            $("#deleteModal .modal-body").html(response); // Reload modal with errors
+                            toastr.error('Error deleting trainer.');
                         }
+                    },
+                    error: function () {
+                        toastr.error('Error deleting the trainer.');
                     }
                 });
             });

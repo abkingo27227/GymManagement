@@ -17,5 +17,8 @@ namespace GymManagement.Models.Repository.IRepositry
         ExpenseCategory Get(Expression<Func<ExpenseCategory, bool>> filter);
         IEnumerable<ExpenseCategory> GetAll();
         void Add(ExpenseCategory category);
+        Task<IEnumerable<ExpenseCategory>> GetAllActiveCategories();
+
     }
+
 }

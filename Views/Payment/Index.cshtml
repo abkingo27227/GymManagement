@@ -1,177 +1,727 @@
-﻿@model IEnumerable<Payment>
+﻿@model IEnumerable<GymManagement.Models.Payment>
+
 @{
     ViewData["Title"] = "Payments";
-    var statusFilter = ViewData["StatusFilter"]?.ToString();
 }
 
-<div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>Payment Management</h1>
-        <div>
-            <button class="btn btn-primary" id="processExpiredBtn"
-                    data-bs-toggle="tooltip" title="Process all expired subscriptions">
-                <i class="fas fa-sync-alt me-2"></i>Process Expired
-            </button>
+<!-- CSS Imports -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --primary-color: #335866;
+        --secondary-color: #6c757d;
+        --success-color: #28a745;
+        --danger-color: #dc3545;
+        --warning-color: #ffc107;
+        --info-color: #17a2b8;
+        --purple-color: #8b5cf6;
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #f8f9fa;
+        color: #333;
+    }
+
+    .container-fluid {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .page-title {
+        color: var(--primary-color);
+        font-weight: 600;
+        margin: 0;
+        font-size: 28px;
+    }
+
+    .table-container {
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        padding: 1.5rem;
+        animation: fadeInUp 0.5s ease-in;
+    }
+
+    .table {
+        width: 100%;
+        margin-bottom: 1rem;
+    }
+
+    .table th {
+        background: linear-gradient(45deg, var(--primary-color), #4a7b8c);
+        color: white;
+        font-weight: 500;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        padding: 12px 16px;
+    }
+
+    .table td {
+        padding: 16px;
+        vertical-align: middle;
+        font-size: 14px;
+        color: #333;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(0, 0, 0, 0.02);
+        transform: translateY(-2px);
+        transition: transform 0.3s ease, background-color 0.3s ease;
+    }
+
+    .badge {
+        font-size: 0.8rem;
+        font-weight: 500;
+        padding: 0.35em 0.65em;
+        border-radius: 20px;
+        text-transform: capitalize;
+        transition: transform 0.3s ease;
+    }
+
+    .badge:hover {
+        transform: scale(1.1);
+    }
+
+    .action-buttons .btn {
+        padding: 6px 12px;
+        font-size: 14px;
+        margin-right: 0.5rem;
+        border-radius: 6px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .action-buttons .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .search-container {
+        margin-bottom: 1.5rem;
+        animation: fadeIn 0.5s ease-in;
+    }
+
+    .total-summary {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        animation: fadeInUp 0.5s ease-in 0.2s;
+    }
+
+    .summary-card {
+        background: white;
+        border-radius: 8px;
+        padding: 1rem;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        margin-bottom: 1rem;
+        flex: 1;
+        min-width: 200px;
+        margin-right: 1rem;
+        transition: transform 0.3s ease;
+    }
+
+    .summary-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .summary-card:last-child {
+        margin-right: 0;
+    }
+
+    .summary-title {
+        font-size: 0.9rem;
+        color: var(--secondary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .summary-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    .btn-primary {
+        background: linear-gradient(45deg, var(--primary-color), #4a7b8c);
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(45deg, #4a7b8c, var(--primary-color));
+    }
+
+    .btn-success {
+        background-color: var(--success-color);
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+    }
+
+    .btn-success:hover {
+        background-color: #218838;
+    }
+
+    .btn-info {
+        background-color: var(--info-color);
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+    }
+
+    .btn-info:hover {
+        background-color: #138496;
+    }
+
+    .empty-state {
+        padding: 3rem;
+        text-align: center;
+        animation: fadeIn 0.5s ease-in;
+    }
+
+    .avatar-initials {
+        width: 36px;
+        height: 36px;
+        background-color: #e5e7eb;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 500;
+        color: #333;
+        border: 2px solid #f3f4f6;
+        transition: transform 0.3s ease;
+    }
+
+    .avatar-initials:hover {
+        transform: scale(1.1);
+    }
+
+    .status-filter-buttons {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        animation: fadeIn 0.5s ease-in;
+    }
+
+    .status-filter-buttons .btn {
+        padding: 8px 16px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 20px;
+        border: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .status-filter-buttons .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .status-filter-buttons .btn.active {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        font-weight: 600;
+    }
+
+    .status-filter-buttons .btn-all {
+        background-color: var(--secondary-color);
+        color: #fff;
+    }
+
+    .status-filter-buttons .btn-all:hover,
+    .status-filter-buttons .btn-all.active {
+        background-color: #5a6268;
+    }
+
+    .status-filter-buttons .btn-paid {
+        background-color: var(--success-color);
+        color: #fff;
+    }
+
+    .status-filter-buttons .btn-paid:hover,
+    .status-filter-buttons .btn-paid.active {
+        background-color: #218838;
+    }
+
+    .status-filter-buttons .btn-renewed {
+        background-color: var(--info-color);
+        color: #fff;
+    }
+
+    .status-filter-buttons .btn-renewed:hover,
+    .status-filter-buttons .btn-renewed.active {
+        background-color: #138496;
+    }
+
+    .status-filter-buttons .btn-failed {
+        background-color: var(--danger-color);
+        color: #fff;
+    }
+
+    .status-filter-buttons .btn-failed:hover,
+    .status-filter-buttons .btn-failed.active {
+        background-color: #c82333;
+    }
+
+    .status-filter-buttons .btn-overdue {
+        background-color: var(--danger-color);
+        color: #fff;
+    }
+
+    .status-filter-buttons .btn-overdue:hover,
+    .status-filter-buttons .btn-overdue.active {
+        background-color: #c82333;
+    }
+
+    .status-filter-buttons .btn-refunded {
+        background-color: var(--purple-color);
+        color: #fff;
+    }
+
+    .status-filter-buttons .btn-refunded:hover,
+    .status-filter-buttons .btn-refunded.active {
+        background-color: #7c3aed;
+    }
+
+    /* DataTables Styling */
+    .dataTables_wrapper .dataTables_filter {
+        display: none; /* Hide default DataTables search */
+    }
+
+    .dataTables_wrapper .dataTables_length {
+        margin-bottom: 1rem;
+    }
+
+    .dataTables_wrapper .dataTables_paginate {
+        margin-top: 1rem;
+    }
+
+    .dataTables_wrapper .dataTables_info {
+        margin-top: 1rem;
+        color: var(--secondary-color);
+        font-size: 14px;
+    }
+
+    .dataTables_paginate .paginate_button {
+        border-radius: 8px;
+        margin: 0 4px;
+        padding: 8px 12px;
+        font-size: 14px;
+        color: var(--primary-color);
+        border: 1px solid #e5e7eb;
+        background-color: #fff;
+        transition: all 0.3s ease;
+    }
+
+    .dataTables_paginate .paginate_button:hover {
+        background-color: #f9fafb;
+        border-color: var(--primary-color);
+    }
+
+    .dataTables_paginate .paginate_button.current {
+        background-color: var(--primary-color);
+        color: #fff;
+        border-color: var(--primary-color);
+    }
+
+    @@media (max-width: 768px) {
+        .container-fluid {
+            padding: 15px 10px;
+        }
+
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .page-title {
+            font-size: 20px;
+        }
+
+        .summary-card {
+            margin-right: 0;
+            margin-bottom: 1rem;
+            width: 100%;
+        }
+
+        .status-filter-buttons {
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .status-filter-buttons .btn {
+            width: 100%;
+            padding: 10px;
+            font-size: 13px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .table thead {
+            display: none;
+        }
+
+        .table tr {
+            margin-bottom: 1rem;
+            display: block;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .table td {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-align: right;
+            padding: 0.5rem 1rem;
+            font-size: 12px;
+        }
+
+        .table td::before {
+            content: attr(data-label);
+            font-weight: 600;
+            width: 120px;
+            color: var(--primary-color);
+            text-align: left;
+        }
+
+        .action-buttons {
+            justify-content: flex-end;
+        }
+
+        .avatar-initials {
+            width: 28px;
+            height: 28px;
+            font-size: 12px;
+        }
+
+        .modal-dialog {
+            margin: 10px;
+        }
+    }
+
+    /* Animations */
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes glow {
+        0% { box-shadow: 0 0 5px rgba(0, 123, 255, 0.3); }
+        50% { box-shadow: 0 0 20px rgba(0, 123, 255, 0.5); }
+        100% { box-shadow: 0 0 5px rgba(0, 123, 255, 0.3); }
+    }
+
+    .table-container, .summary-card {
+        animation: fadeInUp 0.5s ease-in;
+    }
+
+    .btn-primary, .summary-card:hover {
+        animation: glow 2s infinite;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="page-header animate__animated animate__fadeIn">
+        <h1 class="page-title">
+            <i class="fas fa-money-check-alt me-2"></i>@ViewData["Title"] Management
+        </h1>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="total-summary animate__animated animate__fadeInUp animate__delay-1s">
+        <div class="summary-card">
+            <div class="summary-title">Total Payments</div>
+            <div class="summary-value">@Model.Count()</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-title">Total Amount</div>
+            <div class="summary-value">@Model.Sum(p => p.Amount).ToString("C")</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-title">Overdue Payments</div>
+            <div class="summary-value">@Model.Count(p => p.Status == PaymentStatus.Overdue || (p.ExpiryDate < DateTime.Now && p.Status != PaymentStatus.Overdue))</div>
         </div>
     </div>
 
-    <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">Renewal Status Overview</h5>
-            <div class="btn-group">
-                <a asp-action="Index" class="btn @(string.IsNullOrEmpty(statusFilter) ? "btn-primary" : "btn-outline-primary")">
-                    All (@Model.Count())
-                </a>
-                <a asp-action="Index" asp-route-statusFilter="Active"
-                   class="btn @(statusFilter == "Active" ? "btn-primary" : "btn-outline-primary")">
-                    Active (@Model.Count(p => p.Status == PaymentStatus.Active))
-                </a>
-                <a asp-action="Index" asp-route-statusFilter="UpcomingRenewal"
-                   class="btn @(statusFilter == "UpcomingRenewal" ? "btn-primary" : "btn-outline-primary")">
-                    Upcoming (@Model.Count(p => p.Status == PaymentStatus.UpcomingRenewal))
-                </a>
-                <a asp-action="Index" asp-route-statusFilter="Expired"
-                   class="btn @(statusFilter == "Expired" ? "btn-primary" : "btn-outline-primary")">
-                    Expired (@Model.Count(p => p.Status == PaymentStatus.Expired))
-                </a>
-            </div>
+    <!-- Search and Filter -->
+    <div class="search-container animate__animated animate__fadeIn animate__delay-2s">
+        <div class="status-filter-buttons">
+            <button type="button" class="btn btn-all active" data-status="All">All</button>
+            <button type="button" class="btn btn-paid" data-status="Paid">Paid</button>
+            <button type="button" class="btn btn-renewed" data-status="Renewed">Renewed</button>
+            <button type="button" class="btn btn-failed" data-status="Failed">Failed</button>
+            <button type="button" class="btn btn-overdue" data-status="Overdue">Overdue</button>
+            <button type="button" class="btn btn-refunded" data-status="Refunded">Refunded</button>
         </div>
-        <div class="card-body p-0">
-            <partial name="_UpcomingRenewalsPartial" model="Model.Where(p => p.Status == PaymentStatus.UpcomingRenewal).ToList()" />
+        <div class="input-group" style="max-width: 400px;">
+            <span class="input-group-text"><i class="fas fa-search"></i></span>
+            <input type="text" id="searchInput" class="form-control" placeholder="Search by member, subscription, or amount...">
+            <button type="button" class="btn btn-outline-secondary" onclick="$('#searchInput').val(''); $('#paymentsTable').DataTable().search('').draw();"><i class="fas fa-times"></i> Clear</button>
         </div>
     </div>
 
-    <div class="card">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead class="table-light">
+    <!-- Payments Table -->
+    <div class="table-container animate__animated animate__fadeInUp animate__delay-3s">
+        <div class="table-responsive">
+            @if (Model.Any())
+            {
+                <table class="table table-hover" id="paymentsTable" style="width:100%">
+                    <thead>
                         <tr>
                             <th>Member</th>
                             <th>Subscription</th>
-                            <th class="text-end">Amount</th>
+                            <th>Amount</th>
                             <th>Payment Date</th>
                             <th>Expiry Date</th>
                             <th>Status</th>
-                            <th class="text-center">Actions</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var payment in Model.OrderByDescending(p => p.ExpiryDate))
+                        @foreach (var payment in Model)
                         {
-                            <tr class="@(payment.IsExpired ? "table-danger" : payment.IsUpcomingRenewal ? "table-warning" : "")">
-                                <td>@payment.Member?.FullName</td>
-                                <td>@payment.Subscription?.PackageName</td>
-                                <td class="text-end">@payment.Amount.ToString("C")</td>
-                                <td>@payment.PaymentDate.ToString("d")</td>
-                                <td>@payment.ExpiryDate.ToString("d")</td>
-                               
-                                <td class="text-center">
-                                    <div class="btn-group">
-                                        <button class="btn btn-sm btn-outline-info view-details"
-                                                data-id="@payment.Id" data-bs-toggle="tooltip" title="View details">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
-                                        @if (payment.IsExpired || payment.IsUpcomingRenewal)
-                                        {
-                                            <button class="btn btn-sm btn-outline-primary renew-payment"
-                                                    data-id="@payment.Id" data-bs-toggle="tooltip" title="Renew subscription">
-                                                <i class="fas fa-redo"></i>
-                                            </button>
-                                        }
-                                        <button class="btn btn-sm btn-outline-danger delete-payment"
-                                                data-id="@payment.Id" data-bs-toggle="tooltip" title="Delete payment">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
+                            <tr class="animate__animated animate__fadeIn">
+                                <td data-label="Member">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-initials me-3">
+                                            @(string.IsNullOrEmpty(payment.Member.FullName) ? "N/A" : payment.Member.FullName.Substring(0, 1).ToUpper())
+                                        </div>
+                                        <div>
+                                            <strong>@payment.Member.FullName</strong>
+                                        </div>
                                     </div>
+                                </td>
+                                <td data-label="Subscription">
+                                    @if (payment.Subscription != null)
+                                    {
+                                        <span class="badge bg-success">@payment.Subscription.PackageName</span>
+                                        <div class="text-muted small mt-1">@payment.Subscription.DurationInMonths months</div>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning">No Subscription</span>
+                                    }
+                                </td>
+                                <td data-label="Amount">@payment.Amount.ToString("C")</td>
+                                <td data-label="Payment Date">@payment.PaymentDate.ToString("dd MMM yyyy")</td>
+                                <td data-label="Expiry Date">
+                                    @payment.ExpiryDate.ToString("dd MMM yyyy")
+                                    @if (payment.ExpiryDate < DateTime.Now && payment.Status != PaymentStatus.Overdue)
+                                    {
+                                        <div class="text-muted small">
+                                            <span class="badge bg-danger">Overdue</span>
+                                        </div>
+                                    }
+                                </td>
+                                <td data-label="Status">
+                                    <span class="badge @(payment.Status == PaymentStatus.Paid ? "bg-success" :
+                                                        payment.Status == PaymentStatus.Renewed ? "bg-info" :
+                                                        payment.Status == PaymentStatus.Failed ? "bg-danger" :
+                                                        payment.Status == PaymentStatus.Overdue ? "bg-danger" :
+                                                        "bg-purple")">
+                                        @payment.Status
+                                    </span>
+                                </td>
+                                <td data-label="Actions" class="action-buttons">
+                                    <button type="button" class="btn btn-sm btn-info viewPayment" data-id="@payment.Id" title="Details">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    @if (payment.Status == PaymentStatus.Overdue || payment.ExpiryDate < DateTime.Now)
+                                    {
+                                        <a asp-action="Renew" asp-route-memberId="@payment.MemberId" class="btn btn-sm btn-success renewPayment" title="Renew">
+                                            <i class="fas fa-sync-alt"></i>
+                                        </a>
+                                    }
                                 </td>
                             </tr>
                         }
                     </tbody>
                 </table>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-money-check-alt fa-3x text-muted mb-3"></i>
+                    <h4>No Payments</h4>
+                    <p class="text-muted">No payment records available</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- View Payment Modal -->
+<div class="modal fade" id="viewPaymentModal" tabindex="-1" aria-labelledby="viewPaymentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title" id="viewPaymentModalLabel">Payment Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="viewPaymentModalBody">
+                <!-- Payment details will be loaded here via AJAX -->
             </div>
         </div>
     </div>
 </div>
 
-<div id="modal-container"></div>
-
-@section Styles {
-    <style>
-        .status-indicator {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-        }
-
-            .status-indicator.Active {
-                background-color: #28a745;
-            }
-
-            .status-indicator.UpcomingRenewal {
-                background-color: #ffc107;
-            }
-
-            .status-indicator.Expired {
-                background-color: #dc3545;
-            }
-    </style>
-}
-
 @section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
+
     <script>
         $(document).ready(function () {
-            // Initialize tooltips
-            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-            tooltipTriggerList.forEach(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+            // Initialize Toastr options
+            toastr.options = {
+                "positionClass": "toast-top-right",
+                "progressBar": true,
+                "timeOut": "3000",
+                "showDuration": "300",
+                "hideDuration": "300"
+            };
 
-            // Process expired subscriptions
-            $('#processExpiredBtn').click(function () {
-                $.post('@Url.Action("ProcessExpiredSubscriptions")', function (response) {
-                    if (response.success) {
-                        toastr.success(`Processed ${response.count} subscriptions: ${response.notifications.join(', ')}`);
-                        setTimeout(() => location.reload(), 1500);
+            // Handle toast messages
+            @if (TempData["success"] != null)
+            {
+                <text>toastr.success('@TempData["success"]');</text>
+            }
+            @if (TempData["error"] != null)
+            {
+                <text>toastr.error('@TempData["error"]');</text>
+            }
+
+            // Initialize DataTable
+            var table = $('#paymentsTable').DataTable({
+                responsive: true,
+                dom: '<"top"lf>rt<"bottom"ip>',
+                language: {
+                    search: "_INPUT_",
+                    searchPlaceholder: "Search payments...",
+                    lengthMenu: "Show _MENU_ entries",
+                    info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                    infoEmpty: "No entries found",
+                    infoFiltered: "(filtered from _MAX_ total entries)"
+                },
+                columnDefs: [
+                    { orderable: false, targets: -1 } // Disable sorting for actions column
+                ],
+                stateSave: false
+            });
+
+            // Custom search input
+            $('#searchInput').keyup(function () {
+                table.search($(this).val()).draw();
+            });
+
+            // Status Filter Buttons
+            $('.status-filter-buttons .btn').on('click', function () {
+                $('.status-filter-buttons .btn').removeClass('active');
+                $(this).addClass('active');
+                var status = $(this).data('status');
+                if (status === 'All') {
+                    table.column(5).search('').draw();
+                } else {
+                    table.column(5).search(status).draw();
+                }
+            });
+
+            // View Payment
+            $(document).on('click', '.viewPayment', function () {
+                var id = $(this).data('id');
+                $.ajax({
+                    url: `/Payment/Details/${id}`,
+                    type: 'GET',
+                    success: function (data) {
+                        $('#viewPaymentModalBody').html(data);
+                        $('#viewPaymentModal').modal('show');
+                    },
+                    error: function () {
+                        toastr.error('Error loading payment details.');
                     }
                 });
             });
 
-            // Renew payment handler
-            $(document).on('click', '.renew-payment', function () {
-                const paymentId = $(this).data('id');
-                $.get('@Url.Action("GetRenewalForm")', { id: paymentId }, function (data) {
-                    $('#modal-container').html(data).modal('show');
+            // Renew Payment
+            $(document).on('click', '.renewPayment', function (e) {
+                e.preventDefault();
+                var url = $(this).attr('href');
+                $.ajax({
+                    url: url,
+                    type: 'GET',
+                    success: function (data) {
+                        $('#viewPaymentModalBody').html(data);
+                        $('#viewPaymentModal').modal('show');
+                        $.validator.unobtrusive.parse('#renewForm');
+                    },
+                    error: function () {
+                        toastr.error('Error loading renewal form.');
+                    }
                 });
             });
 
-            // View details handler
-            $(document).on('click', '.view-details', function () {
-                const paymentId = $(this).data('id');
-                $.get('@Url.Action("GetDetails")', { id: paymentId }, function (data) {
-                    $('#modal-container').html(data).modal('show');
-                });
-            });
-
-            // Delete payment handler
-            $(document).on('click', '.delete-payment', function () {
-                const paymentId = $(this).data('id');
-                if (confirm('Are you sure you want to delete this payment record?')) {
-                    $.post('@Url.Action("Delete")', { id: paymentId }, function (response) {
+            // Handle Renew Form Submission
+            $(document).on('submit', '#renewForm', function (e) {
+                e.preventDefault();
+                var form = $(this);
+                $.ajax({
+                    url: form.attr('action'),
+                    type: 'POST',
+                    data: form.serialize(),
+                    success: function (response) {
                         if (response.success) {
+                            $('#viewPaymentModal').modal('hide');
                             toastr.success(response.message);
-                            setTimeout(() => location.reload(), 1000);
+                            setTimeout(function () {
+                                window.location.href = response.redirectUrl || '/Payment/Index';
+                            }, 1500);
+                        } else {
+                            $('#viewPaymentModalBody').html(response);
+                            $.validator.unobtrusive.parse('#renewForm');
                         }
-                    });
-                }
+                    },
+                    error: function () {
+                        toastr.error('Error processing the renewal.');
+                    }
+                });
             });
         });
-
-        function GetStatusClass(status) {
-            switch (status) {
-                case 0: return 'Active';
-                case 1: return 'UpcomingRenewal';
-                case 2: return 'Expired';
-                default: return '';
-            }
-        }
     </script>
 }

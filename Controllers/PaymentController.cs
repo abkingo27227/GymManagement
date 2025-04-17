@@ -1,196 +1,258 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Mvc;
+using GymManagement.Models;
+using GymManagement.Models.Repository.IRepositry;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using GymManagement.Models;
-using GymManagement.Data;
-using System.Collections.Generic;
-using GymManagement.ViewModels;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 
 namespace GymManagement.Controllers
 {
     public class PaymentController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ILogger<PaymentController> _logger;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public PaymentController(ApplicationDbContext context)
+        public PaymentController(IUnitOfWork unitOfWork, ILogger<PaymentController> logger, IHttpContextAccessor httpContextAccessor)
         {
-            _context = context;
+            _unitOfWork = unitOfWork;
+            _logger = logger;
+            _httpContextAccessor = httpContextAccessor;
         }
 
-        public async Task<IActionResult> Index(string searchString, PaymentStatus? statusFilter)
+        public async Task<IActionResult> Index(string searchString)
         {
-            var paymentsQuery = _context.Payments
-                .Include(p => p.Member)
-                .Include(p => p.Subscription)
-                .AsQueryable();
-
-            if (!string.IsNullOrEmpty(searchString))
+            try
             {
-                paymentsQuery = paymentsQuery.Where(p =>
-                    p.Member.FullName.Contains(searchString) ||
-                    p.PaymentMethod.Contains(searchString) ||
-                    p.Subscription.PackageName.Contains(searchString));
-            }
+                var payments = await _unitOfWork.Payment.GetAllAsync(
+                    filter: null,
+                    orderBy: null,
+                    includeProperties: "Member,Subscription");
 
-            var now = DateTime.UtcNow;
-            if (statusFilter.HasValue)
-            {
-                paymentsQuery = statusFilter.Value switch
+                if (!string.IsNullOrEmpty(searchString))
                 {
-                    PaymentStatus.Active => paymentsQuery.Where(p => p.ExpiryDate > now.AddDays(7)),
-                    PaymentStatus.UpcomingRenewal => paymentsQuery.Where(p => p.ExpiryDate <= now.AddDays(7)
-                                                                        && p.ExpiryDate >= now),
-                    PaymentStatus.Expired => paymentsQuery.Where(p => p.ExpiryDate < now),
-                    _ => paymentsQuery
+                    payments = payments.Where(p =>
+                        p.Member.FullName.Contains(searchString, StringComparison.OrdinalIgnoreCase) ||
+                        p.Subscription.PackageName.Contains(searchString, StringComparison.OrdinalIgnoreCase));
+                }
+
+                ViewData["CurrentFilter"] = searchString;
+                return View(payments);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading payments");
+                TempData["error"] = "Error loading payments.";
+                return RedirectToAction("Index", "Home");
+            }
+        }
+
+        public async Task<IActionResult> ExpiredMembers()
+        {
+            try
+            {
+                var members = await _unitOfWork.Member.GetAllAsync(
+                    filter: m => !m.IsSubscriptionActive,
+                    includeProperties: "Subscription,Payments");
+
+                return View(members);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading expired members");
+                TempData["error"] = "Error loading expired members.";
+                return RedirectToAction("Index");
+            }
+        }
+
+        public async Task<IActionResult> Renew(int memberId)
+        {
+            try
+            {
+                var member = await _unitOfWork.Member.GetAsync(
+                    id: memberId,
+                    includeProperties: "Subscription,Payments");
+
+                if (member == null)
+                    return NotFound();
+
+                if (!member.IsEligibleForRenewal())
+                {
+                    TempData["error"] = "Member is not eligible for renewal.";
+                    return RedirectToAction("ExpiredMembers");
+                }
+
+                var model = new PaymentViewModel
+                {
+                    MemberId = member.Id,
+                    MemberName = member.FullName,
+                    SubscriptionId = member.SubscriptionId ?? 0,
+                    Amount = member.Subscription?.CalculateFinalPrice() ?? 0,
+                    PaymentMethod = "Cash",
+                    DurationInMonths = member.Subscription?.DurationInMonths ?? 1
                 };
+
+                await LoadDropdowns();
+                return PartialView("_RenewPartial", model);
             }
-
-            var payments = await paymentsQuery
-                .OrderByDescending(p => p.ExpiryDate)
-                .ToListAsync();
-
-            ViewData["CurrentFilter"] = searchString;
-            ViewData["StatusFilter"] = statusFilter;
-
-            return View(payments);
-        }
-
-        public async Task<IActionResult> ProcessExpiredSubscriptions()
-        {
-            var now = DateTime.UtcNow;
-            var expiredPayments = await _context.Payments
-                .Where(p => p.ExpiryDate < now && !p.IsRenewal)
-                .Include(p => p.Member)
-                .Include(p => p.Subscription)
-                .ToListAsync();
-
-            var renewalPayments = new List<Payment>();
-            var notificationList = new List<string>();
-
-            foreach (var payment in expiredPayments)
+            catch (Exception ex)
             {
-                var renewal = payment.CreateRenewal();
-                renewalPayments.Add(renewal);
-                notificationList.Add($"Created renewal for {payment.Member.FullName}'s {payment.Subscription.PackageName} subscription");
-
-                // Update member's end date
-                payment.Member.EndDate = renewal.ExpiryDate;
+                _logger.LogError(ex, "Error loading renewal form");
+                return StatusCode(500, "Error loading renewal form");
             }
-
-            if (renewalPayments.Any())
-            {
-                await _context.Payments.AddRangeAsync(renewalPayments);
-                await _context.SaveChangesAsync();
-            }
-
-            return Json(new
-            {
-                success = true,
-                count = renewalPayments.Count,
-                notifications = notificationList
-            });
         }
-
-        public async Task<IActionResult> AutoRenew(int id)
-        {
-            var originalPayment = await _context.Payments
-                .Include(p => p.Member)
-                .Include(p => p.Subscription)
-                .FirstOrDefaultAsync(p => p.Id == id);
-
-            if (originalPayment == null) return NotFound();
-
-            var renewalPayment = originalPayment.CreateRenewal();
-            _context.Payments.Add(renewalPayment);
-
-            // Update member's end date
-            originalPayment.Member.EndDate = renewalPayment.ExpiryDate;
-
-            await _context.SaveChangesAsync();
-
-            return Json(new
-            {
-                success = true,
-                message = $"Subscription for {originalPayment.Member.FullName} automatically renewed",
-                newExpiryDate = renewalPayment.ExpiryDate.ToString("d")
-            });
-        }
-
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Renew(PaymentViewModel paymentVM)
+        public async Task<IActionResult> Renew(PaymentViewModel model)
         {
-            if (ModelState.IsValid)
+            try
             {
-                var subscription = await _context.Subscriptions.FindAsync(paymentVM.SubscriptionId);
-                if (subscription == null) return NotFound("Selected subscription not found");
-
-                var member = await _context.Members.FindAsync(paymentVM.MemberId);
-                if (member == null) return NotFound("Member not found");
-
-                // Calculate discounted price
-                var finalPrice = subscription.CalculateFinalPrice();
-                var discountedPrice = member.ApplyDiscountToPrice(finalPrice);
-
-                var newPayment = new Payment
+                if (!ModelState.IsValid)
                 {
-                    MemberId = paymentVM.MemberId,
-                    SubscriptionId = paymentVM.SubscriptionId,
-                    PaymentDate = paymentVM.PaymentDate,
-                    DurationInMonths = subscription.DurationInMonths,
-                    Amount = discountedPrice,
-                    PaymentMethod = paymentVM.PaymentMethod,
-                    Notes = paymentVM.Notes,
-                    IsRenewal = paymentVM.IsRenewal,
-                    OriginalPaymentId = paymentVM.OriginalPaymentId
+                    await LoadDropdowns();
+                    return PartialView("_RenewPartial", model);
+                }
+
+                var member = await _unitOfWork.Member.GetAsync(
+                    id: model.MemberId,
+                    includeProperties: "Subscription,Payments");
+
+                if (member == null)
+                    return NotFound();
+
+                if (!member.SubscriptionId.HasValue)
+                {
+                    ModelState.AddModelError("", "Member has no active subscription.");
+                    await LoadDropdowns();
+                    return PartialView("_RenewPartial", model);
+                }
+
+                // Check for active payment to prevent duplicates
+                var existingPayment = member.Payments?.FirstOrDefault(p =>
+                    p.SubscriptionId == member.SubscriptionId && p.IsActive);
+
+                if (existingPayment != null)
+                {
+                    ModelState.AddModelError("", "An active payment already exists for this subscription.");
+                    await LoadDropdowns();
+                    return PartialView("_RenewPartial", model);
+                }
+
+                var payment = new Payment
+                {
+                    MemberId = member.Id,
+                    SubscriptionId = member.SubscriptionId.Value,
+                    Amount = member.ApplyDiscountToPrice(model.Amount),
+                    PaymentDate = DateTime.UtcNow,
+                    DurationInMonths = model.DurationInMonths,
+                    PaymentMethod = model.PaymentMethod,
+                    IsRenewal = true,
+                    OriginalPaymentId = member.CurrentPayment?.Id,
+                    Notes = model.Notes ?? "Renewal payment",
+                    Status = PaymentStatus.Paid,
+                    ModifiedBy = _httpContextAccessor.HttpContext.User.Identity.Name ?? "System"
                 };
-                newPayment.CalculateExpiryDate();
 
-                _context.Payments.Add(newPayment);
+                payment.CalculateExpiryDate();
+                payment.MarkAsPaid();
 
-                // Update member's end date
-                member.EndDate = newPayment.ExpiryDate;
+                await _unitOfWork.Payment.AddAsync(payment);
 
-                await _context.SaveChangesAsync();
+                member.EndDate = payment.ExpiryDate;
+                member.IsActive = true;
+                _unitOfWork.Member.Update(member);
+
+                await _unitOfWork.SaveAsync();
 
                 return Json(new
                 {
                     success = true,
-                    message = "Payment renewed successfully!",
-                    subscriptionName = subscription.PackageName
+                    message = "Subscription renewed successfully!",
+                    redirectUrl = Url.Action("Index") // Changed from "ExpiredMembers" to "Index"
                 });
             }
-
-            paymentVM.AvailableSubscriptions = await _context.Subscriptions.ToListAsync();
-            return PartialView("_RenewalModalPartial", paymentVM);
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing renewal");
+                ModelState.AddModelError("", "Error processing renewal.");
+                await LoadDropdowns();
+                return PartialView("_RenewPartial", model);
+            }
         }
-        public async Task<IActionResult> GetDetails(int id)
+
+        public async Task<IActionResult> Details(int id)
         {
-            var payment = await _context.Payments
-                .Include(p => p.Member)
-                .Include(p => p.Subscription)
-                .FirstOrDefaultAsync(p => p.Id == id);
+            try
+            {
+                var payment = await _unitOfWork.Payment.GetFirstOrDefaultAsync(
+                    filter: p => p.Id == id,
+                    includeProperties: "Member,Subscription,OriginalPayment");
 
-            if (payment == null) return NotFound();
+                if (payment == null)
+                    return NotFound();
 
-            return PartialView("_DetailsModalPartial", payment);
+                return PartialView("_PaymentDetailsPartial", payment);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading payment details");
+                TempData["error"] = "Error loading payment details.";
+                return RedirectToAction("Index");
+            }
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(int id)
+        private async Task LoadDropdowns()
         {
-            var payment = await _context.Payments.FindAsync(id);
-            if (payment == null) return NotFound();
+            try
+            {
+                ViewBag.Subscriptions = new SelectList(
+                    await _unitOfWork.Subscription.GetAllAsync(),
+                    "Id",
+                    "PackageName");
 
-            _context.Payments.Remove(payment);
-            await _context.SaveChangesAsync();
-
-            return Json(new { success = true, message = "Payment deleted successfully." });
+                ViewBag.PaymentMethods = new SelectList(
+                    new[] { "Cash", "Credit Card", "Debit Card", "Online" },
+                    "Cash");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading dropdowns");
+                ViewBag.Subscriptions = new SelectList(Enumerable.Empty<SelectListItem>());
+                ViewBag.PaymentMethods = new SelectList(Enumerable.Empty<SelectListItem>());
+            }
         }
+    }
 
-        // Other actions remain unchanged...
+    public class PaymentViewModel
+    {
+        [Required(ErrorMessage = "Member ID is required.")]
+        public int MemberId { get; set; }
+
+        [Required(ErrorMessage = "Member name is required.")]
+        public string MemberName { get; set; }
+
+        [Required(ErrorMessage = "Subscription is required.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a valid subscription.")]
+        public int SubscriptionId { get; set; }
+
+        [Required(ErrorMessage = "Amount is required.")]
+        [RegularExpression(@"^\d+(\.\d{1,2})?$", ErrorMessage = "Amount must have up to 2 decimal places.")]
+        public decimal Amount { get; set; }
+
+        [Required(ErrorMessage = "Duration is required.")]
+        [Range(1, 12, ErrorMessage = "Duration must be between 1 and 12 months.")]
+        public int DurationInMonths { get; set; }
+
+        [Required(ErrorMessage = "Payment method is required.")]
+        [RegularExpression("^(Cash|Credit Card|Debit Card|Online)$", ErrorMessage = "Invalid payment method.")]
+        public string PaymentMethod { get; set; }
+
+        [StringLength(500, ErrorMessage = "Notes cannot exceed 500 characters.")]
+        public string Notes { get; set; }
     }
 }

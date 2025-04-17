@@ -29,6 +29,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Data\Models\ViewModals\" />
     <Folder Include="wwwroot\images\members\" />
     <Folder Include="wwwroot\images\trainers\" />
     <Folder Include="wwwroot\images\Trainer\" />

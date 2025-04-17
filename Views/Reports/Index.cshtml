@@ -1,0 +1,682 @@
+﻿@model GymManagement.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .chart-container {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1rem;
+        }
+
+        .card {
+            margin-bottom: 1rem;
+            transition: transform 0.3s;
+        }
+
+            .card:hover {
+                transform: translateY(-5px);
+            }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        h1, h3 {
+            font-size: 1.5rem;
+        }
+
+        .form-select {
+            margin-bottom: 1rem;
+        }
+
+        .payment-status-card {
+            border-left: 4px solid;
+            padding: 15px;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+            background: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+            .payment-status-card.paid {
+                border-left-color: #28a745;
+            }
+
+            .payment-status-card.overdue {
+                border-left-color: #dc3545;
+            }
+
+            .payment-status-card.renewed {
+                border-left-color: #17a2b8;
+            }
+
+            .payment-status-card.financial {
+                border-left-color: #ffc107;
+            }
+
+            .payment-status-card h5 {
+                font-size: 1rem;
+                margin-bottom: 10px;
+            }
+
+            .payment-status-card .amount {
+                font-size: 1.5rem;
+                font-weight: bold;
+            }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-paid {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+        }
+
+        .badge-overdue {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+        }
+
+        .badge-renewed {
+            background-color: rgba(23, 162, 184, 0.1);
+            color: #17a2b8;
+        }
+
+        .table-modern {
+            width: 100%;
+            margin-bottom: 1rem;
+            color: #212529;
+        }
+
+            .table-modern thead th {
+                vertical-align: bottom;
+                border-bottom: 2px solid #dee2e6;
+                padding: 12px;
+                background-color: #f8f9fa;
+                font-weight: 600;
+                text-transform: uppercase;
+                font-size: 0.75rem;
+            }
+
+            .table-modern tbody td {
+                padding: 12px;
+                vertical-align: middle;
+                border-bottom: 1px solid #dee2e6;
+            }
+
+            .table-modern tbody tr:hover {
+                background-color: rgba(0, 123, 255, 0.05);
+            }
+
+        .small-card {
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+            .small-card h5 {
+                font-size: 1rem;
+                color: #007bff;
+                margin-bottom: 10px;
+            }
+
+            .small-card p {
+                font-size: 1.5rem;
+                font-weight: bold;
+                color: #333;
+                margin: 0;
+            }
+
+        .financial-card {
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            color: #fff;
+        }
+
+            .financial-card .amount {
+                font-size: 2rem;
+            }
+
+        @@media (max-width: 768px) {
+            .card-body {
+                padding: 1rem;
+            }
+
+            .table-modern thead th, .table-modern tbody td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="mb-4">Gym Management Dashboard</h1>
+
+        <!-- Period Filter -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form asp-action="Index" method="get" class="row g-3 align-items-center">
+                    <div class="col-md-3">
+                        <label class="form-label">Report Period</label>
+                        <select name="period" class="form-select" onchange="this.form.submit()">
+                            @foreach (var period in Model.Periods)
+                            {
+                                <option value="@period" selected="@(period == Model.SelectedPeriod)">@(char.ToUpper(period[0]) + period.Substring(1).ToLower())</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Date</label>
+                        <input type="date" name="customDate" value="@Model.CustomDate.ToString("yyyy-MM-dd")" class="form-control" onchange="this.form.submit()" />
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Financial Summary -->
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-md-4">
+                <div class="payment-status-card financial">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5>Income</h5>
+                            <p class="amount">@Model.IncomeTotal.ToString("C")</p>
+                        </div>
+                        <i class="fas fa-money-bill-wave fa-2x text-success"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="payment-status-card financial">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5>Expenses</h5>
+                            <p class="amount">@Model.ExpenseTotal.ToString("C")</p>
+                        </div>
+                        <i class="fas fa-file-invoice-dollar fa-2x text-danger"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="payment-status-card financial">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5>Net Profit</h5>
+                            <p class="amount @(Model.NetProfit >= 0 ? "text-success" : "text-danger")">@Model.NetProfit.ToString("C")</p>
+                        </div>
+                        <i class="fas fa-chart-line fa-2x @(Model.NetProfit >= 0 ? "text-success" : "text-danger")"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card text-white bg-primary h-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-users fa-3x me-3"></i>
+                            <div>
+                                <h5 class="card-title">Total Members</h5>
+                                <p class="card-text">@Model.TotalMembers</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card text-white bg-success h-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-dumbbell fa-3x me-3"></i>
+                            <div>
+                                <h5 class="card-title">Total Trainers</h5>
+                                <p class="card-text">@Model.TotalTrainers</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card text-white bg-info h-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-calendar-alt fa-3x me-3"></i>
+                            <div>
+                                <h5 class="card-title">Total Classes</h5>
+                                <p class="card-text">@Model.TotalClasses</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card text-white bg-warning h-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-dollar-sign fa-3x me-3"></i>
+                            <div>
+                                <h5 class="card-title">Total Payments</h5>
+                                <p class="card-text">@Model.TotalPayments.ToString("C")</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Status Overview -->
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-md-4">
+                <div class="payment-status-card paid">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5>Paid Members</h5>
+                            <p class="amount">@Model.MembersWhoPaid.Count</p>
+                        </div>
+                        <i class="fas fa-check-circle fa-2x text-success"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="payment-status-card overdue">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5>Overdue Members</h5>
+                            <p class="amount">@Model.OverdueMembers.Count</p>
+                        </div>
+                        <i class="fas fa-exclamation-triangle fa-2x text-danger"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="payment-status-card renewed">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5>Recent Renewals</h5>
+                            <p class="amount">@Model.RenewedSubscriptions</p>
+                        </div>
+                        <i class="fas fa-sync-alt fa-2x text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Financial Charts -->
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-md-6">
+                <div class="chart-container">
+                    <h3>Income vs Expenses</h3>
+                    <canvas id="financialChart"></canvas>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="chart-container">
+                    <h3>Expense Categories</h3>
+                    @if (!Model.HasExpenseData)
+                    {
+                        <p class="text-muted">No expense data available for the selected period.</p>
+                    }
+                    else
+                    {
+                        <canvas id="expenseCategoryChart"></canvas>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Expense Details -->
+        <div class="row g-4 mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-warning text-white">
+                        <h5 class="mb-0"><i class="fas fa-file-invoice-dollar me-2"></i> Expense Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-modern">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Category</th>
+                                        <th>Description</th>
+                                        <th>Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var expense in Model.FilteredExpenses)
+                                    {
+                                        <tr>
+                                            <td>@expense.Date.ToString("MMM dd, yyyy")</td>
+                                            <td>@expense.ExpenseCategory?.Name</td>
+                                            <td>@expense.Description</td>
+                                            <td class="fw-bold">@expense.Amount.ToString("C")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Overdue and Renewals -->
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-md-6">
+                <div class="card">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i> Overdue Members</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-modern">
+                                <thead>
+                                    <tr>
+                                        <th>Member</th>
+                                        <th>Days Overdue</th>
+                                        <th>Amount Owed</th>
+                                        <th>Last Payment</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var member in Model.OverdueMembers)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="me-2">
+                                                        <i class="fas fa-user-circle"></i>
+                                                    </div>
+                                                    <div>
+                                                        <div class="fw-bold">@member.Member.FullName</div>
+                                                        <small class="text-muted">@member.Member.Email</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-overdue">@member.DaysOverdue days</span>
+                                            </td>
+                                            <td class="fw-bold">@member.AmountOwed.ToString("C")</td>
+                                            <td>@member.LastPaymentDate?.ToString("MMM dd, yyyy")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-sync-alt me-2"></i> Recent Renewals</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-modern">
+                                <thead>
+                                    <tr>
+                                        <th>Member</th>
+                                        <th>Amount</th>
+                                        <th>Date</th>
+                                        <th>Duration</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var payment in Model.RenewedPayments)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="me-2">
+                                                        <i class="fas fa-user-circle"></i>
+                                                    </div>
+                                                    <div>
+                                                        <div class="fw-bold">@payment.Member?.FullName</div>
+                                                        <small class="text-muted">@payment.Subscription?.PackageName</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="fw-bold">@payment.Amount.ToString("C")</td>
+                                            <td>@payment.PaymentDate.ToString("MMM dd, yyyy")</td>
+                                            <td>@payment.DurationInMonths months</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Details -->
+        <div class="row g-4 mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-credit-card me-2"></i> Payment Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-modern">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Member</th>
+                                        <th>Subscription</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var payment in Model.RecentPayments)
+                                    {
+                                        <tr>
+                                            <td>@payment.PaymentDate.ToString("MMM dd, yyyy")</td>
+                                            <td>@payment.Member?.FullName</td>
+                                            <td>@payment.Subscription?.PackageName</td>
+                                            <td class="fw-bold">@payment.Amount.ToString("C")</td>
+                                            <td>
+                                                @if (payment.IsRenewal)
+                                                {
+                                                    <span class="badge badge-renewed">Renewed</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge badge-paid">Paid</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Charts -->
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-md-6">
+                <div class="chart-container">
+                    <h3>Membership Status</h3>
+                    <canvas id="membershipChart"></canvas>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="chart-container">
+                    <h3>Monthly Revenue</h3>
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Class Attendance -->
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-calendar-check me-2"></i> Class Attendance</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-modern">
+                                <thead>
+                                    <tr>
+                                        <th>Class</th>
+                                        <th>Attendance</th>
+                                        <th>Revenue</th>
+                                        <th>Rating</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var report in Model.GymClassReports)
+                                    {
+                                        <tr>
+                                            <td class="fw-bold">@report.ClassName</td>
+                                            <td>@report.AttendanceCount</td>
+                                            <td class="fw-bold">@report.TotalRevenue.ToString("C")</td>
+                                            <td>
+                                                <div class="rating">
+                                                    @for (int i = 0; i < 5; i++)
+                                                    {
+                                                        <i class="fas fa-star @(i < 4 ? "text-warning" : "text-muted")"></i>
+                                                    }
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Membership Status Chart
+        var ctx1 = document.getElementById('membershipChart').getContext('2d');
+        var membershipChart = new Chart(ctx1, {
+            type: 'doughnut',
+            data: {
+                labels: ['Paid Members', 'Overdue Members', 'Recent Renewals'],
+                datasets: [{
+                    data: [@Model.MembersWhoPaid.Count, @Model.OverdueMembers.Count, @Model.RenewedSubscriptions],
+                    backgroundColor: ['rgba(40, 167, 69, 0.8)', 'rgba(220, 53, 69, 0.8)', 'rgba(23, 162, 184, 0.8)'],
+                    borderColor: ['rgba(40, 167, 69, 1)', 'rgba(220, 53, 69, 1)', 'rgba(23, 162, 184, 1)'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+
+        // Monthly Revenue Chart
+        var ctx2 = document.getElementById('revenueChart').getContext('2d');
+        var revenueChart = new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(Json.Serialize(Model.MonthlyReports.Select(m => $"{m.Year}-{m.Month.ToString("00")}"))),
+                datasets: [{
+                    label: 'Revenue',
+                    data: @Html.Raw(Json.Serialize(Model.MonthlyReports.Select(m => m.TotalAmount))),
+                    backgroundColor: 'rgba(0, 123, 255, 0.7)',
+                    borderColor: 'rgba(0, 123, 255, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: { y: { beginAtZero: true, title: { display: true, text: 'Amount ($)' } } }
+            }
+        });
+
+        // Income vs Expenses Chart
+        var ctx3 = document.getElementById('financialChart').getContext('2d');
+        var financialChart = new Chart(ctx3, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(Json.Serialize(Model.MonthlyReports.Select(m => $"{m.Year}-{m.Month.ToString("00")}"))),
+                datasets: [
+                    {
+                        label: 'Income',
+                        data: @Html.Raw(Json.Serialize(Model.MonthlyReports.Select(m => m.TotalAmount))),
+                        backgroundColor: 'rgba(40, 167, 69, 0.7)',
+                        borderColor: 'rgba(40, 167, 69, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Expenses',
+                        data: @Html.Raw(Json.Serialize(Model.MonthlyReports.Select(m => m.ExpenseTotal))),
+                        backgroundColor: 'rgba(220, 53, 69, 0.7)',
+                        borderColor: 'rgba(220, 53, 69, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, title: { display: true, text: 'Amount ($)' } },
+                    x: { title: { display: true, text: 'Month' } }
+                }
+            }
+        });
+
+        // Expense Categories Chart
+        var ctx4 = document.getElementById('expenseCategoryChart');
+        if (ctx4) {
+            var expenseCategoryChart = new Chart(ctx4.getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: @Html.Raw(Json.Serialize(Model.ExpenseCategories.Select(c => c.CategoryName))),
+                    datasets: [{
+                        data: @Html.Raw(Json.Serialize(Model.ExpenseCategories.Select(c => c.TotalAmount))),
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(255, 206, 86, 0.7)',
+                            'rgba(75, 192, 192, 0.7)',
+                            'rgba(153, 102, 255, 0.7)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

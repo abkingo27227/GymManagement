@@ -20,14 +20,27 @@ namespace GymManagement.Models.Repositry
             _db = db;
         }
 
-        public async Task<IEnumerable<Member>> GetAllAsync(string includeProperties = "")
+        public async Task<IEnumerable<Member>> GetAllAsync(
+            Expression<Func<Member, bool>>? filter = null,
+            Func<IQueryable<Member>, IOrderedQueryable<Member>>? orderBy = null,
+            string includeProperties = "")
         {
             IQueryable<Member> query = _db.Members;
+
+            if (filter != null)
+            {
+                query = query.Where(filter);
+            }
 
             foreach (var includeProperty in includeProperties.Split(
                 new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 query = query.Include(includeProperty);
+            }
+
+            if (orderBy != null)
+            {
+                return await orderBy(query).ToListAsync();
             }
 
             return await query.ToListAsync();
@@ -48,9 +61,17 @@ namespace GymManagement.Models.Repositry
             return await query.FirstOrDefaultAsync(predicate);
         }
 
-        public async Task<Member> GetAsync(int id)
+        public async Task<Member> GetAsync(int id, string includeProperties = "")
         {
-            return await _db.Members.FindAsync(id);
+            IQueryable<Member> query = _db.Members;
+
+            foreach (var includeProperty in includeProperties.Split(
+                new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                query = query.Include(includeProperty);
+            }
+
+            return await query.FirstOrDefaultAsync(m => m.Id == id);
         }
 
         public async Task AddAsync(Member entity)
@@ -97,6 +118,7 @@ namespace GymManagement.Models.Repositry
         {
             return await _db.Members
                 .Where(m => m.IsActive && m.Subscription != null)
+                .Include(m => m.Subscription)
                 .GroupBy(m => m.Subscription.PackageName)
                 .Select(g => new { Type = g.Key, Count = g.Count() })
                 .ToDictionaryAsync(x => x.Type, x => x.Count);
@@ -106,8 +128,8 @@ namespace GymManagement.Models.Repositry
         {
             return await _db.Members
                 .Where(m => m.IsActive && m.Gender != null)
-                .GroupBy(m => m.Gender)
-                .Select(g => new { Gender = g.Key.ToString(), Count = g.Count() })
+                .GroupBy(m => m.Gender.ToString())
+                .Select(g => new { Gender = g.Key, Count = g.Count() })
                 .ToDictionaryAsync(x => x.Gender, x => x.Count);
         }
 
@@ -118,7 +140,8 @@ namespace GymManagement.Models.Repositry
                 .GroupBy(m => new { m.JoinDate.Year, m.JoinDate.Month })
                 .OrderBy(g => g.Key.Year)
                 .ThenBy(g => g.Key.Month)
-                .Select(g => new {
+                .Select(g => new
+                {
                     Period = $"{g.Key.Year}-{g.Key.Month:D2}",
                     Count = g.Count()
                 })

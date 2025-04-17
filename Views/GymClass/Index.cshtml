@@ -4,329 +4,521 @@
     ViewData["Title"] = "Gym Classes";
 }
 
-<!-- Include Font Awesome for icons -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
-
-<!-- Include Bootstrap 5 CSS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
-
-<!-- Toastr CSS -->
-<link href="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" rel="stylesheet" />
+<!-- CSS Imports -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 <style>
-    /* General Styles */
+    :root {
+        --primary-color: #335866;
+        --secondary-color: #6c757d;
+        --success-color: #28a745;
+        --danger-color: #dc3545;
+        --warning-color: #ffc107;
+        --info-color: #17a2b8;
+    }
+
     body {
         font-family: 'Poppins', sans-serif;
-        background-color: #f4f4f4;
+        background-color: #f8f9fa;
         color: #333;
     }
 
-    h2 {
-        text-align: center;
-        color: #007bff;
-        margin-bottom: 30px;
+    .container-fluid {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .page-title {
+        color: var(--primary-color);
         font-weight: 600;
+        margin: 0;
+        font-size: 28px;
+    }
+
+    .table-container {
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        padding: 1.5rem;
+        animation: fadeInUp 0.5s ease-in;
     }
 
     .table {
         width: 100%;
-        border-collapse: separate;
-        border-spacing: 0 10px;
-        margin-bottom: 20px;
+        margin-bottom: 1rem;
     }
 
-        .table th,
-        .table td {
-            padding: 15px;
-            text-align: left;
-            background-color: #fff;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        .table th {
-            background-color: #335866;
-            color: black;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .table tr:hover td {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-    .btn {
-        padding: 8px 12px;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
+    .table th {
+        background: linear-gradient(45deg, var(--primary-color), #4a7b8c);
         color: white;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        transition: background-color 0.3s ease, transform 0.2s ease;
+        font-weight: 500;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        padding: 12px 16px;
     }
 
-    .btn-success {
-        background-color: #28a745;
-    }
-
-        .btn-success:hover {
-            background-color: #218838;
-        }
-
-    .btn-warning {
-        background-color: #ffc107;
-    }
-
-        .btn-warning:hover {
-            background-color: #e0a800;
-        }
-
-    .btn-danger {
-        background-color: #dc3545;
-    }
-
-        .btn-danger:hover {
-            background-color: #c82333;
-        }
-
-    .btn-info {
-        background-color: #17a2b8;
-    }
-
-        .btn-info:hover {
-            background-color: #138496;
-        }
-
-    .btn i {
-        font-size: 16px;
-    }
-
-    /* Badge styles for Employment Mode */
-    .badge {
-        padding: 6px 10px;
-        border-radius: 4px;
+    .table td {
+        padding: 16px;
+        vertical-align: middle;
         font-size: 14px;
+        color: #333;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(0, 0, 0, 0.02);
+        transform: translateY(-2px);
+        transition: transform 0.3s ease, background-color 0.3s ease;
+    }
+
+    .badge {
+        font-size: 0.8rem;
+        font-weight: 500;
+        padding: 0.35em 0.65em;
+        border-radius: 20px;
+        transition: transform 0.3s ease;
+    }
+
+    .badge:hover {
+        transform: scale(1.1);
+    }
+
+    .action-buttons .btn {
+        padding: 6px 12px;
+        font-size: 14px;
+        margin-right: 0.5rem;
+        border-radius: 6px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .action-buttons .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .search-container {
+        margin-bottom: 1.5rem;
+        animation: fadeIn 0.5s ease-in;
+    }
+
+    .total-summary {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        animation: fadeInUp 0.5s ease-in 0.2s;
+    }
+
+    .summary-card {
+        background: white;
+        border-radius: 8px;
+        padding: 1rem;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        margin-bottom: 1rem;
+        flex: 1;
+        min-width: 200px;
+        margin-right: 1rem;
+        transition: transform 0.3s ease;
+    }
+
+    .summary-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .summary-card:last-child {
+        margin-right: 0;
+    }
+
+    .summary-title {
+        font-size: 0.9rem;
+        color: var(--secondary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .summary-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    .btn-primary {
+        background: linear-gradient(45deg, var(--primary-color), #4a7b8c);
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
         font-weight: 500;
     }
 
-    .bg-primary {
-        background-color: #007bff;
+    .btn-primary:hover {
+        background: linear-gradient(45deg, #4a7b8c, var(--primary-color));
     }
 
-    .bg-secondary {
-        background-color: #6c757d;
+    .btn-warning {
+        background-color: var(--warning-color);
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
     }
 
-    /* Responsive Table */
+    .btn-warning:hover {
+        background-color: #e0a800;
+    }
+
+    .btn-danger {
+        background-color: var(--danger-color);
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+    }
+
+    .btn-danger:hover {
+        background-color: #c82333;
+    }
+
+    .btn-info {
+        background-color: var(--info-color);
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+    }
+
+    .btn-info:hover {
+        background-color: #138496;
+    }
+
+    .empty-state {
+        padding: 3rem;
+        text-align: center;
+        animation: fadeIn 0.5s ease-in;
+    }
+
+    .status-filter-buttons {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        animation: fadeIn 0.5s ease-in;
+    }
+
+    .status-filter-buttons .btn {
+        padding: 8px 16px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 20px;
+        border: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .status-filter-buttons .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .status-filter-buttons .btn.active {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        font-weight: 600;
+    }
+
+    .status-filter-buttons .btn-all {
+        background-color: var(--secondary-color);
+        color: #fff;
+    }
+
+    .status-filter-buttons .btn-all:hover,
+    .status-filter-buttons .btn-all.active {
+        background-color: #5a6268;
+    }
+
+    .status-filter-buttons .btn-active {
+        background-color: var(--success-color);
+        color: #fff;
+    }
+
+    .status-filter-buttons .btn-active:hover,
+    .status-filter-buttons .btn-active.active {
+        background-color: #218838;
+    }
+
+    .status-filter-buttons .btn-inactive {
+        background-color: var(--danger-color);
+        color: #fff;
+    }
+
+    .status-filter-buttons .btn-inactive:hover,
+    .status-filter-buttons .btn-inactive.active {
+        background-color: #c82333;
+    }
+
+    /* DataTables Styling */
+    .dataTables_wrapper .dataTables_filter {
+        display: none; /* Hide default DataTables search */
+    }
+
+    .dataTables_wrapper .dataTables_length {
+        margin-bottom: 1rem;
+    }
+
+    .dataTables_wrapper .dataTables_paginate {
+        margin-top: 1rem;
+    }
+
+    .dataTables_wrapper .dataTables_info {
+        margin-top: 1rem;
+        color: var(--secondary-color);
+        font-size: 14px;
+    }
+
+    .dataTables_paginate .paginate_button {
+        border-radius: 8px;
+        margin: 0 4px;
+        padding: 8px 12px;
+        font-size: 14px;
+        color: var(--primary-color);
+        border: 1px solid #e5e7eb;
+        background-color: #fff;
+        transition: all 0.3s ease;
+    }
+
+    .dataTables_paginate .paginate_button:hover {
+        background-color: #f9fafb;
+        border-color: var(--primary-color);
+    }
+
+    .dataTables_paginate .paginate_button.current {
+        background-color: var(--primary-color);
+        color: #fff;
+        border-color: var(--primary-color);
+    }
+
     @@media (max-width: 768px) {
+        .container-fluid {
+            padding: 15px 10px;
+        }
+
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .page-title {
+            font-size: 20px;
+        }
+
+        .summary-card {
+            margin-right: 0;
+            margin-bottom: 1rem;
+            width: 100%;
+        }
+
+        .status-filter-buttons {
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .status-filter-buttons .btn {
+            width: 100%;
+            padding: 10px;
+            font-size: 13px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
         .table thead {
             display: none;
         }
 
-        .table,
-        .table tbody,
-        .table tr,
-        .table td {
+        .table tr {
+            margin-bottom: 1rem;
             display: block;
-            width: 100%;
+            border-bottom: 1px solid #dee2e6;
         }
 
-            .table tr {
-                margin-bottom: 15px;
-                border: 1px solid #ddd;
-                border-radius: 8px;
-                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            }
-
-            .table td {
-                text-align: right;
-                padding-left: 50%;
-                position: relative;
-            }
-
-                .table td::before {
-                    content: attr(data-label);
-                    position: absolute;
-                    left: 10px;
-                    width: 50%;
-                    padding-right: 10px;
-                    text-align: left;
-                    font-weight: bold;
-                    color: #335866;
-                }
-
-        .btn {
-            width: 100%;
-            justify-content: center;
-        }
-    }
-
-    /* Search Bar Styling */
-    .search-bar {
-        display: flex;
-        justify-content: flex-end;
-        margin-bottom: 20px;
-    }
-
-    .input-group {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        width: 100%;
-        max-width: 600px;
-    }
-
-        .input-group .form-control {
-            flex: 1;
-            min-width: 200px;
-            border-radius: 8px;
-            border: 1px solid #ced4da;
-            padding: 0.5rem;
-        }
-
-    .input-group-append {
-        display: flex;
-        gap: 0.5rem;
-    }
-
-        .input-group-append .btn {
-            border-radius: 8px;
-            padding: 0.5rem 1rem;
-            white-space: nowrap;
-        }
-
-    /* Responsive Adjustments */
-    @@media (max-width: 768px) {
-        .search-bar {
-            justify-content: center;
-        }
-
-        .input-group {
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-            .input-group .form-control {
-                width: 100%;
-                margin-right: 0;
-            }
-
-        .input-group-append {
-            width: 100%;
+        .table td {
+            display: flex;
             justify-content: space-between;
+            align-items: center;
+            text-align: right;
+            padding: 0.5rem 1rem;
+            font-size: 12px;
         }
 
-            .input-group-append .btn {
-                width: 48%;
-            }
+        .table td::before {
+            content: attr(data-label);
+            font-weight: 600;
+            width: 120px;
+            color: var(--primary-color);
+            text-align: left;
+        }
+
+        .action-buttons {
+            justify-content: flex-end;
+        }
+
+        .modal-dialog {
+            margin: 10px;
+        }
     }
 
-    /* Modal Styling */
-    .modal-content {
-        border-radius: 10px;
+    /* Animations */
+   @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
 
-    .modal-header {
-        background-color: #335866;
-        color: white;
-        border-top-left-radius: 10px;
-        border-top-right-radius: 10px;
+    @@keyframes glow {
+        0% { box-shadow: 0 0 5px rgba(0, 123, 255, 0.3); }
+        50% { box-shadow: 0 0 20px rgba(0, 123, 255, 0.5); }
+        100% { box-shadow: 0 0 5px rgba(0, 123, 255, 0.3); }
     }
 
-    .modal-title {
-        font-weight: 500;
+    .table-container, .summary-card {
+        animation: fadeInUp 0.5s ease-in;
     }
 
-    .modal-body {
-        padding: 20px;
-    }
-
-    .modal-footer {
-        border-top: none;
+    .btn-primary, .summary-card:hover {
+        animation: glow 2s infinite;
     }
 </style>
-<h1>Gym Classes</h1>
 
-<!-- Search Bar -->
-<div class="search-bar">
-    <form asp-action="Index" method="get" class="w-100">
-        <div class="input-group">
-            <input type="text" name="searchString" class="form-control" placeholder="Search by name, email, or phone..."
-                   value="@ViewData["CurrentFilter"]" />
-            <div class="input-group-append">
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-search"></i> Search
-                </button>
-                <a asp-action="Index" class="btn btn-secondary reset-button">
-                    <i class="fas fa-sync"></i> Reset
-                </a>
-            </div>
+<div class="container-fluid">
+    <div class="page-header animate__animated animate__fadeIn">
+        <h1 class="page-title">
+            <i class="fas fa-dumbbell me-2"></i>@ViewData["Title"] Management
+        </h1>
+        <button type="button" class="btn btn-primary animate__animated animate__bounceIn" id="btnAddGymClass">
+            <i class="fas fa-plus me-2"></i>Add New Class
+        </button>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="total-summary animate__animated animate__fadeInUp animate__delay-1s">
+        <div class="summary-card">
+            <div class="summary-title">Total Classes</div>
+            <div class="summary-value">@Model.Count()</div>
         </div>
-    </form>
+        <div class="summary-card">
+            <div class="summary-title">Active Classes</div>
+            <div class="summary-value">@Model.Count(c => c.Status == ClassStatus.Active)</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-title">Upcoming Classes</div>
+            <div class="summary-value">@Model.Count(c => c.StartTime > DateTime.Now)</div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="search-container animate__animated animate__fadeIn animate__delay-2s">
+        <div class="status-filter-buttons">
+            <button type="button" class="btn btn-all active" data-status="All">All</button>
+            <button type="button" class="btn btn-active" data-status="Active">Active</button>
+            <button type="button" class="btn btn-inactive" data-status="Inactive">Inactive</button>
+        </div>
+        <form asp-action="Index" method="get" class="input-group" style="max-width: 400px;">
+            <span class="input-group-text"><i class="fas fa-search"></i></span>
+            <input type="text" name="searchString" id="searchInput" class="form-control" placeholder="Search by class name or trainer..." value="@ViewData["CurrentFilter"]" />
+            <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Search</button>
+            <a asp-action="Index" class="btn btn-outline-secondary"><i class="fas fa-sync-alt"></i> Reset</a>
+        </form>
+    </div>
+
+    <!-- Gym Classes Table -->
+    <div class="table-container animate__animated animate__fadeInUp animate__delay-3s">
+        <div class="table-responsive">
+            @if (Model.Any())
+            {
+                <table class="table table-hover" id="gymClassesTable" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>Class Name</th>
+                            <th>Trainer</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr class="animate__animated animate__fadeIn">
+                                <td data-label="Class Name">@item.ClassName</td>
+                                <td data-label="Trainer">
+                                    <span class="badge bg-info">@(item.Trainer?.FullName ?? "No Trainer")</span>
+                                </td>
+                                <td data-label="Start Time">@item.StartTime.ToString("dd MMM yyyy HH:mm")</td>
+                                <td data-label="End Time">@item.EndTime.ToString("dd MMM yyyy HH:mm")</td>
+                                <td data-label="Status">
+                                    <span class="badge @(item.Status == ClassStatus.Active ? "bg-success" : "bg-danger")">
+                                        @item.Status
+                                    </span>
+                                </td>
+                                <td data-label="Actions" class="action-buttons">
+                                    <button type="button" class="btn btn-sm btn-info viewGymClass" data-id="@item.Id" title="View">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-warning editGymClass" data-id="@item.Id" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-danger deleteGymClass" data-id="@item.Id" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-dumbbell fa-3x text-muted mb-3"></i>
+                    <h4>No Gym Classes</h4>
+                    <p class="text-muted">Add your first gym class to get started</p>
+                    <button type="button" class="btn btn-primary mt-2" id="btnAddGymClassEmpty">
+                        <i class="fas fa-plus me-1"></i> Add Class
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
 </div>
-
-<!-- Add Gym Class Button -->
-<button type="button" class="btn btn-primary mb-3" id="btnAddGymClass">
-    <i class="fas fa-plus"></i> Add Gym Class
-</button>
-
-<!-- Gym Classes Table -->
-<table class="table">
-    <thead>
-        <tr>
-            <th>Class Name</th>
-            <th>Trainer</th>
-            <th>Start Time</th>
-            <th>End Time</th>
-            <th>Status</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td data-label="Class Name">@item.ClassName</td>
-                <td data-label="Trainer">@item.Trainer?.FullName</td>
-                <td data-label="Start Time">@item.StartTime.ToString("g")</td>
-                <td data-label="End Time">@item.EndTime.ToString("g")</td>
-                <td data-label="Status">
-                    @if (item.Status == ClassStatus.Active)
-                    {
-                        <span class="badge bg-success">Active</span>
-                    }
-                    else
-                    {
-                        <span class="badge bg-danger">Inactive</span>
-                    }
-                </td>
-                <td data-label="Actions">
-                    <!-- Edit button with icon -->
-                    <button type="button" class="btn btn-warning btn-sm editGymClass" data-id="@item.Id">
-                        <i class="fas fa-edit"></i>
-                    </button>
-                    <!-- Delete button with icon -->
-                    <button type="button" class="btn btn-danger btn-sm deleteGymClass" data-id="@item.Id">
-                        <i class="fas fa-trash"></i>
-                    </button>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
 
 <!-- Upsert Modal -->
 <div class="modal fade" id="gymClassModal" tabindex="-1" aria-labelledby="gymClassModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <div class="modal-header">
+            <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="gymClassModalLabel">Add/Edit Gym Class</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body" id="gymClassModalBody">
                 <!-- Upsert form will be loaded here via AJAX -->
@@ -339,9 +531,9 @@
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="deleteModalLabel">Delete Gym Class</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel">Confirm Deletion</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body" id="deleteModalBody">
                 <!-- Delete confirmation will be loaded here via AJAX -->
@@ -350,70 +542,196 @@
     </div>
 </div>
 
+<!-- View Gym Class Modal -->
+<div class="modal fade" id="viewGymClassModal" tabindex="-1" aria-labelledby="viewGymClassModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title" id="viewGymClassModalLabel">Gym Class Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="viewGymClassModalBody">
+                <!-- Gym class details will be loaded here via AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
+
     <script>
         $(document).ready(function () {
-            // Open modal for Create (Add Gym Class)
-            $("#btnAddGymClass").click(function () {
-                $.get("/GymClass/Upsert", function (data) {
-                    $("#gymClassModal .modal-body").html(data);
-                    $("#gymClassModal").modal("show");
-                });
+            // Initialize Toastr options
+            toastr.options = {
+                "positionClass": "toast-top-right",
+                "progressBar": true,
+                "timeOut": "3000",
+                "showDuration": "300",
+                "hideDuration": "300"
+            };
+
+            // Handle toast messages
+            @if (TempData["success"] != null)
+            {
+                <text>toastr.success('@TempData["success"]');</text>
+            }
+            @if (TempData["error"] != null)
+            {
+                <text>toastr.error('@TempData["error"]');</text>
+            }
+
+            // Initialize DataTable
+            var table = $('#gymClassesTable').DataTable({
+                responsive: true,
+                dom: '<"top"lf>rt<"bottom"ip>',
+                language: {
+                    search: "_INPUT_",
+                    searchPlaceholder: "Search classes...",
+                    lengthMenu: "Show _MENU_ classes per page",
+                    info: "Showing _START_ to _END_ of _TOTAL_ classes",
+                    infoEmpty: "No classes found",
+                    infoFiltered: "(filtered from _MAX_ total classes)"
+                },
+                columnDefs: [
+                    { orderable: false, targets: -1 } // Disable sorting for actions column
+                ],
+                stateSave: false
             });
 
-            // Open modal for Edit (Edit Gym Class)
-            $(".editGymClass").click(function () {
-                var id = $(this).data("id");
-                $.get("/GymClass/Upsert/" + id, function (data) {
-                    $("#gymClassModal .modal-body").html(data);
-                    $("#gymClassModal").modal("show");
-                });
+            // Custom search input
+            $('#searchInput').keyup(function () {
+                table.search($(this).val()).draw();
             });
 
-            // Open modal for Delete (Delete Gym Class)
-            $(".deleteGymClass").click(function () {
-                var id = $(this).data("id");
-                $.get("/GymClass/Delete/" + id, function (data) {
-                    $("#deleteModal .modal-body").html(data);
-                    $("#deleteModal").modal("show");
-                });
+            // Status Filter Buttons
+            $('.status-filter-buttons .btn').on('click', function () {
+                $('.status-filter-buttons .btn').removeClass('active');
+                $(this).addClass('active');
+                var status = $(this).data('status');
+                if (status === 'All') {
+                    table.column(4).search('').draw();
+                } else {
+                    table.column(4).search(status).draw();
+                }
             });
 
-            // Submit form inside modal (for upsert)
-            $(document).on("submit", "#gymClassForm", function (e) {
-                e.preventDefault();
-                var form = $(this);
+            // Add Gym Class buttons
+            $('#btnAddGymClass, #btnAddGymClassEmpty').click(function () {
                 $.ajax({
-                    url: form.attr("action"),
-                    type: "POST",
-                    data: form.serialize(),
-                    success: function (response) {
-                        if (response.success) {
-                            window.location.href = response.redirectUrl;
-                        } else {
-                            $("#gymClassModal .modal-body").html(response);
-                        }
+                    url: '/GymClass/Upsert',
+                    type: 'GET',
+                    success: function (data) {
+                        $('#gymClassModalBody').html(data);
+                        $('#gymClassModal').modal('show');
+                        $.validator.unobtrusive.parse('#gymClassForm');
                     },
                     error: function () {
-                        alert("An error occurred while saving.");
+                        toastr.error('Error loading the form.');
                     }
                 });
             });
 
-            // Submit form inside modal (for delete)
-            $(document).on("submit", "#deleteGymClassForm", function (e) {
+            // Edit Gym Class
+            $(document).on('click', '.editGymClass', function () {
+                var id = $(this).data('id');
+                $.ajax({
+                    url: `/GymClass/Upsert/${id}`,
+                    type: 'GET',
+                    success: function (data) {
+                        $('#gymClassModalBody').html(data);
+                        $('#gymClassModal').modal('show');
+                        $.validator.unobtrusive.parse('#gymClassForm');
+                    },
+                    error: function () {
+                        toastr.error('Error loading the form.');
+                    }
+                });
+            });
+
+            // Delete Gym Class
+            $(document).on('click', '.deleteGymClass', function () {
+                var id = $(this).data('id');
+                $.ajax({
+                    url: `/GymClass/Delete/${id}`,
+                    type: 'GET',
+                    success: function (data) {
+                        $('#deleteModalBody').html(data);
+                        $('#deleteModal').modal('show');
+                    },
+                    error: function () {
+                        toastr.error('Error loading delete confirmation.');
+                    }
+                });
+            });
+
+            // View Gym Class
+            $(document).on('click', '.viewGymClass', function () {
+                var id = $(this).data('id');
+                $.ajax({
+                    url: `/GymClass/DetailsPartial/${id}`,
+                    type: 'GET',
+                    success: function (data) {
+                        $('#viewGymClassModalBody').html(data);
+                        $('#viewGymClassModal').modal('show');
+                    },
+                    error: function () {
+                        toastr.error('Error loading class details.');
+                    }
+                });
+            });
+
+            // Handle form submissions (Upsert)
+            $(document).on('submit', '#gymClassForm', function (e) {
                 e.preventDefault();
                 var form = $(this);
                 $.ajax({
-                    url: form.attr("action"),
-                    type: "POST",
+                    url: form.attr('action'),
+                    type: 'POST',
                     data: form.serialize(),
                     success: function (response) {
                         if (response.success) {
-                            window.location.href = response.redirectUrl;
+                            $('#gymClassModal').modal('hide');
+                            toastr.success('Gym class saved successfully!');
+                            setTimeout(function () {
+                                window.location.href = response.redirectUrl || '/GymClass/Index';
+                            }, 1500);
                         } else {
-                            $("#deleteModal .modal-body").html(response);
+                            $('#gymClassModalBody').html(response);
+                            $.validator.unobtrusive.parse('#gymClassForm');
                         }
+                    },
+                    error: function () {
+                        toastr.error('Error saving the gym class.');
+                    }
+                });
+            });
+
+            // Handle form submissions (Delete)
+            $(document).on('submit', '#deleteGymClassForm', function (e) {
+                e.preventDefault();
+                var form = $(this);
+                $.ajax({
+                    url: form.attr('action'),
+                    type: 'POST',
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            $('#deleteModal').modal('hide');
+                            toastr.success('Gym class deleted successfully!');
+                            setTimeout(function () {
+                                window.location.href = response.redirectUrl || '/GymClass/Index';
+                            }, 1500);
+                        } else {
+                            $('#deleteModalBody').html(response);
+                        }
+                    },
+                    error: function () {
+                        toastr.error('Error deleting the gym class.');
                     }
                 });
             });

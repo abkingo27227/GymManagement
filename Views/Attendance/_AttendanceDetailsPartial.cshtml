@@ -1,0 +1,122 @@
+﻿@model GymManagement.Models.Attendance
+
+<div class="modal-header bg-info text-white">
+    <h5 class="modal-title">Attendance Details - @Model.Member.FullName</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+<div class="modal-body">
+    <div class="row g-3">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex align-items-center">
+                    <i class="fas fa-user me-2"></i>
+                    <h6 class="mb-0">Member Information</h6>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 fw-bold">Full Name:</dt>
+                        <dd class="col-sm-8">@Model.Member.FullName</dd>
+                        <dt class="col-sm-4 fw-bold">Email:</dt>
+                        <dd class="col-sm-8">@(Model.Member.Email ?? "N/A")</dd>
+                        <dt class="col-sm-4 fw-bold">Phone:</dt>
+                        <dd class="col-sm-8">@Model.Member.PhoneNumber</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white d-flex align-items-center">
+                    <i class="fas fa-clipboard-check me-2"></i>
+                    <h6 class="mb-0">Attendance Details</h6>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 fw-bold">Date:</dt>
+                        <dd class="col-sm-8">@Model.AttendanceDate.ToString("dd MMM yyyy HH:mm")</dd>
+                        <dt class="col-sm-4 fw-bold">Type:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge @(Model.IsClassAttendance ? "bg-info" : "bg-secondary")">
+                                @(Model.IsClassAttendance ? "Class Attendance" : "Regular Attendance")
+                            </span>
+                        </dd>
+                        @if (Model.IsClassAttendance)
+                        {
+                            <dt class="col-sm-4 fw-bold">Class:</dt>
+                            <dd class="col-sm-8">@(Model.GymClass?.ClassName ?? "N/A")</dd>
+                        }
+                        <dt class="col-sm-4 fw-bold">Notes:</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.Notes) ? "No notes" : Model.Notes)</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-outline-primary edit-attendance" data-id="@Model.Id">
+        <i class="fas fa-edit me-1"></i> Edit
+    </button>
+    <button type="button" class="btn btn-outline-danger delete-attendance" data-id="@Model.Id">
+        <i class="fas fa-trash me-1"></i> Delete
+    </button>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+        <i class="fas fa-times me-1"></i> Close
+    </button>
+</div>
+
+<style>
+    .card {
+        border-radius: 0.5rem;
+        border: none;
+    }
+
+    .card-header {
+        padding: 0.75rem 1.25rem;
+        border-bottom: none;
+    }
+
+    .card-body {
+        padding: 1.25rem;
+    }
+
+    dl.row {
+        margin-bottom: 0.5rem;
+    }
+
+    .badge {
+        font-size: 0.9em;
+        padding: 0.4em 0.8em;
+    }
+
+    .shadow-sm {
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+    }
+</style>
+
+<script>
+    $(document).ready(function () {
+        // Edit button
+        $('.edit-attendance').click(function () {
+            var id = $(this).data('id');
+            $('#viewAttendanceModal').modal('hide');
+            $.get('/Attendance/Upsert/' + id, function (data) {
+                $('#attendanceModal .modal-body').html(data);
+                $('#attendanceModal').modal('show');
+            });
+        });
+
+        // Delete button
+        $('.delete-attendance').click(function () {
+            var id = $(this).data('id');
+            $('#viewAttendanceModal').modal('hide');
+            $.get('/Attendance/Delete/' + id, function (data) {
+                $('#deleteModal .modal-body').html(data);
+                $('#deleteModal').modal('show');
+            });
+        });
+    });
+</script>

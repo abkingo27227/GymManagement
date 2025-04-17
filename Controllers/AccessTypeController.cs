@@ -55,7 +55,6 @@ namespace GymManagement.Controllers
             return PartialView("_Upsert", accessType);
         }
 
-        // POST: AccessType/Upsert
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Upsert(AccessType accessType)
@@ -77,7 +76,7 @@ namespace GymManagement.Controllers
 
                 if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
                 {
-                    return Json(new { success = true });
+                    return Json(new { success = true, redirectUrl = Url.Action("Index") });
                 }
 
                 return RedirectToAction(nameof(Index));
@@ -90,7 +89,6 @@ namespace GymManagement.Controllers
 
             return View(accessType);
         }
-
         // GET: AccessType/Details/5
         public async Task<IActionResult> Details(int id)
         {

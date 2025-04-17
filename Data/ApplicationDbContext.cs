@@ -22,8 +22,6 @@ namespace GymManagement.Data
         public DbSet<Expense> Expenses { get; set; }
         public DbSet<ExpenseCategory> ExpenseCategories { get; set; }
 
-
-
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -37,6 +35,15 @@ namespace GymManagement.Data
                 .Property(t => t.Salary)
                 .HasColumnType("decimal(18,2)");
 
+            // Configure Payment entity
+            modelBuilder.Entity<Payment>()
+                .Property(p => p.Amount)
+                .HasColumnType("decimal(18,2)");
+
+            modelBuilder.Entity<Payment>()
+                .Property(p => p.ModifiedBy)
+                .HasColumnType("nvarchar(100)")
+                .IsRequired(false); // ModifiedBy is nullable
 
             // Define relationships
             modelBuilder.Entity<Booking>()
@@ -56,6 +63,18 @@ namespace GymManagement.Data
                 .WithMany(m => m.Payments)
                 .HasForeignKey(p => p.MemberId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Payment>()
+                .HasOne(p => p.Subscription)
+                .WithMany() // Assuming Subscription does not have a collection of Payments
+                .HasForeignKey(p => p.SubscriptionId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Payment>()
+                .HasOne(p => p.OriginalPayment)
+                .WithMany() // No inverse collection
+                .HasForeignKey(p => p.OriginalPaymentId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Member>()
                 .HasOne(m => m.Subscription)
@@ -92,15 +111,6 @@ namespace GymManagement.Data
                 .HasFilter("[PhoneNumber] IS NOT NULL");
 
             // Expense Relationships
-            modelBuilder.Entity<Subscription>()
-      .Property(s => s.Price)
-      .HasColumnType("decimal(18,2)");
-
-            modelBuilder.Entity<Trainer>()
-                .Property(t => t.Salary)
-                .HasColumnType("decimal(18,2)");
-
-            // Define relationships
             modelBuilder.Entity<Expense>()
                 .HasOne(e => e.ExpenseCategory)
                 .WithMany(c => c.Expenses)

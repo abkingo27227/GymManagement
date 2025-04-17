@@ -1,129 +1,319 @@
-﻿@model IEnumerable<GymManagement.Models.Member>
+﻿
+@model IEnumerable<GymManagement.Models.Member>
+
 @{
     ViewData["Title"] = "Members";
 }
 
-<!-- Google Fonts Link for Poppins -->
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-<!-- Font Awesome -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
-<!-- Bootstrap 5 CSS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-<!-- DataTables CSS -->
-<link href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+<!-- CSS Imports -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 <style>
-    /* General Styles */
+    :root {
+        --primary-color: #335866;
+        --secondary-color: #6c757d;
+        --success-color: #28a745;
+        --danger-color: #dc3545;
+        --warning-color: #ffc107;
+        --info-color: #17a2b8;
+    }
+
     body {
         font-family: 'Poppins', sans-serif;
         background-color: #f8f9fa;
+        color: #333;
     }
 
-    .card {
-        border: none;
-        border-radius: 10px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #dee2e6;
     }
 
-    .card-header {
-        background-color: #335866;
-        color: white;
-        border-radius: 10px 10px 0 0 !important;
-        padding: 15px 20px;
-    }
-
-    h1 {
-        color: #335866;
+    .page-title {
+        color: var(--primary-color);
         font-weight: 600;
+        margin: 0;
     }
 
-    .btn-primary {
-        background-color: #335866;
-        border: none;
-        padding: 10px 20px;
+    .table-container {
+        background-color: white;
         border-radius: 8px;
-        font-weight: 500;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        padding: 1.5rem;
+        animation: fadeInUp 0.5s ease-in;
     }
 
-        .btn-primary:hover {
-            background-color: #2a4a5a;
-        }
-
-    .btn-sm {
-        padding: 5px 10px;
-        border-radius: 6px;
-    }
-
-    .badge {
-        font-weight: 500;
-        padding: 5px 10px;
-        border-radius: 20px;
+    .table {
+        width: 100%;
+        margin-bottom: 1rem;
     }
 
     .table th {
-        font-weight: 600;
-        color: #495057;
-        background-color: #f8f9fa;
+        background: linear-gradient(45deg, var(--primary-color), #4a7b8c);
+        color: white;
+        font-weight: 500;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
     }
 
-    .table td {
+    .table td, .table th {
+        padding: 1rem;
         vertical-align: middle;
     }
 
-    .status-active {
-        color: #28a745;
+    .table-hover tbody tr:hover {
+        background-color: rgba(0, 0, 0, 0.02);
+        transform: translateY(-2px);
+        transition: transform 0.3s ease, background-color 0.3s ease;
+    }
+
+    .badge {
+        font-size: 0.8rem;
+        font-weight: 500;
+        padding: 0.35em 0.65em;
+        transition: transform 0.3s ease;
+    }
+
+    .badge:hover {
+        transform: scale(1.1);
+    }
+
+    .action-buttons .btn {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.875rem;
+        margin-right: 0.5rem;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .action-buttons .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .search-container {
+        margin-bottom: 1.5rem;
+        animation: fadeIn 0.5s ease-in;
+    }
+
+    .total-summary {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        animation: fadeInUp 0.5s ease-in 0.2s;
+    }
+
+    .summary-card {
+        background: white;
+        border-radius: 8px;
+        padding: 1rem;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        margin-bottom: 1rem;
+        flex: 1;
+        min-width: 200px;
+        margin-right: 1rem;
+        transition: transform 0.3s ease;
+    }
+
+    .summary-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .summary-card:last-child {
+        margin-right: 0;
+    }
+
+    .summary-title {
+        font-size: 0.9rem;
+        color: var(--secondary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .summary-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    .btn-primary {
+        background: linear-gradient(45deg, var(--primary-color), #4a7b8c);
+        border: none;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(45deg, #4a7b8c, var(--primary-color));
+    }
+
+    .empty-state {
+        padding: 3rem;
+        text-align: center;
+        animation: fadeIn 0.5s ease-in;
+    }
+
+    .avatar {
+        width: 40px;
+        height: 40px;
+        background-color: #e9ecef;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.3s ease;
+    }
+
+    .avatar:hover {
+        transform: scale(1.1);
     }
 
     .status-expired {
-        color: #dc3545;
+        color: var(--danger-color);
+        font-weight: 500;
     }
 
-    .status-pending {
-        color: #ffc107;
+    /* DataTables Styling */
+    .dataTables_wrapper .dataTables_filter {
+        display: none; /* Hide default DataTables search */
     }
 
-    .member-actions {
-        white-space: nowrap;
+    .dataTables_wrapper .dataTables_length {
+        margin-bottom: 1rem;
     }
 
-    .dataTables_length select,
-    .dataTables_filter input {
-        border-radius: 8px;
-        padding: 5px 10px;
-        border: 1px solid #ced4da;
+    .dataTables_wrapper .dataTables_paginate {
+        margin-top: 1rem;
     }
 
-    .dataTables_info {
-        color: #6c757d;
+    .dataTables_wrapper .dataTables_info {
+        margin-top: 1rem;
+        color: var(--secondary-color);
     }
 
-    .dataTables_paginate .paginate_button {
-        border-radius: 8px !important;
-        margin: 0 3px;
-        padding: 5px 10px;
+    @@media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .summary-card {
+            margin-right: 0;
+            margin-bottom: 1rem;
+            width: 100%;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .table thead {
+            display: none;
+        }
+
+        .table tr {
+            margin-bottom: 1rem;
+            display: block;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .table td {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-align: right;
+            padding: 0.5rem 1rem;
+        }
+
+        .table td::before {
+            content: attr(data-label);
+            font-weight: 600;
+            width: 120px;
+            color: var(--primary-color);
+            text-align: left;
+        }
+
+        .action-buttons {
+            justify-content: flex-end;
+        }
+    }
+
+    /* Animations */
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes glow {
+        0% { box-shadow: 0 0 5px rgba(0, 123, 255, 0.3); }
+        50% { box-shadow: 0 0 20px rgba(0, 123, 255, 0.5); }
+        100% { box-shadow: 0 0 5px rgba(0, 123, 255, 0.3); }
+    }
+
+    .table-container, .summary-card {
+        animation: fadeInUp 0.5s ease-in;
+    }
+
+    .btn-primary, .summary-card:hover {
+        animation: glow 2s infinite;
     }
 </style>
 
 <div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1><i class="fas fa-users me-2"></i>Members Management</h1>
-        <button class="btn btn-primary" id="btnAddMember">
+    <div class="page-header animate__animated animate__fadeIn">
+        <h1 class="page-title">
+            <i class="fas fa-users me-2"></i>@ViewData["Title"] Management
+        </h1>
+        <button type="button" class="btn btn-primary animate__animated animate__bounceIn" id="btnAddMember">
             <i class="fas fa-plus me-2"></i>Add New Member
         </button>
     </div>
 
-    <div class="card shadow">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Members List</h5>
-            <div class="d-flex">
-                <div class="input-group" style="width: 250px;">
-                    <span class="input-group-text"><i class="fas fa-search"></i></span>
-                    <input type="text" id="searchInput" class="form-control" placeholder="Search members...">
-                </div>
-            </div>
+    <!-- Summary Cards -->
+    <div class="total-summary animate__animated animate__fadeInUp animate__delay-1s">
+        <div class="summary-card">
+            <div class="summary-title">Total Members</div>
+            <div class="summary-value">@Model.Count()</div>
         </div>
-        <div class="card-body">
-            <div class="table-responsive">
+        <div class="summary-card">
+            <div class="summary-title">Active Members</div>
+            <div class="summary-value">@Model.Count(m => m.IsActive)</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-title">Expired Subscriptions</div>
+            <div class="summary-value">@Model.Count(m => m.SubscriptionExpiryDate.HasValue && m.SubscriptionExpiryDate.Value < DateTime.Now)</div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="search-container animate__animated animate__fadeIn animate__delay-2s">
+        <div class="input-group" style="max-width: 400px;">
+            <span class="input-group-text"><i class="fas fa-search"></i></span>
+            <input type="text" id="searchInput" class="form-control" placeholder="Search members by name, email, or phone...">
+        </div>
+    </div>
+
+    <!-- Members Table -->
+    <div class="table-container animate__animated animate__fadeInUp animate__delay-3s">
+        <div class="table-responsive">
+            @if (Model.Any())
+            {
                 <table class="table table-hover" id="membersTable" style="width:100%">
                     <thead>
                         <tr>
@@ -131,6 +321,7 @@
                             <th>Contact</th>
                             <th>Subscription</th>
                             <th>Join Date</th>
+                            <th>Discount</th>
                             <th>Status</th>
                             <th>Actions</th>
                         </tr>
@@ -138,10 +329,10 @@
                     <tbody>
                         @foreach (var item in Model)
                         {
-                            <tr>
-                                <td>
+                            <tr class="animate__animated animate__fadeIn">
+                                <td data-label="Name">
                                     <div class="d-flex align-items-center">
-                                        <div class="avatar me-3" style="width: 40px; height: 40px; background-color: #e9ecef; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                        <div class="avatar me-3">
                                             <i class="fas fa-user text-muted"></i>
                                         </div>
                                         <div>
@@ -150,57 +341,73 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td>
-                                    <div>@item.PhoneNumber</div>
-                                    <div class="text-muted small">@(item.Email ?? "No email")</div>
+                                <td data-label="Contact">
+                                    <span class="badge bg-info">@item.PhoneNumber</span>
+                                    <div class="text-muted small mt-1">@(item.Email ?? "No email")</div>
                                 </td>
-                                <td>
+                                <td data-label="Subscription">
                                     @if (item.Subscription != null)
                                     {
-                                        <div><strong>@item.Subscription.PackageName</strong></div>
-                                        <div class="text-muted small">@item.Subscription.DurationInMonths months</div>
+                                        <span class="badge bg-success">@item.Subscription.PackageName</span>
+                                        <div class="text-muted small mt-1">@item.Subscription.DurationInMonths months</div>
                                     }
                                     else
                                     {
                                         <span class="badge bg-warning">No Subscription</span>
                                     }
                                 </td>
-                                <td>
+                                <td data-label="Join Date">
                                     @item.JoinDate.ToString("dd MMM yyyy")
                                     @if (item.SubscriptionExpiryDate.HasValue)
                                     {
-                                        <div class="text-muted small">
-                                            Expires: @item.SubscriptionExpiryDate.Value.ToString("dd MMM yyyy")
-                                        </div>
-                                    }
-                                </td>
-                                <td>
-                                    @if (item.IsSubscriptionActive)
-                                    {
-                                        <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> Active</span>
-                                        <div class="text-muted small">
-                                            @item.DaysUntilExpiration days remaining
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-danger"><i class="fas fa-exclamation-circle me-1"></i> Expired</span>
-                                        @if (item.DaysUntilExpiration < 0)
+                                        if (item.SubscriptionExpiryDate.Value < DateTime.Now)
                                         {
                                             <div class="text-muted small">
-                                                @(Math.Abs(item.DaysUntilExpiration)) days ago
+                                                <span class="status-expired">Expired: @item.SubscriptionExpiryDate.Value.ToString("dd MMM yyyy")</span>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="text-muted small">
+                                                Expires: @item.SubscriptionExpiryDate.Value.ToString("dd MMM yyyy")
                                             </div>
                                         }
                                     }
                                 </td>
-                                <td class="member-actions">
-                                    <button type="button" class="btn btn-sm btn-outline-primary editMember" data-id="@item.Id" title="Edit">
-                                        <i class="fas fa-edit"></i>
-                                    </button>
-                                    <button type="button" class="btn btn-sm btn-outline-info ms-1 viewMember" data-id="@item.Id" title="View">
+                                <td data-label="Discount">
+                                    @if (item.IsDiscountActive)
+                                    {
+                                        if (item.DiscountAmount > 0)
+                                        {
+                                            <span class="badge bg-info">$@item.DiscountAmount off</span>
+                                        }
+                                        else if (item.DiscountPercentage > 0)
+                                        {
+                                            <span class="badge bg-info">@item.DiscountPercentage% off</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-info">Discount Applied</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">No Discount</span>
+                                    }
+                                </td>
+                                <td data-label="Status">
+                                    <span class="badge @(item.IsActive ? "bg-success" : "bg-secondary")">
+                                        @(item.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </td>
+                                <td data-label="Actions" class="action-buttons">
+                                    <button type="button" class="btn btn-sm btn-info viewMember" data-id="@item.Id" title="View">
                                         <i class="fas fa-eye"></i>
                                     </button>
-                                    <button type="button" class="btn btn-sm btn-outline-danger ms-1 deleteMember" data-id="@item.Id" title="Delete">
+                                    <button type="button" class="btn btn-sm btn-warning editMember" data-id="@item.Id" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-danger deleteMember" data-id="@item.Id" title="Delete">
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </td>
@@ -208,7 +415,18 @@
                         }
                     </tbody>
                 </table>
-            </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                    <h4>No Members</h4>
+                    <p class="text-muted">Add your first member to get started</p>
+                    <button type="button" class="btn btn-primary mt-2" id="btnAddMemberEmpty">
+                        <i class="fas fa-plus me-1"></i> Add Member
+                    </button>
+                </div>
+            }
         </div>
     </div>
 </div>
@@ -259,17 +477,17 @@
 </div>
 
 @section Scripts {
-    <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- DataTables JS -->
     <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
-    <link href="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
 
     <script>
         $(document).ready(function () {
+            // Handle toast messages
+          
+
             // Initialize DataTable
             var table = $('#membersTable').DataTable({
                 responsive: true,
@@ -287,94 +505,121 @@
                 ]
             });
 
-            // Search input functionality
+            // Custom search input
             $('#searchInput').keyup(function () {
                 table.search($(this).val()).draw();
             });
 
-            // Open modal for Create (Add Member)
-            $("#btnAddMember").click(function () {
-                $.get("/Member/Upsert", function (data) {
-                    $("#memberModal .modal-body").html(data);
-                    $("#memberModal").modal("show");
-                });
-            });
-
-            // Open modal for Edit (Edit Member)
-            $(document).on("click", ".editMember", function () {
-                var id = $(this).data("id");
-                $.get("/Member/Upsert/" + id, function (data) {
-                    $("#memberModal .modal-body").html(data);
-                    $("#memberModal").modal("show");
-                });
-            });
-
-            // Open modal for View (View Member)
-            $(document).on("click", ".viewMember", function () {
-                var id = $(this).data("id");
-                $.get("/Member/Details/" + id, function (data) {
-                    $("#viewMemberModal .modal-body").html(data);
-                    $("#viewMemberModal").modal("show");
-                });
-            });
-
-            // Open modal for Delete (Delete Member)
-            $(document).on("click", ".deleteMember", function () {
-                var id = $(this).data("id");
-                $.get("/Member/Delete/" + id, function (data) {
-                    $("#deleteMemberModal .modal-body").html(data);
-                    $("#deleteMemberModal").modal("show");
-                });
-            });
-
-            // Submit form inside modal (for upsert)
-            $(document).on("submit", "#memberForm", function (e) {
-                e.preventDefault();
-                var form = $(this);
+            // Add Member buttons
+            $('#btnAddMember, #btnAddMemberEmpty').click(function () {
                 $.ajax({
-                    url: form.attr("action"),
-                    type: "POST",
-                    data: form.serialize(),
-                    success: function (response) {
-                        if (response.success) {
-                            location.reload(); // Refresh page on success
-                        } else {
-                            $("#memberModal .modal-body").html(response); // Reload modal with errors
-                        }
+                    url: '/Member/Upsert',
+                    type: 'GET',
+                    success: function (data) {
+                        $('#memberModalBody').html(data);
+                        $('#memberModal').modal('show');
                     },
-                    error: function (xhr) {
-                        $("#memberModal .modal-body").html(xhr.responseText);
+                    error: function () {
+                        toastr.error('Error loading the form.');
                     }
                 });
             });
 
-            $(document).ready(function () {
-                $('#deleteForm').on('submit', function (e) {
-                    e.preventDefault();
+            // Edit Member
+            $(document).on('click', '.editMember', function () {
+                var id = $(this).data('id');
+                $.ajax({
+                    url: `/Member/Upsert/${id}`,
+                    type: 'GET',
+                    success: function (data) {
+                        $('#memberModalBody').html(data);
+                        $('#memberModal').modal('show');
+                    },
+                    error: function () {
+                        toastr.error('Error loading the form.');
+                    }
+                });
+            });
 
-                    var form = $(this);
-                    $.ajax({
-                        url: form.attr('action'),
-                        type: 'POST',
-                        data: form.serialize(),
-                        success: function (response) {
-                            if (response.success) {
-                                // Close the modal
-                                $('#deleteMemberModal').modal('hide');
+            // View Member
+            $(document).on('click', '.viewMember', function () {
+                var id = $(this).data('id');
+                $.ajax({
+                    url: `/Member/Details/${id}`,
+                    type: 'GET',
+                    success: function (data) {
+                        $('#viewMemberModalBody').html(data);
+                        $('#viewMemberModal').modal('show');
+                    },
+                    error: function () {
+                        toastr.error('Error loading member details.');
+                    }
+                });
+            });
 
-                                // Show success message
-                                toastr.success(response.message);
+            // Delete Member
+            $(document).on('click', '.deleteMember', function () {
+                var id = $(this).data('id');
+                $.ajax({
+                    url: `/Member/Delete/${id}`,
+                    type: 'GET',
+                    success: function (data) {
+                        $('#deleteMemberModalBody').html(data);
+                        $('#deleteMemberModal').modal('show');
+                    },
+                    error: function () {
+                        toastr.error('Error loading delete confirmation.');
+                    }
+                });
+            });
 
-                                // Redirect directly to the index page after successful deletion
-                                window.location.href = '/Member/Index'; // Adjust the URL if necessary
-                            } else {
-                                toastr.error(response.message);
-                            }
-                        },
-                        error: function (xhr) {
-                            toastr.error('An error occurred while deleting the member');
+            // Handle form submissions (Upsert)
+            $(document).on('submit', '#memberForm', function (e) {
+                e.preventDefault();
+                var form = $(this);
+                $.ajax({
+                    url: form.attr('action'),
+                    type: 'POST',
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            $('#memberModal').modal('hide');
+                            toastr.success('Member saved successfully!');
+                            setTimeout(function () {
+                                location.reload();
+                            }, 1500);
+                        } else {
+                            $('#memberModalBody').html(response);
                         }
-                    });
+                    },
+                    error: function () {
+                        toastr.error('Error saving the member.');
+                    }
+                });
+            });
+
+            // Handle form submissions (Delete)
+            $(document).on('submit', '#deleteForm', function (e) {
+                e.preventDefault();
+                var form = $(this);
+                $.ajax({
+                    url: form.attr('action'),
+                    type: 'POST',
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            $('#deleteMemberModal').modal('hide');
+                            toastr.success('Member deleted successfully!');
+                            setTimeout(function () {
+                                location.reload();
+                            }, 1500);
+                        } else {
+                            toastr.error('Error deleting member.');
+                        }
+                    },
+                    error: function () {
+                        toastr.error('Error deleting the member.');
+                    }
                 });
             });
         });

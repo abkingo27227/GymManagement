@@ -69,5 +69,12 @@ namespace GymManagement.Models.Repository
         {
             _db.ExpenseCategories.Add(category);
         }
+        public async Task<IEnumerable<ExpenseCategory>> GetAllActiveCategories()
+        {
+            return await _db.ExpenseCategories
+                .Where(c => c.IsActive)
+                .OrderBy(c => c.Name)
+                .ToListAsync();
+        }
     }
 }

@@ -27,3 +27,33 @@
         </button>
     </form>
 </div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#deleteForm').on('submit', function (e) {
+                e.preventDefault();
+
+                var form = $(this);
+                $.ajax({
+                    url: form.attr('action'),
+                    type: 'POST',
+                    data: form.serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            // Close the modal and redirect immediately
+                            $('#deleteMemberModal').modal('hide');
+                            window.location.href = response.redirectUrl;
+                        } else {
+                            // Show error message if deletion failed
+                            alert(response.message);
+                        }
+                    },
+                    error: function () {
+                        alert('An error occurred while deleting the member');
+                    }
+                });
+            });
+        });
+    </script>
+}

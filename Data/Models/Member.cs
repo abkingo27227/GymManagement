@@ -52,6 +52,11 @@ namespace GymManagement.Models
         [DataType(DataType.Date)] public DateTime? DiscountStartDate { get; set; }
         [DataType(DataType.Date)] public DateTime? DiscountEndDate { get; set; }
 
+        public bool IsEligibleForRenewal()
+        {
+            return SubscriptionId.HasValue && (CurrentPayment == null || !CurrentPayment.IsActive);
+        }
+
         // Computed properties
         [NotMapped]
         public bool IsDiscountActive =>
@@ -69,7 +74,7 @@ namespace GymManagement.Models
 
         [NotMapped]
         public PaymentStatus MembershipStatus =>
-            CurrentPayment?.Status ?? PaymentStatus.Expired;
+            CurrentPayment?.Status ?? PaymentStatus.Overdue;
 
         [NotMapped]
         public DateTime? SubscriptionExpiryDate =>

@@ -4,110 +4,158 @@
     ViewData["Title"] = Model.Id == 0 ? "Create Access Type" : "Edit Access Type";
 }
 
-<!-- Google Fonts Link for Poppins -->
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- Google Fonts Link for Inter -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Include Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<!-- Bootstrap 5 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
 
 <style>
-    /* General Styles */
+    :root {
+        --primary-color: #1e3a8a; /* Deep blue */
+        --secondary-color: #64748b; /* Slate gray */
+        --accent-color: #10b981; /* Emerald green */
+        --background-color: #f0f2f5; /* Light gray */
+        --card-bg: #ffffff; /* White */
+        --shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+        --neumorphic-shadow: 6px 6px 12px rgba(0, 0, 0, 0.08), -6px -6px 12px rgba(255, 255, 255, 0.7);
+    }
+
     body {
-        font-family: 'Poppins', sans-serif;
-        background-color: #f4f4f4;
+        font-family: 'Inter', sans-serif;
+        background: var(--background-color);
         color: #333;
     }
 
     h2 {
         text-align: center;
-        color: #007bff;
-        margin-bottom: 20px;
+        color: var(--primary-color);
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 1.75rem;
     }
 
     .form-container {
-        max-height: 70vh; /* Set a maximum height for the form container */
-        overflow-y: auto; /* Enable vertical scrolling */
-        padding: 20px;
-        background-color: #fff;
-        border-radius: 10px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        max-height: 80vh;
+        overflow-y: auto;
+        padding: 2rem;
+        background: var(--card-bg);
+        border-radius: 16px;
+        box-shadow: var(--neumorphic-shadow);
+        margin: 0 auto;
+        max-width: 1000px;
+        transition: transform 0.3s ease;
+    }
+
+    .form-container:hover {
+        transform: translateY(-5px);
     }
 
     .form-group {
-        margin-bottom: 15px;
+        margin-bottom: 1.25rem;
     }
 
     label {
-        font-weight: bold;
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        display: block;
     }
 
     .form-control {
         width: 100%;
-        padding: 12px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-        box-sizing: border-box; /* Ensures padding doesn't affect the width */
+        padding: 0.75rem;
+        border: none;
+        border-radius: 8px;
+        background: #f3f4f6;
+        box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.05), inset -2px -2px 5px rgba(255, 255, 255, 0.7);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.2);
+        background: #ffffff;
+    }
+
+    .form-control::placeholder {
+        color: #9ca3af;
     }
 
     textarea.form-control {
         resize: vertical;
-        height: 100px;
-        max-height: 100px; /* Limit height */
+        height: 120px;
+        max-height: 150px;
     }
 
     .btn {
-        padding: 10px 20px;
+        padding: 0.75rem 1.5rem;
         border: none;
-        border-radius: 5px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
         cursor: pointer;
-        color: white;
     }
 
     .btn-primary {
-        background-color: #335866;
+        background: linear-gradient(45deg, var(--primary-color), #3b82f6);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(45deg, #3b82f6, var(--primary-color));
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
     }
 
     .btn-secondary {
-        background-color: #6c757d;
+        background: var(--secondary-color);
+        color: white;
     }
 
-    /* Responsive Layout */
+    .btn-secondary:hover {
+        background: #4b5563;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+    }
+
     .form-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.5rem;
     }
 
-    .form-group {
-        flex: 1 1 45%; /* Two columns on desktop */
-        min-width: 200px;
-    }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-        }
-
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            width: 100%;
-        }
-
-    /* Select box styling */
-    select.form-control {
-        font-size: 1rem;
-        padding: 8px;
-    }
-
-    /* Button container */
     .button-container {
         display: flex;
-        gap: 10px;
-        margin-top: 20px;
+        gap: 1rem;
+        margin-top: 2rem;
+        justify-content: flex-end;
     }
 
-    /* Responsive Design */
+    .text-danger {
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+
     @@media (max-width: 768px) {
-        .form-group {
-            flex: 1 1 100%; /* Single column on mobile */
+        body {
+            padding: 1rem;
+        }
+
+        .form-container {
+            padding: 1.5rem;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
         }
 
         .button-container {
@@ -116,43 +164,69 @@
 
         .btn {
             width: 100%;
+            text-align: center;
         }
     }
 </style>
 
-<div class="row">
-    <div class="col-md-12">
-        <h2>@ViewData["Title"]</h2>
-        <div class="form-container">
-            <form id="accessTypeForm" asp-action="Upsert" method="post">
-                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                <input type="hidden" asp-for="Id" />
+<h2>@ViewData["Title"]</h2>
 
-                <div class="form-row">
-                    <!-- Name -->
-                    <div class="form-group">
-                        <label asp-for="Name" class="control-label">Name</label>
-                        <input asp-for="Name" class="form-control" placeholder="Enter access type name" />
-                        <span asp-validation-for="Name" class="text-danger"></span>
-                    </div>
+<div class="form-container">
+    <form id="accessTypeForm" asp-action="Upsert" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
 
-                    <!-- Description -->
-                    <div class="form-group">
-                        <label asp-for="Description" class="control-label">Description</label>
-                        <textarea asp-for="Description" class="form-control" placeholder="Enter description" rows="3"></textarea>
-                        <span asp-validation-for="Description" class="text-danger"></span>
-                    </div>
-                </div>
+        <div class="form-row">
+            <!-- Name -->
+            <div class="form-group">
+                <label asp-for="Name" class="control-label">Name</label>
+                <input asp-for="Name" class="form-control" placeholder="Enter access type name" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
 
-                <div class="button-container">
-                    <input type="submit" value="Save" class="btn btn-primary" />
-                    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
-                </div>
-            </form>
+            <!-- Description -->
+            <div class="form-group">
+                <label asp-for="Description" class="control-label">Description</label>
+                <textarea asp-for="Description" class="form-control" placeholder="Enter description" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
         </div>
-    </div>
+
+        <div class="button-container">
+            <input type="submit" value="Save" class="btn btn-primary" />
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+        </div>
+    </form>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function() {
+            $('#accessTypeForm').on('submit', function(e) {
+                e.preventDefault();
+                
+                $.ajax({
+                    url: $(this).attr('action'),
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            if (response.redirectUrl) {
+                                window.location.href = response.redirectUrl;
+                            }
+                        } else {
+                            $('.form-container').html(response);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error(error);
+                    }
+                });
+            });
+        });
+    </script>
 }

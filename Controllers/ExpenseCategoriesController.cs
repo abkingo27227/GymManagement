@@ -1,9 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using GymManagement.Models;
-using GymManagement.Models.DTOs;
-using GymManagement.Models.Repository.IRepositry;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using GymManagement.Models.Repository.IRepositry;
 
 namespace GymManagement.Controllers
 {
@@ -32,8 +30,7 @@ namespace GymManagement.Controllers
             {
                 categories = categories.Where(c =>
                     c.Name.Contains(searchString, StringComparison.OrdinalIgnoreCase) ||
-                    (c.Description != null && c.Description.Contains(searchString, StringComparison.OrdinalIgnoreCase))
-                );
+                    (c.Description != null && c.Description.Contains(searchString, StringComparison.OrdinalIgnoreCase)));
             }
 
             if (!(showInactive ?? false))
@@ -41,29 +38,29 @@ namespace GymManagement.Controllers
                 categories = categories.Where(c => c.IsActive);
             }
 
-            return View(categories);
+            return View(categories.ToList());
         }
 
-        // GET: ExpenseCategory/Upsert/5
+        // GET: ExpenseCategory/Upsert/5 or ExpenseCategory/Upsert
+        [HttpGet]
         public async Task<IActionResult> Upsert(int? id)
         {
-            ExpenseCategory category = new() { IsActive = true };
+            ExpenseCategory category;
 
             if (id == null || id == 0)
             {
-                // Create mode
-                return PartialView("_Upsert", category);
+                category = new ExpenseCategory { IsActive = true };
             }
             else
             {
-                // Edit mode
                 category = await _categoryRepo.GetByIdAsync(id.Value);
                 if (category == null)
                 {
                     return NotFound();
                 }
-                return PartialView("_Upsert", category);
             }
+
+            return PartialView("_UpsertModal", category);
         }
 
         // POST: ExpenseCategory/Upsert
@@ -77,41 +74,29 @@ namespace GymManagement.Controllers
                 {
                     if (category.Id == 0)
                     {
-                        // Create new category
                         await _categoryRepo.AddAsync(category);
                         TempData["success"] = "Category created successfully!";
                     }
                     else
                     {
-                        // Update existing category
                         _categoryRepo.Update(category);
                         TempData["success"] = "Category updated successfully!";
                     }
 
                     await _unitOfWork.SaveAsync();
-
-                    if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
-                    {
-                        return Json(new { success = true });
-                    }
-
-                    return RedirectToAction(nameof(Index));
+                    return Json(new { success = true });
                 }
-                catch (DbUpdateException ex)
+                catch (DbUpdateException)
                 {
                     ModelState.AddModelError("", "An error occurred while saving the category.");
                 }
             }
 
-            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
-            {
-                return PartialView("_Upsert", category);
-            }
-
-            return View(category);
+            return PartialView("_UpsertModal", category);
         }
 
-        // GET: ExpenseCategory/Delete/5
+        // GET: ExpenseCategory/Delete/5 (for modal)
+        [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
             var category = await _categoryRepo.GetByIdAsync(id);
@@ -124,12 +109,13 @@ namespace GymManagement.Controllers
             var hasExpenses = await _unitOfWork.Expense.GetAllAsync(filter: e => e.ExpenseCategoryId == id);
             ViewBag.HasExpenses = hasExpenses.Any();
 
-            return PartialView("_DeletePartial", category);
+            return PartialView("_DeleteModal", category);
         }
 
         // POST: ExpenseCategory/Delete/5
-        [HttpPost, ActionName("Delete")]
+        [HttpPost]
         [ValidateAntiForgeryToken]
+        [ActionName("Delete")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var category = await _categoryRepo.GetByIdAsync(id);
@@ -138,25 +124,18 @@ namespace GymManagement.Controllers
                 return NotFound();
             }
 
-            // Soft delete by deactivating
+            // Soft delete by setting IsActive to false
             category.IsActive = false;
             _categoryRepo.Update(category);
             await _unitOfWork.SaveAsync();
 
             TempData["success"] = "Category deactivated successfully!";
-
-            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
-            {
-                return Json(new { success = true });
-            }
-
-            return RedirectToAction(nameof(Index));
+            return Json(new { success = true });
         }
 
-        // POST: ExpenseCategory/Reactivate/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Reactivate(int id)
+        // GET: ExpenseCategory/DetailsPartial/5
+        [HttpGet]
+        public async Task<IActionResult> DetailsPartial(int id)
         {
             var category = await _categoryRepo.GetByIdAsync(id);
             if (category == null)
@@ -164,18 +143,11 @@ namespace GymManagement.Controllers
                 return NotFound();
             }
 
-            category.IsActive = true;
-            _categoryRepo.Update(category);
-            await _unitOfWork.SaveAsync();
+            // Check if category has associated expenses
+            var expenses = await _unitOfWork.Expense.GetAllAsync(filter: e => e.ExpenseCategoryId == id);
+            ViewBag.ExpenseCount = expenses.Count();
 
-            TempData["success"] = "Category reactivated successfully!";
-
-            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
-            {
-                return Json(new { success = true });
-            }
-
-            return RedirectToAction(nameof(Index));
+            return PartialView("_DetailsPartial", category);
         }
     }
 }

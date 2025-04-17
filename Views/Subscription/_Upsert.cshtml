@@ -4,168 +4,192 @@
     ViewData["Title"] = Model.Id == 0 ? "Create Subscription" : "Edit Subscription";
 }
 
-<!-- Google Fonts Link for Poppins -->
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- Google Fonts Link for Inter -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <!-- Include Font Awesome for icons -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
 <!-- Bootstrap 5 CSS -->
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
 
 <style>
-    /* General Styles */
-    body {
-        font-family: 'Poppins', sans-serif;
-        background-color: #f4f4f4;
-        color: #333;
+    :root {
+        --primary-color: #1e3a8a; /* Deep blue */
+        --secondary-color: #64748b; /* Slate gray */
+        --accent-color: #10b981; /* Emerald green */
+        --background-color: #f0f2f5; /* Light gray */
+        --card-bg: #ffffff; /* White */
+        --shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+        --neumorphic-shadow: 6px 6px 12px rgba(0, 0, 0, 0.08), -6px -6px 12px rgba(255, 255, 255, 0.7);
     }
+
+
 
     h2 {
         text-align: center;
-        color: #007bff;
-        margin-bottom: 20px;
+        color: var(--primary-color);
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 1.75rem;
     }
 
     .form-container {
-        max-height: 70vh; /* Set a maximum height for the form container */
-        overflow-y: auto; /* Enable vertical scrolling */
-        padding: 20px;
-        background-color: #fff;
-        border-radius: 8px;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        max-height: 80vh;
+        overflow-y: auto;
+        padding: 2rem;
+        background: var(--card-bg);
+        border-radius: 16px;
+        box-shadow: var(--neumorphic-shadow);
+        margin: 0 auto;
+        max-width: 1000px;
+        transition: transform 0.3s ease;
+    }
+
+    .form-container:hover {
+        transform: translateY(-5px);
     }
 
     .form-group {
-        margin-bottom: 15px;
+        margin-bottom: 1.25rem;
     }
 
     label {
-        font-weight: bold;
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        display: block;
     }
 
     .form-control {
         width: 100%;
-        padding: 12px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-        box-sizing: border-box; /* Ensures padding doesn't affect the width */
+        padding: 0.75rem;
+        border: none;
+        border-radius: 8px;
+        background: #f3f4f6;
+        box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.05), inset -2px -2px 5px rgba(255, 255, 255, 0.7);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.2);
+        background: #ffffff;
+    }
+
+    .form-control::placeholder {
+        color: #9ca3af;
     }
 
     textarea.form-control {
         resize: vertical;
-        height: 100px;
-        max-height: 100px; /* Limit height */
+        height: 120px;
+        max-height: 150px;
     }
 
     .btn {
-        padding: 10px 20px;
+        padding: 0.75rem 1.5rem;
         border: none;
-        border-radius: 5px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
         cursor: pointer;
-        color: white;
     }
 
     .btn-primary {
-        background-color: #335866;
+        background: linear-gradient(45deg, var(--primary-color), #3b82f6);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(45deg, #3b82f6, var(--primary-color));
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
     }
 
     .btn-secondary {
-        background-color: #6c757d;
+        background: var(--secondary-color);
+        color: white;
     }
 
-    /* Adjust checkbox styling */
+    .btn-secondary:hover {
+        background: #4b5563;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+    }
+
     .form-group input[type="checkbox"] {
-        margin-right: 10px;
-        width: 18px;
-        height: 18px;
+        width: 1.25rem;
+        height: 1.25rem;
         cursor: pointer;
+        accent-color: var(--accent-color);
+        margin-right: 0.5rem;
     }
 
-    /* Checkbox labels */
-    .checkbox-label {
-        font-size: 1.1rem;
-        font-weight: bold;
-    }
-
-    /* Responsive Layout */
     .form-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.5rem;
     }
 
-    .form-group {
-        flex: 1 1 22%; /* Four columns on desktop */
-        min-width: 150px;
-    }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-        }
-
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            width: 100%;
-        }
-
-    /* Select box styling */
-    select.form-control {
-        font-size: 1rem;
-        padding: 8px;
-    }
-
-    /* Access Types Section */
     .access-types-container {
         display: flex;
         flex-wrap: wrap;
-        gap: 15px;
-        margin-top: 10px;
+        gap: 1rem;
+        margin-top: 0.5rem;
     }
 
     .access-type-item {
         display: flex;
         align-items: center;
-        background-color: #f8f9fa;
-        padding: 10px 15px;
-        border-radius: 8px;
-        border: 1px solid #ddd;
+        background: #f3f4f6;
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        box-shadow: var(--neumorphic-shadow);
         transition: all 0.3s ease;
         cursor: pointer;
     }
 
-        .access-type-item:hover {
-            background-color: #e9ecef;
-            border-color: #007bff;
-        }
-
-        .access-type-item input[type="checkbox"] {
-            margin-right: 10px;
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
-        }
-
-        .access-type-item label {
-            margin: 0;
-            font-weight: 500;
-            color: #495057;
-            cursor: pointer;
-        }
-
-    /* Button container */
-    .button-container {
-        display: flex;
-        gap: 10px;
-        margin-top: 20px;
+    .access-type-item:hover {
+        background: #e5e7eb;
+        transform: translateY(-2px);
     }
 
-    /* Responsive Design */
+    .access-type-item label {
+        margin: 0;
+        font-weight: 500;
+        color: #374151;
+        cursor: pointer;
+    }
+
+    .button-container {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        justify-content: flex-end;
+    }
+
+    .text-danger {
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+
     @@media (max-width: 768px) {
-        .form-group {
-            flex: 1 1 100%; /* Single column on mobile */
+        body {
+            padding: 1rem;
+        }
+
+        .form-container {
+            padding: 1.5rem;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
         }
 
         .button-container {
@@ -174,6 +198,7 @@
 
         .btn {
             width: 100%;
+            text-align: center;
         }
 
         .access-types-container {
@@ -225,7 +250,7 @@
 
         <!-- Access Types -->
         <div class="form-group">
-            <label class="control-label">Access Types</label><br />
+            <label class="control-label">Access Types</label>
             <div class="access-types-container">
                 @if (ViewBag.AccessTypes != null)
                 {
@@ -237,7 +262,7 @@
                                    value="@accessType.Id"
                                    id="accessType_@accessType.Id"
                                    name="SelectedAccessTypeIds"
-                            @(Model.SelectedAccessTypeIds != null && Model.SelectedAccessTypeIds.Contains(accessType.Id) ? "checked" : "") />
+                                   @(Model.SelectedAccessTypeIds != null && Model.SelectedAccessTypeIds.Contains(accessType.Id) ? "checked" : "") />
                             <label class="form-check-label" for="accessType_@accessType.Id">@accessType.Name</label>
                         </div>
                     }
@@ -249,8 +274,6 @@
             </div>
             <span asp-validation-for="SelectedAccessTypeIds" class="text-danger"></span>
         </div>
-
-       
 
         <!-- Description -->
         <div class="form-group">

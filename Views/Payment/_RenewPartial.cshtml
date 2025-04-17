@@ -1,0 +1,298 @@
+﻿@model GymManagement.Controllers.PaymentViewModel
+
+<!-- Google Fonts Link for Inter -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Include Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<!-- Bootstrap 5 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<style>
+    :root {
+        --primary-color: #1e3a8a; /* Deep blue */
+        --secondary-color: #64748b; /* Slate gray */
+        --accent-color: #10b981; /* Emerald green */
+        --background-color: #f0f2f5; /* Light gray */
+        --card-bg: #ffffff; /* White */
+        --shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+        --neumorphic-shadow: 6px 6px 12px rgba(0, 0, 0, 0.08), -6px -6px 12px rgba(255, 255, 255, 0.7);
+    }
+
+    h2 {
+        text-align: center;
+        color: var(--primary-color);
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 1.75rem;
+    }
+
+    .form-container {
+        padding: 2rem;
+        background: var(--card-bg);
+        border-radius: 16px;
+        box-shadow: var(--neumorphic-shadow);
+        margin: 0 auto;
+        max-width: 1000px;
+        transition: transform 0.3s ease;
+    }
+
+        .form-container:hover {
+            transform: translateY(-5px);
+        }
+
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+
+    label {
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .form-control, .form-select {
+        width: 100%;
+        padding: 0.75rem;
+        border: none;
+        border-radius: 8px;
+        background: #f3f4f6;
+        box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.05), inset -2px -2px 5px rgba(255, 255, 255, 0.7);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+        .form-control:focus, .form-select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.2);
+            background: #ffffff;
+        }
+
+        .form-control::placeholder {
+            color: #9ca3af;
+        }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+        max-height: 150px;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: linear-gradient(45deg, var(--primary-color), #3b82f6);
+        color: white;
+    }
+
+        .btn-primary:hover {
+            background: linear-gradient(45deg, #3b82f6, var(--primary-color));
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+    .btn-secondary {
+        background: var(--secondary-color);
+        color: white;
+    }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .button-container {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        justify-content: flex-end;
+    }
+
+    .text-danger {
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+
+    /* Scrollable form */
+    #renewForm {
+        max-height: 70vh;
+        overflow-y: auto;
+        padding-right: 1rem;
+    }
+
+        /* Custom scrollbar */
+        #renewForm::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #renewForm::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        #renewForm::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 10px;
+        }
+
+            #renewForm::-webkit-scrollbar-thumb:hover {
+                background: #555;
+            }
+
+    /* Modal header */
+    .modal-header {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .modal-title {
+        color: var(--primary-color);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 1.5rem;
+        width: 100%;
+        text-align: center;
+    }
+
+    @@media (max-width: 768px) {
+        .form-container {
+            padding: 1.5rem;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .button-container {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            text-align: center;
+        }
+
+        #renewForm {
+            max-height: 60vh;
+        }
+    }
+</style>
+
+<h2>Renew Subscription for @Model.MemberName</h2>
+
+<div class="form-container">
+    <form id="renewForm" asp-action="Renew" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="MemberId" />
+        <input type="hidden" asp-for="MemberName" />
+
+        <div class="form-row">
+            <!-- Subscription -->
+            <div class="form-group">
+                <label asp-for="SubscriptionId" class="control-label">Subscription</label>
+                <select asp-for="SubscriptionId" asp-items="ViewBag.Subscriptions" class="form-select">
+                    <option value="">-- Select Subscription --</option>
+                </select>
+                <span asp-validation-for="SubscriptionId" class="text-danger"></span>
+            </div>
+
+            <!-- Amount -->
+            <div class="form-group">
+                <label asp-for="Amount" class="control-label">Amount ($)</label>
+                <input asp-for="Amount" type="number" step="0.01" class="form-control" placeholder="Enter amount" />
+                <span asp-validation-for="Amount" class="text-danger"></span>
+            </div>
+
+            <!-- Duration -->
+            <div class="form-group">
+                <label asp-for="DurationInMonths" class="control-label">Duration (Months)</label>
+                <input asp-for="DurationInMonths" type="number" class="form-control" placeholder="Enter duration" />
+                <span asp-validation-for="DurationInMonths" class="text-danger"></span>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="form-group">
+                <label asp-for="PaymentMethod" class="control-label">Payment Method</label>
+                <select asp-for="PaymentMethod" asp-items="ViewBag.PaymentMethods" class="form-select">
+                    <option value="">-- Select Payment Method --</option>
+                </select>
+                <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="form-group">
+            <label asp-for="Notes" class="control-label">Notes</label>
+            <textarea asp-for="Notes" class="form-control" placeholder="Enter notes"></textarea>
+            <span asp-validation-for="Notes" class="text-danger"></span>
+        </div>
+
+        <div class="button-container">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Renew</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function () {
+            // Initialize form validation
+            $.validator.unobtrusive.parse("#renewForm");
+
+            // Handle form submission
+            $("#renewForm").on("submit", function (e) {
+                e.preventDefault();
+                var form = $(this);
+                var submitButton = form.find("button[type='submit']");
+
+                if (form.valid()) {
+                    submitButton.prop("disabled", true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...');
+
+                    $.ajax({
+                        url: form.attr("action"),
+                        type: form.attr("method"),
+                        data: form.serialize(),
+                        success: function (response) {
+                            if (response.success) {
+                                toastr.success(response.message);
+                                setTimeout(function () {
+                                    window.location.href = response.redirectUrl;
+                                }, 1500);
+                            } else {
+                                toastr.error(response.message || "An error occurred during renewal.");
+                                submitButton.prop("disabled", false).text("Renew");
+                            }
+                        },
+                        error: function () {
+                            toastr.error("An error occurred while processing your request.");
+                            submitButton.prop("disabled", false).text("Renew");
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}
